@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       { source: '/es/king-koil', destination: '/king-koil', permanent: true },
       { source: '/es/snooze-o-pedic', destination: '/snooze-o-pedic', permanent: true },
       { source: '/es/mattress-sales', destination: '/mattress-sales', permanent: true },
+      // the giveaway rules page carries both languages on one URL (app/(en)/giveaway-rules)
+      { source: '/es/giveaway-rules', destination: '/giveaway-rules', permanent: true },
     ];
   },
 };

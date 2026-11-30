@@ -1,0 +1,16 @@
+/* The giveaway rules page (/giveaway-rules). The page wears the content pages' look (components/ContentPage.module.css:
+   the .page ground and palette, the .container column, the .title H1, the .h2 heading); this file adds only what those
+   pages don't have: the "Español ↓" jump link, the bold notice line, the numbered rules, the divider between the two
+   languages, and the blog's inline link style (components/blog/blog.module.css .page a) for the phone link. */
+.jump { margin: 0 0 14px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.notice { margin: 0 0 18px; font-size: 16.5px; line-height: 1.7; }
+.rules { margin: 0; padding-left: 1.6em; display: grid; gap: 12px; font-size: 16.5px; line-height: 1.7; }
+.rules li { padding-left: 4px; }
+.rules li::marker { font-weight: 700; color: var(--navy); }
+.divider { margin: 40px 0 32px; border: 0; border-top: 1px solid var(--line); }
+.esTitle { margin: 0 0 14px; }
+.body a { color: var(--navy); text-decoration: underline; text-decoration-color: rgba(245, 132, 51, 0.7); text-decoration-thickness: 2px; text-underline-offset: 3px; transition: color 0.2s, text-decoration-color 0.2s; }
+.body a[href^="tel:"] { white-space: nowrap; }
+.body a:hover { color: #d96f27; text-decoration-color: currentColor; }
+.body a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 600px) { .rules { padding-left: 1.4em; } .divider { margin: 32px 0 26px; } }
