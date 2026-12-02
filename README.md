@@ -54,6 +54,35 @@ npm run verify                    # routes, network capture, forbidden-host grep
 | `/thank/you` | `thank/you.html` | Thank You |
 | `/es/thank/you` | `thank/you.html` | Gracias |
 
+## Sitemap
+
+`/sitemap.xml` is built automatically. There is no list of pages to maintain, and nothing to do when a page or a
+blog post is added.
+
+- **Source.** `app/sitemap.ts` is the only sitemap; `public/robots.txt` points to it
+  (`Sitemap: https://mcallen.snoozemattresscompany.com/sitemap.xml`).
+- **Pages.** `scripts/route-manifest.mjs` scans `app/` for page files at the start of every `npm run build` and
+  `npm run dev`. It writes `generated/route-manifest.json`, which is gitignored and regenerated every time. Every
+  page folder, English (`app/(en)/…`) and Spanish (`app/es/…`), is listed on the deploy that publishes it.
+- **Blog posts.** They come from `lib/blog-posts.ts` (`POSTS`, `POSTS_ES`), the data the blog pages are built from.
+  Add a post there and it is in the sitemap, with its date and its other-language twin.
+- **Keeping a page out.** The only ways are robots `noindex` in the page's metadata, or the short `EXCLUDE` list in
+  `scripts/route-manifest.mjs` (the form confirmation pages). Redirected URLs (`next.config.ts`, `vercel.json`) are
+  never listed.
+- **Languages and URLs.** EN/ES twins carry the same `en-US` / `es-US` / `x-default` alternates as the pages' own
+  hreflang tags. URLs are written exactly as the canonical tags write them, on `lib/schema.ts` `SITE_URL`.
+- **Dates.** `lastmod` comes only from real dates: a blog post's dateModified/datePublished, or `lib/lastmod.json`
+  (`npm run lastmod`). A page with neither has no `lastmod`; the build time is never used.
+- **Guard.** `npm run build` ends with `scripts/check-sitemap.mjs` (also `npm run sitemap:check` after a build). It
+  compares the sitemap with the pages actually built, and fails the build (on Vercel too) if any of these happen:
+  - an indexable page is missing;
+  - a listed URL doesn't exist, redirects, is noindex, isn't self-canonical or is on another host;
+  - the alternates disagree with the pages;
+  - there are duplicates;
+  - there is a second sitemap source.
+
+  The error names the URL and the page file.
+
 ## How the conversion works
 
 1. **Assets** — every non-HTML file of the clone is copied to `public/assets/<alias>/…` with Windows-safe, collision-free names
