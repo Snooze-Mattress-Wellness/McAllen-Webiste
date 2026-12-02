@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/route-manifest.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/route-manifest.mjs && next build",
     "test": "node --test \"tests/**/*.test.ts\"",
     "start": "next start",
     "convert": "node scripts/optimize-images.mjs && node scripts/convert.mjs",
