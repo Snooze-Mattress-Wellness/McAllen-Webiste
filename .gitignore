@@ -26,3 +26,6 @@ next-env.d.ts
 # local env files (Vercel CLI writes .env.local)
 .env*.local
 .env
+
+# route manifest for the sitemap: written by scripts/route-manifest.mjs at the start of every build/dev run
+/generated/

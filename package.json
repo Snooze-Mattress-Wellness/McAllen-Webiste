@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/route-manifest.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/route-manifest.mjs && next build && node scripts/check-sitemap.mjs",
     "test": "node --test \"tests/**/*.test.ts\"",
     "start": "next start",
     "convert": "node scripts/optimize-images.mjs && node scripts/convert.mjs",
@@ -12,6 +13,7 @@
     "images": "node scripts/optimize-images.mjs",
     "qa:header": "node scripts/qa-header.mjs",
     "lastmod": "node scripts/lastmod.mjs",
+    "sitemap:check": "node scripts/check-sitemap.mjs",
     "seo:meta": "node scripts/seo-metadata.mjs",
     "es:fixes": "node scripts/spanish-copy-fixes.mjs",
     "headings": "node scripts/heading-structure.mjs",

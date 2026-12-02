@@ -6,7 +6,10 @@ node_modules
 .next
 out
 verify-out
-scripts
+# the sitemap's route manifest and its build guard run inside `npm run build` (README: Sitemap); the rest of scripts/ stays local
+scripts/*
+!scripts/route-manifest.mjs
+!scripts/check-sitemap.mjs
 overrides/*
 !overrides/global.css
 README.md
