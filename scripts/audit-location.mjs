@@ -53,12 +53,28 @@ const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
 let problems = 0;
 const DICT = /overrides\/i18n\/es(\.part-\d+|\.extra)\.json$/; // translation dictionaries: keys are the English clone text, only values are audited
 const ARTIFACT = /overrides\/i18n\/(chunks\/|segments\.json|missing\.json)|scripts\/audit-location\.mjs/; // extraction artifacts of the clone / this script
+/* The sister store (December 8, 2026): the "Our Locations" dropdown, the mobile drawer and the footer's "Visit Our Sister
+   Store" block show the Brownsville store on purpose (lib/location.ts SISTER_STORE). Exactly those strings, the
+   SISTER_STORE block itself and its test are taken out before the leftover scan; any other Brownsville text, address,
+   phone or link is still reported. */
+const SISTER_SOURCE = /\/\* The sister store \(December 8, 2026 brief\)[\s\S]*?url: SISTER_STORE_URL,\s*\} as const;/;
+const SISTER_STRINGS = [
+  'Snooze Mattress + Wellness — Brownsville', '3831 Frontage Rd, Suite 2, Brownsville, TX 78520', '(956) 303-3666', 'tel:+19563033666',
+  'https://brownsville.snoozemattresscompany.com/es', 'https://brownsville.snoozemattresscompany.com/', // /es first: the bare home URL is its prefix
+  'data-sister-store="Brownsville"', '\\"data-sister-store\\":\\"Brownsville\\"', 'Visit the Brownsville site', 'Visita el sitio de Brownsville',
+];
+function unsister(s, r) {
+  if (r === 'tests/sister-store.test.ts') return '';
+  if (r === 'lib/location.ts') s = s.replace(SISTER_SOURCE, '');
+  for (const x of SISTER_STRINGS) s = s.split(x).join('');
+  return s;
+}
 function scan(files, label) {
   console.log(`\n=== ${label}: ${files.length} file(s) ===`);
   const found = {};
   for (const f of files) {
     const r = rel(f); if (ARTIFACT.test(r)) continue;
-    const s = DICT.test(r) ? Object.values(JSON.parse(fs.readFileSync(f, 'utf8'))).join('\n') : fs.readFileSync(f, 'utf8');
+    const s = unsister(DICT.test(r) ? Object.values(JSON.parse(fs.readFileSync(f, 'utf8'))).join('\n') : fs.readFileSync(f, 'utf8'), r);
     for (const L of LEFTOVERS) {
       const re = new RegExp(L.re.source, L.re.flags); let m;
       while ((m = re.exec(s))) { const ctx = s.slice(Math.max(0, m.index - 70), m.index + m[0].length + 70).replace(/\s+/g, ' '); if (L.ok(ctx, r)) continue; (found[L.name] ??= []).push(`${r}: …${ctx}…`); }
