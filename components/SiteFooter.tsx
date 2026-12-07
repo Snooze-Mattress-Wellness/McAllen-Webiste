@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { SITE } from './site-config';
-import { LOCATION } from '@/lib/location';
+import { LOCATION, SISTER_STORE } from '@/lib/location';
 import { localizeHref, ui, PRODUCT_KEYS, type Locale } from '@/lib/i18n';
 import { LIVE_BRANDS } from '@/lib/brand-pages/brand-list';
 import styles from './SiteFooter.module.css';
@@ -134,6 +134,23 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
                 </div>
                 <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className={styles.openMaps}><NavIcon /> {f.openMaps}</a>
               </div>
+            </div>
+            {/* the sister store (lib/location.ts SISTER_STORE; the Castle Rock site's block): name, address, phone, hours and
+                a link to its site (its /es home page from the Spanish pages) — a full page load to another origin;
+                data-sister-store feeds the sister_store_click event, the tel: link the usual phone_click
+                (public/snz-events.js). The name and address are one text each (scripts/audit-location.mjs matches them). */}
+            <div className={styles.sister}>
+              <h2 className={styles.heading}>{f.sisterTitle}</h2>
+              <p className={styles.sisterName}>{`${SISTER_STORE.name} — ${SISTER_STORE.city}`}</p>
+              <p className={styles.sisterAddr}>{`${SISTER_STORE.street}, ${SISTER_STORE.city}, ${SISTER_STORE.region} ${SISTER_STORE.postalCode}`}</p>
+              <a href={SISTER_STORE.phoneHref} className={styles.phone}>
+                <span className={styles.phoneIcon}><PhoneIcon /></span>
+                {SISTER_STORE.phone}
+              </a>
+              <p className={styles.hours}>
+                {SISTER_STORE.hours[locale].map((h) => <span key={h}>{h}</span>)}
+              </p>
+              <a href={SISTER_STORE.url[locale]} rel="noopener" className={styles.sisterLink} data-sister-store={SISTER_STORE.city}>{f.sisterLink(SISTER_STORE.city)} <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </div>

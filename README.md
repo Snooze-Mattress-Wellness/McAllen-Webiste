@@ -108,6 +108,16 @@ blog post is added.
 
 The GoHighLevel header (desktop section `section-n2EJ48xJKc`, mobile section `section-EZ3DGo6-8h`, the "active page / magnetic hover" script and the custom mobile drawer) is removed from every page (markup and Nuxt payload) and replaced by [`components/SiteHeader.tsx`](components/SiteHeader.tsx) + [`SiteHeader.module.css`](components/SiteHeader.module.css), rendered from the root layout: sticky white bar, the original logo, the same five links, an "Our Products" mega menu (Products / Sleep Accessories + a Dream Mapping card), a "Blog" dropdown (the three articles + "All articles", from `lib/blog-nav.ts`), a premium phone CTA, and an off-canvas mobile drawer with expandable Products and Blog groups (staggered items, swipe-to-close). Hover intent, Escape, outside-click, focus management and reduced-motion are handled in the component. Site values (phone, logo, feature image) come from `overrides/overrides.json` → `components/site-config.ts`.
 
+## Sister store (Our Locations)
+
+Brownsville is McAllen's sister store, linked the way the Castle Rock site links Parker (December 8, 2026). The data lives in one place, `SISTER_STORE` in [`lib/location.ts`](lib/location.ts) (copied from the Brownsville site's own `lib/location.ts`; `SISTER_STORE_URL` is the link target: its home page, in Spanish its `/es` home page). It is shown in three spots, all navigation only (no `sameAs`, no structured data):
+
+- the header's **Our Locations** / **Nuestras Tiendas** dropdown after Sleep Quiz: McAllen with a "This store" badge (not a link), then Brownsville with an arrow (same tab);
+- the same two rows in the mobile drawer;
+- the footer's **Visit Our Sister Store** block under the Visit Us map: name, address, phone (`tel:`, so `phone_click`), hours, "Visit the Brownsville site →".
+
+Links to the Brownsville site carry `data-sister-store="Brownsville"`, which `public/snz-events.js` pushes as `sister_store_click { to }` (Castle Rock's event). With nine top-level items the desktop nav is tight: the fit rules at the end of `SiteHeader.module.css` hide Sleep Quiz at 1025–1199px (both languages, as on Castle Rock), the Spanish quiz at every desktop width and the Spanish "Inicio" at 1025–1119px. `scripts/audit-location.mjs` ignores exactly the sister-store strings; tests: `tests/sister-store.test.ts`.
+
 ## Footer
 
 One footer for the whole site: `components/SiteFooter.tsx` (+ module CSS), rendered by the root layout on every route (GoHighLevel pages and the blog). It merges the light footer (logo, description, social icons, Our Products, Company, Visit Us, bottom bar with Terms / Privacy) with the pieces of the old blue footer: the Google Map with the "Our Location" card (address, Get Directions, Open Maps), the phone with its orange icon and the two CTA buttons (Book Your Dream Mapping Appointment, Get In Touch With Us). The old GHL footer sections (`section-ghjYZIxTU2` mobile, `section-zTxb2Wa9Nv` desktop) are removed from every page via `removeElements`.
