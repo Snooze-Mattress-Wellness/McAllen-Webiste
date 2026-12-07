@@ -128,3 +128,26 @@ export const BRAND_PAGE_LOCATION = {
     'snooze-o-pedic': { page_path: '/snooze-o-pedic', asset_base: '/brands/snooze-o-pedic/' },
   },
 } satisfies Omit<BrandLocation, 'schema_ids' | 'site_icon'>;
+
+/* The sister store (December 8, 2026 brief): Snooze Mattress + Wellness in Brownsville, built the way the Castle Rock
+   site links Parker. Navigation only: the "Our Locations" dropdown in the header (and the mobile drawer) and the
+   "Visit Our Sister Store" block in the footer link to its site; the structured data does not mention it (no sameAs,
+   no relatedLink). The store data is the Brownsville site's own (repo Snooze-Mattress-Wellness/Brownsville-Webiste,
+   main a3dacdc, lib/location.ts LOCATION), copied exactly. SISTER_STORE_URL is the ONE place for the link target:
+   the Brownsville home page, in Spanish its /es home page (both 200 on December 8, 2026).
+   scripts/audit-location.mjs knows these exact values, so they are not reported as conversion leftovers. */
+export const SISTER_STORE_URL = { en: 'https://brownsville.snoozemattresscompany.com/', es: 'https://brownsville.snoozemattresscompany.com/es' } as const;
+export const SISTER_STORE = {
+  name: 'Snooze Mattress + Wellness',
+  city: 'Brownsville',
+  street: '3831 Frontage Rd, Suite 2',
+  region: 'TX',
+  postalCode: '78520',
+  phone: '(956) 303-3666',
+  phoneHref: 'tel:+19563033666',
+  hours: {
+    en: ['Mon–Sat 10 AM–7 PM', 'Sun 12–6 PM'],
+    es: ['Lun–Sáb 10 AM–7 PM', 'Dom 12–6 PM'],
+  },
+  url: SISTER_STORE_URL,
+} as const;

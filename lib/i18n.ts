@@ -54,8 +54,8 @@ export function alternateHref(pathname: string, target: Locale): string {
 type ProductItem = { label: string; desc?: string };
 export type UiStrings = {
   langName: string;
-  nav: { home: string; about: string; products: string; financing: string; sales: string; clearance: string; blog: string; quiz: string; allArticles: string };
-  menu: { products: string; accessories: string; latest: string; openMenu: (label: string) => string; closeMenu: (label: string) => string; openSite: string; closeSite: string; siteMenu: string; homeAria: string; call: (phone: string) => string; switchTo: string; brands: string; infoBySize: string; infoByType: string; sizes: string; sizeLinks: Array<[label: string, href: string]> };
+  nav: { home: string; about: string; products: string; financing: string; sales: string; clearance: string; blog: string; quiz: string; locations: string; allArticles: string };
+  menu: { products: string; accessories: string; latest: string; openMenu: (label: string) => string; closeMenu: (label: string) => string; openSite: string; closeSite: string; siteMenu: string; homeAria: string; call: (phone: string) => string; switchTo: string; brands: string; infoBySize: string; infoByType: string; sizes: string; sizeLinks: Array<[label: string, href: string]>; thisStore: string };
   products: Record<string, ProductItem>;
   feature: { eyebrow: string; title: string; cta: string; imgAlt: string };
   drawerBook: string;
@@ -69,6 +69,8 @@ export type UiStrings = {
     rights: string; madeWith: string; terms: string; privacy: string; facebook: string; instagram: string; youtube: string; linkedin: string; tiktok: string;
     companyLinks: Array<[label: string, href: string]>;
     serving: string; areas: Array<[label: string, href: string]>;
+    /* the sister store block (lib/location.ts SISTER_STORE) */
+    sisterTitle: string; sisterLink: (city: string) => string;
   };
   blog: {
     eyebrow: string; indexTitle: string; indexIntro: string; home: string; blogCrumb: string; readArticle: string; read: (title: string) => string; faq: string; related: string;
@@ -83,8 +85,8 @@ export type ProductKey = (typeof PRODUCT_KEYS)[number];
 const en: UiStrings = {
   langName: 'English',
   // "About" and "Products & Brands" (client request, November 25, 2026; the About page itself keeps its title)
-  nav: { home: 'Home', about: 'About', products: 'Products & Brands', financing: 'Financing', sales: 'Sales', clearance: 'Clearance', blog: 'Blog', quiz: 'Sleep Quiz', allArticles: 'All articles' },
-  menu: { products: 'Products', accessories: 'Sleep Accessories', latest: 'Latest articles', openMenu: (l) => `Open ${l} menu`, closeMenu: (l) => `Close ${l} menu`, openSite: 'Open menu', closeSite: 'Close menu', siteMenu: 'Site menu', homeAria: 'Snooze Mattress + Wellness — home', call: (p) => `Call ${p}`, switchTo: 'Ver en español',
+  nav: { home: 'Home', about: 'About', products: 'Products & Brands', financing: 'Financing', sales: 'Sales', clearance: 'Clearance', blog: 'Blog', quiz: 'Sleep Quiz', locations: 'Our Locations', allArticles: 'All articles' },
+  menu: { products: 'Products', accessories: 'Sleep Accessories', latest: 'Latest articles', openMenu: (l) => `Open ${l} menu`, closeMenu: (l) => `Close ${l} menu`, openSite: 'Open menu', closeSite: 'Close menu', siteMenu: 'Site menu', homeAria: 'Snooze Mattress + Wellness — home', call: (p) => `Call ${p}`, switchTo: 'Ver en español', thisStore: 'This store',
     brands: 'Brands',
     infoBySize: 'Mattress Info by Size',
     infoByType: 'Mattress Info by Type',
@@ -114,6 +116,7 @@ const en: UiStrings = {
     facebook: 'Snooze McAllen on Facebook', instagram: 'Snooze McAllen on Instagram', youtube: 'Snooze McAllen on YouTube', linkedin: 'Snooze Mattress + Wellness McAllen on LinkedIn', tiktok: 'Snooze Mattress RGV on TikTok',
     companyLinks: [['About Us', '/about-us'], ['Financing', '/mattress-financing'], ['Sales', '/mattress-sales'], ['Sleep Blog', '/blog'], ['Sleep Fit Quiz', '/sleep-quiz'], ['Dream Mapping', '/dream-mapping'], ['How to Choose a Mattress', '/how-to-choose-a-mattress'], ['FAQ', '/faq'], ['Book a Dream Mapping Appointment', '/booking'], ['Get In Touch', '/contact-us']],
     serving: 'Also serving', areas: [['Edinburg', '/mattress-store-edinburg'], ['Mission', '/mattress-store-mission'], ['Pharr', '/mattress-store-pharr']],
+    sisterTitle: 'Visit Our Sister Store', sisterLink: (city) => `Visit the ${city} site`,
   },
   blog: {
     eyebrow: 'Snooze Sleep Blog', indexTitle: 'Better Sleep Starts Here',
@@ -130,8 +133,8 @@ const en: UiStrings = {
 
 const es: UiStrings = {
   langName: 'Español',
-  nav: { home: 'Inicio', about: 'Nosotros', products: 'Productos y marcas', financing: 'Financiamiento', sales: 'Ofertas', clearance: 'Liquidación', blog: 'Blog', quiz: 'Quiz de Sueño', allArticles: 'Todos los artículos' }, // "Nosotros" was already the short About label; "Productos y marcas" per the client (November 25, 2026); the full 'Nuestros Productos' stays in the footer
-  menu: { products: 'Productos', accessories: 'Accesorios para Dormir', latest: 'Artículos recientes', openMenu: (l) => `Abrir menú ${l}`, closeMenu: (l) => `Cerrar menú ${l}`, openSite: 'Abrir menú', closeSite: 'Cerrar menú', siteMenu: 'Menú del sitio', homeAria: 'Snooze Mattress + Wellness — inicio', call: (p) => `Llamar al ${p}`, switchTo: 'View in English',
+  nav: { home: 'Inicio', about: 'Nosotros', products: 'Productos y marcas', financing: 'Financiamiento', sales: 'Ofertas', clearance: 'Liquidación', blog: 'Blog', quiz: 'Quiz de Sueño', locations: 'Nuestras Tiendas', allArticles: 'Todos los artículos' }, // "Nosotros" was already the short About label; "Productos y marcas" per the client (November 25, 2026); the full 'Nuestros Productos' stays in the footer
+  menu: { products: 'Productos', accessories: 'Accesorios para Dormir', latest: 'Artículos recientes', openMenu: (l) => `Abrir menú ${l}`, closeMenu: (l) => `Cerrar menú ${l}`, openSite: 'Abrir menú', closeSite: 'Cerrar menú', siteMenu: 'Menú del sitio', homeAria: 'Snooze Mattress + Wellness — inicio', call: (p) => `Llamar al ${p}`, switchTo: 'View in English', thisStore: 'Esta tienda',
     brands: 'Marcas',
     infoBySize: 'Información de colchones por tamaño',
     infoByType: 'Información de colchones por tipo',
@@ -161,6 +164,7 @@ const es: UiStrings = {
     facebook: 'Snooze McAllen en Facebook', instagram: 'Snooze McAllen en Instagram', youtube: 'Snooze McAllen en YouTube', linkedin: 'Snooze Mattress + Wellness McAllen en LinkedIn', tiktok: 'Snooze Mattress RGV en TikTok',
     companyLinks: [['Nosotros', '/about-us'], ['Financiamiento', '/mattress-financing'], ['Ofertas', '/mattress-sales'], ['Blog del Sueño', '/blog'], ['Sleep Fit Quiz', '/sleep-quiz'], ['Dream Mapping', '/dream-mapping'], ['Cómo elegir un colchón', '/how-to-choose-a-mattress'], ['Preguntas frecuentes', '/faq'], ['Reserva tu cita de Dream Mapping', '/booking'], ['Contáctanos', '/contact-us']],
     serving: 'También atendemos', areas: [['Edinburg', '/mattress-store-edinburg'], ['Mission', '/mattress-store-mission'], ['Pharr', '/mattress-store-pharr']],
+    sisterTitle: 'Visita Nuestra Tienda Hermana', sisterLink: (city) => `Visita el sitio de ${city}`,
   },
   blog: {
     eyebrow: 'Blog del Sueño de Snooze', indexTitle: 'Dormir Mejor Empieza Aquí',
