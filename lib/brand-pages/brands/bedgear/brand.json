@@ -1,0 +1,57 @@
+{
+  "slug": "bedgear",
+  "name": "Bedgear",
+  "vendor": "Bedgear",
+  "page_path": "/bedgear",
+  "title": "Bedgear Pillows & Sheets in {city}, {state} | Snooze Mattress",
+  "h1": "Bedgear Pillows, Sheets & Bedding in {city}, {state}",
+  "description": "Find your Bedgear Performance® pillow, sheets, mattress protector and comforter at Snooze Mattress in {city}. Get your PillowID fitting in store.",
+  "og_description": "Bedgear Performance® pillows, sheets, protectors and comforters at Snooze Mattress in {city}, fitted to your body and sleep position.",
+  "carries": "Bedgear Performance® pillows, sheets, mattress protectors and comforters",
+  "visit_intro": "A pillow is personal, and Bedgear sizes theirs to your body and the way you sleep.",
+  "try_verb": "try",
+  "try_items": "Bedgear pillows in your size, and feel the Performance® sheets and bedding for yourself",
+  "fit_name": "Bedgear pillow",
+  "fit_tail": ", then pair it with sheets and a protector that keep you cool",
+  "availability_note": "Sizes and colors vary by store. Call ahead to check which {brand} products are in stock.",
+  "availability_faq": "Sizes and colors vary, so call {phone} to check which {brand} products are in stock.",
+  "faq_where_q": "Where can I buy Bedgear pillows and sheets in {city}?",
+  "faq_right_q": "Which {brand} pillow is right for me?",
+  "faq_right_for_me": "It depends on your body size and how you sleep. Bedgear's PillowID matches a pillow size, from 0.0 to 3.0, to your body type and sleep position. In store, your Sleep Coach can find your PillowID, and Dream Mapping, our pressure mapping technology, shows how you lie on your mattress so the pillow and mattress work together.",
+  "product_plural": "products",
+  "hide_always_on": [
+    "EVG-01",
+    "EVG-06"
+  ],
+  "why_lead": "{brand} makes Performance® pillows, sheets and bedding in fits for every body. The right one still depends on you, so get fitted first, then choose with confidence.",
+  "breadcrumb": {
+    "name": "Pillows",
+    "link": "pillows"
+  },
+  "font_url": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap",
+  "styles": [
+    "{brand}css/bedgear.css",
+    "{shared}css/snooze-brand-local.css"
+  ],
+  "scripts": [
+    "{shared}js/snooze-promo.js"
+  ],
+  "preload_images": [
+    {
+      "href": "{brand}img/hero.webp",
+      "media": "(min-width: 768px)"
+    },
+    {
+      "href": "{brand}img/hero-mobile.webp",
+      "media": "(max-width: 767px)"
+    }
+  ],
+  "promo_images": {
+    "default": {
+      "file": "promo.webp",
+      "w": 986,
+      "h": 804,
+      "alt": "Man resting on a Bedgear Storm Performance pillow"
+    }
+  }
+}
