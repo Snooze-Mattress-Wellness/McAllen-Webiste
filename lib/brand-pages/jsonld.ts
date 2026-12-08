@@ -8,8 +8,15 @@ import { brandText } from './render.ts';
 
 export type JsonLd = Record<string, unknown>;
 
+/** The BreadcrumbList's level 2 when brand.json has no breadcrumb (the mattress brands): Mattresses. */
+export const DEFAULT_BREADCRUMB = { name: 'Mattresses', link: 'mattresses' } as const;
+
 export function brandPageJsonLd(brand: BrandConfig, loc: BrandLocation, faq: readonly FaqEntry[]): JsonLd[] {
   const { url } = brandPage(brand, loc);
+  // level 2: brand.json breadcrumb (Bedgear: Pillows → links.pillows); a link the store config doesn't have fails the build
+  const crumb = brand.json.breadcrumb || DEFAULT_BREADCRUMB;
+  const crumbPath = loc.links[crumb.link];
+  if (!crumbPath) throw new Error(`brand ${brand.key}: breadcrumb link "${crumb.link}" is not in the store's links`);
   return [
     {
       '@type': 'WebPage',
@@ -29,7 +36,7 @@ export function brandPageJsonLd(brand: BrandConfig, loc: BrandLocation, faq: rea
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${loc.site_url}${loc.links.home}` },
-        { '@type': 'ListItem', position: 2, name: 'Mattresses', item: `${loc.site_url}${loc.links.mattresses}` },
+        { '@type': 'ListItem', position: 2, name: crumb.name, item: `${loc.site_url}${crumbPath}` },
         { '@type': 'ListItem', position: 3, name: brand.json.name, item: url },
       ],
     },

@@ -14,7 +14,10 @@
  *    (King Koil: the FLOWT by King Koil and Snooze Handcrafted by King Koil logos).
  *    The link fills the logo's box, so the logo keeps its size; the duplicate set is aria-hidden, so its copy of the
  *    link has tabindex="-1" (no hidden focus stops).
- * In the static markup and the hydration payload. Idempotent; run after scripts/brand-links.mjs and
+ * And /bedgear (Bedgear brief, December 8, 2026 — linking), which is not a mattress brand: no /mattresses heading and
+ * no marquee logo, but one added line on /pillows and /es/pillows (PILLOW_LINES below; the only copy change here).
+ * In the static markup and the hydration payload; a payload string is only changed if exactly one node refers to it
+ * (the payload shares equal strings). Idempotent; run after scripts/brand-links.mjs and
  * scripts/logo-marquee-patch.mjs.  node scripts/brand-page-links.mjs  [--check]
  */
 import fs from 'node:fs';
@@ -73,6 +76,25 @@ const JOBS = BRANDS.flatMap((b) => [
   ...b.logos.map((logo) => ({ file: 'app/(en)/content.ts', fix: marquee(b, logo), what: `${b.name} marquee logos (${logo})`, page: b.page })),
 ]);
 
+/* /pillows and /es/pillows: a line under the closing paragraph of "Find Your Perfect Pillow Match" (both builder
+   copies: paragraph-b4H2qhY-I2d shows on desktop, paragraph-C0XfO_IGa7 on mobile) linking the Bedgear page. The
+   builder colours links in these paragraphs with var(--link-color), blue on the navy box: the line sets it to white;
+   .snz-brand-link adds the site's orange underline and orange hover. The brand pages are English only (/es/bedgear
+   308s to /bedgear), so the Spanish line links /bedgear, as the Spanish menu and footer do. */
+const LINE_STYLE = 'margin-top: 12px; font-family: Montserrat; font-weight: 600; --link-color: var(--white)';
+const PILLOW_LINES = [
+  { file: 'app/(en)/pillows/content.ts', closing: 'Ready to upgrade your sleep?', page: '/bedgear', text: 'Shop Bedgear Performance® pillows →' },
+  { file: 'app/es/pillows/content.ts', closing: '¿Listo para dormir mejor?', page: '/bedgear', text: 'Compra almohadas Bedgear Performance® →' },
+];
+const pillowLine = (l) => {
+  const CLOSING = new RegExp(`<p><span style="color: var\\(--white\\); font-family: Montserrat">${literal(l.closing)}[^<]*</span></p>(?!<p style="${literal(LINE_STYLE)}">)`, 'g');
+  return (html, n) => html.replace(CLOSING, (m) => { n.count++; return `${m}<p style="${LINE_STYLE}"><a class="snz-brand-link" href="${l.page}">${l.text}</a></p>`; });
+};
+JOBS.push(...PILLOW_LINES.map((l) => ({ file: l.file, fix: pillowLine(l), what: 'Bedgear line under the pillow-match paragraph', page: l.page })));
+
+/* how many payload nodes refer to node i (devalue: every number in an array or object is a node index) */
+const refCount = (nodes, i) => nodes.reduce((c, n) => c + (Array.isArray(n) ? n.filter((v) => v === i).length : n && typeof n === 'object' ? Object.values(n).filter((v) => v === i).length : 0), 0);
+
 let changed = 0;
 for (const { file: f, fix, what, page } of JOBS) {
   const file = path.join(ROOT, f); const s = fs.readFileSync(file, 'utf8');
@@ -84,7 +106,13 @@ for (const { file: f, fix, what, page } of JOBS) {
   let payload = pm ? pm[0] : ''; const inPayload = { count: 0 };
   if (pm) {
     const nodes = JSON.parse(pm[2]); let touched = false;
-    for (let i = 0; i < nodes.length; i++) if (typeof nodes[i] === 'string') { const v = fix(nodes[i], inPayload); if (v !== nodes[i]) { nodes[i] = v; touched = true; } }
+    for (let i = 0; i < nodes.length; i++) if (typeof nodes[i] === 'string') {
+      const v = fix(nodes[i], inPayload);
+      if (v === nodes[i]) continue;
+      const refs = refCount(nodes, i);
+      if (refs !== 1) throw new Error(`${f}: ${what}: payload node ${i} is referred to ${refs} times; not changed`);
+      nodes[i] = v; touched = true;
+    }
     if (touched) payload = pm[1] + escapeJsonForScript(JSON.stringify(nodes)) + pm[3];
   }
   const next = pm ? newMarkup.replace('\u0000PAYLOAD\u0000', () => payload) : newMarkup;

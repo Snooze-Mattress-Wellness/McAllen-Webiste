@@ -126,6 +126,7 @@ export const BRAND_PAGE_LOCATION = {
     'copper-by-spring-air': { page_path: '/copper-by-spring-air', asset_base: '/brands/copper-by-spring-air/' },
     'king-koil': { page_path: '/king-koil', asset_base: '/brands/king-koil/' },
     'snooze-o-pedic': { page_path: '/snooze-o-pedic', asset_base: '/brands/snooze-o-pedic/' },
+    bedgear: { page_path: '/bedgear', asset_base: '/brands/bedgear/' },
   },
 } satisfies Omit<BrandLocation, 'schema_ids' | 'site_icon'>;
 

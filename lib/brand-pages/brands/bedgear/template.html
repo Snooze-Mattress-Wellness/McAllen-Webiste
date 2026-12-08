@@ -1,0 +1,111 @@
+<!-- Bedgear brand page body. Built by Snooze from Bedgear's 2026 brand kit (Amazon storefront banners, category tiles and the desktop landing-page mockup). The kit's text was set inside the images, so every heading and paragraph here is live text; only photos, the logo and the three line icons come from the kit. Snooze carries Bedgear pillows, sheets, protectors and comforters (no Bedgear mattresses, bases or baby products), so only those four categories are shown. No prices and no offers in the body: offers come only from the promo feed (the promo slot below). Tokens are filled by tools/build-page.mjs. -->
+<div class="bg-wrapper snz-brand snz-brand--bedgear">
+
+	<section class="bg-hero">
+		<a class="bg-hero__media" href="#essentials" aria-label="See Bedgear Performance sleep essentials">
+			<picture>
+				<source media="(max-width: 767px)" srcset="{{brand_base}}img/hero-mobile.webp" width="800" height="584">
+				<img src="{{brand_base}}img/hero.webp" alt="Wake Ready: an athlete leaps past Bedgear Storm Performance pillows and a mattress" width="1600" height="896" fetchpriority="high">
+			</picture>
+		</a>
+		<div class="bg-hero__bar">
+			<img class="bg-hero__logo" src="{{brand_base}}img/logo-white.png" alt="Bedgear" width="900" height="144">
+			{{H1}}
+			<p class="bg-hero__tag">Personalized to fit you.</p>
+			<p>Bedgear Performance&reg; pillows, sheets, protectors and comforters are built around your body, your sleep position and how warm you sleep.</p>
+			<div class="bg-hero__btns"><a href="#pillowid" class="bg-btn">Find your PillowID</a> <a href="#visit" class="bg-btn bg-btn--ghost">Shop Bedgear in {{city}}</a></div>
+		</div>
+	</section>
+
+	{{VISIT}}
+
+	{{PROMO}}
+
+	<section class="bg-intro" aria-labelledby="bg-intro-h">
+		<div class="bg-inner">
+			<h2 id="bg-intro-h" class="bg-h2">What is Performance&reg; sleep?</h2>
+			<p class="bg-sub">Bedgear&rsquo;s Performance&reg; Sleep System lets you build your own perfect night&rsquo;s sleep, one piece at a time. Your bed isn&rsquo;t just the finish line of your day; it&rsquo;s the starting line for the next. Performance&reg; bedding is designed for a personalized fit and engineered to help you get a better jump on tomorrow.</p>
+		</div>
+	</section>
+
+	<section class="bg-essentials" id="essentials" aria-labelledby="bg-ess-h">
+		<div class="bg-inner">
+			<h2 id="bg-ess-h" class="bg-h3caps">Performance&reg; sleep essentials</h2>
+			<div class="bg-cards">
+				<article class="bg-card" id="pillows">
+					<div class="bg-card__img"><img src="{{brand_base}}img/pillows.webp" alt="Smiling man resting on a Bedgear Storm Performance pillow" width="800" height="800" loading="lazy"><span class="bg-card__tag">Pillows</span></div>
+					<h3>Performance&reg; pillows</h3>
+					<p>Personalized to fit your body type, sleep position and temperature preference.</p>
+					<a href="#pillowid" class="bg-btn bg-btn--sm">Find your size</a>
+				</article>
+				<article class="bg-card" id="sheets">
+					<div class="bg-card__img"><img src="{{brand_base}}img/sheets.webp" alt="Woman pulling back light gray Bedgear Performance sheets" width="800" height="800" loading="lazy"><span class="bg-card__tag">Sheets</span></div>
+					<h3>Performance&reg; sheets</h3>
+					<p>Ultra-soft, breathable Performance&reg; fabrics for all-night comfort in any season.</p>
+					<a href="#visit" class="bg-btn bg-btn--sm">Feel them in {{city}}</a>
+				</article>
+				<article class="bg-card" id="protectors">
+					<div class="bg-card__img"><img src="{{brand_base}}img/protectors.webp" alt="Woman fitting a Bedgear Performance mattress protector" width="800" height="800" loading="lazy"><span class="bg-card__tag">Protectors</span></div>
+					<h3>Performance&reg; protectors</h3>
+					<p>Breathable, noiseless and waterproof protection for your mattress and pillows.</p>
+					<a href="#visit" class="bg-btn bg-btn--sm">Ask in {{city}}</a>
+				</article>
+				<article class="bg-card" id="bedding">
+					<div class="bg-card__img"><img src="{{brand_base}}img/bedding.webp" alt="Woman stretching in bed under a white Bedgear Performance comforter" width="800" height="800" loading="lazy"><span class="bg-card__tag">Bedding</span></div>
+					<h3>Performance&reg; bedding</h3>
+					<p>Innovative, high-tech comforters engineered for airflow and all-season comfort.</p>
+					<a href="#visit" class="bg-btn bg-btn--sm">See them in {{city}}</a>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="bg-pillowid" id="pillowid" aria-labelledby="bg-pid-h">
+		<div class="bg-inner bg-pillowid__grid">
+			<div>
+				<h2 id="bg-pid-h" class="bg-pillowid__h">Find your Pillow<span>ID</span></h2>
+				<p>One size doesn&rsquo;t fit all. Bedgear makes the right pillow for every sleep position and body type, and your PillowID is the size that fits you.</p>
+				<a href="#visit" class="bg-btn">Get your PillowID in {{city}}</a>
+			</div>
+			<ol class="bg-steps">
+				<li><strong>Your body type.</strong> Bigger frames and broader shoulders need a taller pillow to keep your head and neck in line.</li>
+				<li><strong>Your sleep position.</strong> Back, side and stomach sleepers each need a different height.</li>
+				<li><strong>Your PillowID.</strong> Together they point to a size from 0.0 to 3.0. Your Sleep Coach can find yours in store.</li>
+			</ol>
+		</div>
+	</section>
+
+	<section class="bg-believes" aria-labelledby="bg-bel-h">
+		<div class="bg-inner">
+			<h2 id="bg-bel-h" class="bg-h2">Why Bedgear?</h2>
+			<p class="bg-sub">Bedgear products combine breathability, cooling technology and a personalized fit for a better night&rsquo;s sleep.</p>
+			<div class="bg-believe-grid">
+				<div class="bg-believe">
+					<img src="{{brand_base}}img/icon-airflow.png" alt="" width="200" height="184" loading="lazy">
+					<h3>Unmatched airflow</h3>
+					<p>Advanced fabric technologies are built for breathability, so your body can regulate its temperature and you stay comfortable through the night.</p>
+				</div>
+				<div class="bg-believe">
+					<img src="{{brand_base}}img/icon-fit.png" alt="" width="200" height="183" loading="lazy">
+					<h3>Personal fit</h3>
+					<p>Products made for individual needs, from temperature and sleep position to body type and size, for better recovery.</p>
+				</div>
+				<div class="bg-believe">
+					<img src="{{brand_base}}img/icon-eco.png" alt="" width="198" height="200" loading="lazy">
+					<h3>Sustainability</h3>
+					<p>Getting the fit right the first time means fewer returns and less waste, and Bedgear builds that into how it designs its products.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{{WHY}}
+
+	{{FAQ}}
+
+	<section class="bg-disclaimers">
+		<div class="bg-inner">
+			<p>BEDGEAR&reg;, Performance&reg;, PillowID&reg; and related marks are trademarks of BEDGEAR, LLC. Product availability, sizes and colors vary by store. Photos are for illustration. See store for details.</p>
+		</div>
+	</section>
+</div>

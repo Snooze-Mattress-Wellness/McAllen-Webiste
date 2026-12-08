@@ -6,7 +6,15 @@
 import Promo from './snooze-promo.js';
 import type { AlwaysOnOffer, BrandJson, BrandLocation, FaqEntry, Promotion } from './types.ts';
 import type { Partials } from './files.ts';
-import { esc, faqHtml, listAnd } from './faq.ts';
+import { esc, faqHtml, fillBrand, listAnd } from './faq.ts';
+
+/* The shared partials' wording for brands that aren't mattresses (brand.json's optional overrides; tools/build-page.mjs
+   "optional wording overrides"): the defaults are exactly the text the partials had before, so the mattress brands'
+   pages are unchanged. */
+export const TRY_VERB = 'lie down on';
+export const FIT_NAME = '{brand}';
+export const AVAILABILITY_NOTE = 'Floor models vary. Call ahead to check which {brand} models are on display.';
+export const WHY_LEAD = '{brand} makes great mattresses, but the right one still depends on your body. Skip the guesswork: get fitted first, then choose with confidence.';
 
 export type RenderInput = {
   brand: BrandJson;
@@ -40,6 +48,13 @@ export function renderBrandBody(x: RenderInput): string {
     brand_visit_intro: esc(brand.visit_intro),
     brand_try_items: esc(brand.try_items),
     brand_fit_tail: esc(brand.fit_tail),
+    brand_try_verb: esc(brand.try_verb || TRY_VERB),
+    brand_fit_name: esc(fillBrand(brand.fit_name || FIT_NAME, brand.name)),
+    brand_availability: esc(fillBrand(brand.availability_note || AVAILABILITY_NOTE, brand.name)),
+    brand_why_lead: esc(fillBrand(brand.why_lead || WHY_LEAD, brand.name)),
+    // the tiles div's data-snz-exclude (snooze-promo.js's browser refresh leaves these offers out too): only when the
+    // brand hides any, so the other brands' markup is unchanged
+    ALWAYS_ON_EXCLUDE_ATTR: brand.hide_always_on?.length ? ` data-snz-exclude="${esc(brand.hide_always_on.join(','))}"` : '',
     H1: `<h1 class="snz-h1">${esc(fill(brand.h1, l))}</h1>`,
     HOURS_HTML: l.hours_lines.map(esc).join('<br>'),
     SERVING_ROW: l.nearby.length ? `\t\t\t\t\t\t<dt>Serving</dt><dd>${listAnd(l.nearby.map((n) => `<a href="${esc(n.path)}">${esc(n.name)}</a>`))}</dd>` : '',

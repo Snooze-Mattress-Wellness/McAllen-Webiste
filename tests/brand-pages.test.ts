@@ -26,6 +26,7 @@ const SY = BRANDS.sealy;
 const CP = BRANDS['copper-by-spring-air'];
 const KK = BRANDS['king-koil'];
 const SOP = BRANDS['snooze-o-pedic'];
+const BG = BRANDS.bedgear;
 const SITE = 'https://mcallen.snoozemattresscompany.com';
 const LOC: BrandLocation = { ...BRAND_PAGE_LOCATION, schema_ids: { organization: `${SITE}/#organization`, website: `${SITE}/#website`, store: `${SITE}/#store` } };
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -49,7 +50,7 @@ const ourBody = (key: keyof typeof BRANDS, f: PromoFeed, today: string, l: Brand
 };
 
 test('registry: Tempur-Pedic from its brand.json, vendor spelled as in the feed, assets under /brands/tempur-pedic/', () => {
-  assert.deepEqual(BRAND_KEYS, ['tempur-pedic', 'beautyrest', 'serta', 'sealy', 'stearns-foster', 'copper-by-spring-air', 'king-koil', 'snooze-o-pedic']);
+  assert.deepEqual(BRAND_KEYS, ['tempur-pedic', 'beautyrest', 'serta', 'sealy', 'stearns-foster', 'copper-by-spring-air', 'king-koil', 'snooze-o-pedic', 'bedgear']);
   assert.equal(TP.json.slug, 'tempur-pedic');
   assert.equal(TP.json.vendor, 'Tempur-Pedic');
   assert.equal(TP.json.page_path, '/tempur-pedic');
@@ -586,6 +587,167 @@ test('Snooze-o-Pedic offers: none in the example feed (empty promo slot), the fo
   assert.equal(SOP.json.vendor, 'Snooze-o-Pedic');
 });
 
+test('Bedgear body: byte for byte the package preview mcallen-bedgear.html (example feed, December 8: no offer, three always-on tiles)', () => {
+  assert.equal(lf(ourBody('bedgear', feed('v2-example'), '2026-12-08')), previewBody(lf(fixture('bedgear.preview.fixture.html'))));
+});
+
+test('Bedgear: brand.json as delivered (feed vendor "Bedgear"), wrapper, assets in brand.json order, the hero preloaded per breakpoint, every image present, the menu logo; no js folder', () => {
+  assert.equal(BG.json.slug, 'bedgear');
+  assert.equal(BG.json.name, 'Bedgear');
+  assert.equal(BG.json.vendor, 'Bedgear');
+  assert.equal(BG.json.page_path, '/bedgear');
+  assert.equal(BG.site.wrapper_class, 'bg-wrapper');
+  assert.equal(BG.site.promo_slot, 'bedgear_promo');
+  assert.ok(BG.template.includes('<div class="bg-wrapper snz-brand snz-brand--bedgear">'));
+  assert.deepEqual(BG.json.styles.map((x) => assetUrl(BG, x)), ['/brands/bedgear/css/bedgear.css', '/brands/shared/css/snooze-brand-local.css']);
+  assert.deepEqual(BG.json.scripts, ['{shared}js/snooze-promo.js']);
+  assert.deepEqual(brandScripts(BG), [], 'the offers are rendered on the server');
+  assert.deepEqual((BG.json.preload_images || []).map((p) => [assetUrl(BG, p.href), p.media]), [
+    ['/brands/bedgear/img/hero.webp', '(min-width: 768px)'],
+    ['/brands/bedgear/img/hero-mobile.webp', '(max-width: 767px)'],
+  ]);
+  assert.deepEqual(BG.json.promo_images?.default, { file: 'promo.webp', w: 986, h: 804, alt: 'Man resting on a Bedgear Storm Performance pillow' });
+  assert.equal(brandPage(BG, LOC).url, `${SITE}/bedgear`);
+  const files = [...BG.template.matchAll(/\{\{brand_base\}\}img\/([\w.-]+)/g)].map((m) => m[1]).concat(Object.values(BG.json.promo_images || {}).map((i) => i.file), 'og-image.jpg');
+  assert.equal(files.length, 12);
+  for (const f of files) assert.ok(existsSync(new URL(`../public/brands/bedgear/img/${f}`, import.meta.url)), f);
+  assert.ok(!existsSync(new URL('../public/brands/bedgear/js', import.meta.url)), 'no js folder');
+  assert.ok(existsSync(new URL('../public/brands/logos/bedgear.png', import.meta.url)), 'the Sales page / menu logo');
+});
+
+test('Bedgear wording (BEDGEAR.md optional fields): pillow questions, the stock note, "Bedgear products" in the offer FAQs; the only "mattress" left is the store name and the PillowID answer\'s own copy', () => {
+  const { tiles } = brandOffers(BG.json, 'mcallen', feed('v2-example'), '2026-12-08');
+  const faq = brandFaq(BG.json, LOC, tiles);
+  assert.deepEqual(faq.map((f) => [f.question, plainText(answerSegments(f))]), [
+    ['Where can I buy Bedgear pillows and sheets in McAllen?', "At Snooze Mattress, 7913 N 10th St, Suite 130, McAllen, TX 78504. We're open Monday to Saturday 10 AM to 7 PM and Sunday 12 to 6 PM. Sizes and colors vary, so call (956) 586-5646 to check which Bedgear products are in stock."],
+    ['Which Bedgear pillow is right for me?', "It depends on your body size and how you sleep. Bedgear's PillowID matches a pillow size, from 0.0 to 3.0, to your body type and sleep position. In store, your Sleep Coach can find your PillowID, and Dream Mapping, our pressure mapping technology, shows how you lie on your mattress so the pillow and mattress work together."],
+    ['Is Dream Mapping free?', 'Yes. Dream Mapping is always free and no purchase is needed. Every guest gets the same fitting, whatever they plan to spend.'],
+    ['Do you offer financing on Bedgear products?', 'Yes. Special financing is available: 0% interest for up to 60 months with no down payment, with approved credit. No credit check options are also available. See store for details.'],
+    ['Can I use my HSA or FSA?', 'Snooze Mattress accepts HSA and FSA payments on eligible purchases. Eligibility depends on your plan.'],
+    ['Do you serve Edinburg, Mission and Pharr?', 'Yes. Our McAllen store also serves shoppers from Edinburg, Mission and Pharr.'],
+  ]);
+  const words = faq.flatMap((f) => [f.question, f.answer]).join(' ').replace(/Snooze Mattress/g, '').replace('shows how you lie on your mattress so the pillow and mattress work together', '');
+  assert.ok(!/mattress/i.test(words), 'no other "mattress" in the FAQ');
+  const html = ourBody('bedgear', feed('v2-example'), '2026-12-08');
+  assert.ok(html.includes('Visit Snooze Mattress in McAllen to try Bedgear pillows in your size'), 'try_verb');
+  assert.ok(html.includes('helps you find the Bedgear pillow that fits how you sleep'), 'fit_name');
+  assert.ok(html.includes('Sizes and colors vary by store. Call ahead to check which Bedgear products are in stock.'), 'availability_note');
+  assert.ok(html.includes('Bedgear makes Performance® pillows, sheets and bedding in fits for every body.'), 'why_lead');
+  assert.ok(!/lie down on|floor models|on display/i.test(html), 'none of the mattress wording');
+});
+
+test('hide_always_on (Bedgear: EVG-01, EVG-06): filtered before the Why Buy tiles and their FAQs, data-snz-exclude on the tiles div for the browser refresh; other brands keep every tile and no attribute', () => {
+  const f = feed('v2-example');
+  const bg = brandOffers(BG.json, 'mcallen', f, '2026-12-08');
+  assert.deepEqual(bg.tiles.map((t) => t.id), ['EVG-07', 'CTD-06', 'EVG-05']);
+  const html = ourBody('bedgear', f, '2026-12-08');
+  assert.equal((html.match(/class="snz-tile"/g) || []).length, 3);
+  assert.ok(html.includes(' data-snz-exclude="EVG-01,EVG-06"'));
+  assert.ok(!/365|warranty/i.test(html), 'no mattress guarantee or warranty');
+  // the browser fallback in snooze-promo.js reads the same list
+  assert.deepEqual(Promo.selectAlwaysOn(f, { storeId: 'mcallen', exclude: ['EVG-01', 'EVG-06'] }).map((t: { id: string }) => t.id), ['EVG-07', 'CTD-06', 'EVG-05']);
+  for (const key of BRAND_KEYS.filter((k) => k !== 'bedgear')) {
+    const { tiles } = brandOffers(BRANDS[key].json, 'mcallen', f, '2026-12-08');
+    assert.equal(tiles.length, 4, key);
+    assert.ok(!ourBody(key, f, '2026-12-08').includes('data-snz-exclude'), key);
+  }
+});
+
+test('BrandPage defaults: without the optional fields the mattress wording and the Mattresses breadcrumb stay', () => {
+  const faq = brandFaq(TP.json, LOC, brandOffers(TP.json, 'mcallen', feed('v2-example'), '2026-12-08').tiles);
+  assert.ok(faq.some((x) => x.question === 'Do you offer financing on Tempur-Pedic mattresses?'), 'product_plural default');
+  const html = ourBody('tempur-pedic', feed('v2-example'), '2026-12-08');
+  assert.ok(html.includes('lie down on'), 'try_verb default');
+  const [, crumbs] = brandPageJsonLd(TP, LOC, faq);
+  assert.deepEqual((crumbs.itemListElement as { name: string }[]).map((c) => c.name), ['Home', 'Mattresses', 'Tempur-Pedic']);
+  for (const key of BRAND_KEYS.filter((k) => k !== 'bedgear')) {
+    const [, c] = brandPageJsonLd(BRANDS[key], LOC, []);
+    assert.equal((c.itemListElement as { item: string }[])[1].item, `${SITE}/mattresses`, key);
+  }
+});
+
+test('Bedgear SEO (BEDGEAR.md step 6): title 57 and description 146 characters, H1, H2/H3 outline, canonical, OG image, JSON-LD WebPage + BreadcrumbList Home › Pillows › Bedgear + FAQPage; no Review, Product or Offer', () => {
+  const m = brandPageMetadata(BG, LOC);
+  assert.equal(m.title, 'Bedgear Pillows & Sheets in McAllen, TX | Snooze Mattress');
+  assert.equal(String(m.title).length, 57);
+  assert.equal(m.description, 'Find your Bedgear Performance® pillow, sheets, mattress protector and comforter at Snooze Mattress in McAllen. Get your PillowID fitting in store.');
+  assert.equal(String(m.description).length, 146);
+  assert.deepEqual(m.alternates, { canonical: `${SITE}/bedgear` });
+  assert.deepEqual(m.openGraph?.images, [{ url: `${SITE}/brands/bedgear/img/og-image.jpg`, width: 1200, height: 630 }]);
+  const { promos, tiles } = brandOffers(BG.json, 'mcallen', feed('v2-example'), '2026-12-08');
+  const faq = brandFaq(BG.json, LOC, tiles);
+  const html = renderBrandBody({ brand: BG.json, template: BG.template, partials: PARTIALS, location: LOC, promos, tiles, faq });
+  assert.equal(html.match(/<h1\b/g)?.length, 1);
+  assert.ok(html.includes('<h1 class="snz-h1">Bedgear Pillows, Sheets &amp; Bedding in McAllen, TX</h1>'));
+  assert.ok(!/\{\{|\{city\}|\{state\}|\{brand\}|\{phone\}/.test(html));
+  assert.ok(!html.includes('<h2></h2>'));
+  const h2s = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((x) => x[1].replace(/<[^>]+>/g, '').trim());
+  assert.deepEqual(h2s, ['Try Bedgear in McAllen', 'What is Performance&reg; sleep?', 'Performance&reg; sleep essentials', 'Find your PillowID', 'Why Bedgear?', 'Why Buy Bedgear at Snooze Mattress in McAllen', 'Bedgear in McAllen: Common Questions']);
+  const h3s = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((x) => x[1].replace(/<[^>]+>/g, '').replace(/&reg;/g, '').trim());
+  assert.deepEqual(h3s, ['Performance pillows', 'Performance sheets', 'Performance protectors', 'Performance bedding', 'Unmatched airflow', 'Personal fit', 'Sustainability', 'Free Dream Mapping', 'Special Financing', 'HSA/FSA Accepted']);
+  const ld = brandPageJsonLd(BG, LOC, faq);
+  assert.deepEqual(ld.map((n) => n['@type']), ['WebPage', 'BreadcrumbList', 'FAQPage']);
+  assert.deepEqual((ld[1].itemListElement as { name: string; item: string }[]).map((c) => [c.name, c.item]), [['Home', `${SITE}/`], ['Pillows', `${SITE}/pillows`], ['Bedgear', `${SITE}/bedgear`]]);
+  assert.deepEqual(ld[0].about, [{ '@type': 'Brand', name: 'Bedgear' }, { '@id': `${SITE}/#store` }]);
+  assert.equal((ld[2].mainEntity as unknown[]).length, (html.match(/<details/g) || []).length, 'FAQPage = the visible FAQ');
+  assert.ok(!/"(Review|Product|Offer|AggregateRating)"/.test(JSON.stringify(ld)), 'no Review, Product or Offer schema');
+  assert.throws(() => brandPageJsonLd({ ...BG, json: { ...BG.json, breadcrumb: { name: 'X', link: 'nope' as 'pillows' } } }, LOC, faq), /nope/);
+});
+
+test('Bedgear content rules (BEDGEAR.md, verified, not edited): no prices, the trademark line, only the four categories Snooze carries', () => {
+  const text = visibleText(BG.template);
+  assert.ok(!text.includes('$'), 'no prices');
+  assert.ok(BG.template.includes('BEDGEAR&reg;, Performance&reg;, PillowID&reg; and related marks are trademarks of BEDGEAR, LLC.'));
+  assert.deepEqual([...BG.template.matchAll(/<article class="bg-card" id="(\w+)"/g)].map((x) => x[1]), ['pillows', 'sheets', 'protectors', 'bedding']);
+});
+
+test('Bedgear font: Barlow 400–800 (latin) self-hosted with next/font/local, not preloaded, --bg-font points at it; no Google Fonts URL anywhere on the page', () => {
+  const font = readFileSync(new URL('../components/brand-pages/bedgear/font.ts', import.meta.url), 'utf8');
+  assert.match(font, /from 'next\/font\/local'/);
+  for (const w of ['400', '500', '600', '700', '800']) {
+    assert.ok(font.includes(`{ path: './fonts/barlow-latin-${w}-normal.woff2', weight: '${w}', style: 'normal' }`), w);
+    assert.ok(existsSync(new URL(`../components/brand-pages/bedgear/fonts/barlow-latin-${w}-normal.woff2`, import.meta.url)), w);
+  }
+  assert.ok(existsSync(new URL('../components/brand-pages/bedgear/fonts/OFL.txt', import.meta.url)), 'the font licence');
+  assert.match(font, /preload: false/);
+  const css = readFileSync(new URL('../components/brand-pages/bedgear/fonts.module.css', import.meta.url), 'utf8');
+  assert.match(css, /--bg-font: var\(--font-bedgear\), "DIN Next", "Helvetica Neue", Arial, sans-serif;/);
+  const vendor = readFileSync(new URL('../public/brands/bedgear/css/bedgear.css', import.meta.url), 'utf8');
+  const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [name, s] of [['font.ts', font], ['fonts.module.css', css], ['bedgear.css', vendor], ['body', ourBody('bedgear', feed('v2-example'), '2026-12-08')]]) {
+    assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(code(s)), name);
+  }
+});
+
+test('Bedgear jump links: the hero buttons and cards go to #essentials, #pillowid and #visit; with scroll-margin-top 0 the site\'s scroll padding lands them just under the 84px (69px) sticky header', () => {
+  for (const id of ['essentials', 'pillowid', 'visit']) assert.ok(BG.template.includes(`href="#${id}"`), id);
+  assert.ok(PARTIALS.visit.includes('id="visit"'), 'the shared Visit partial carries #visit');
+  assert.match(BG.template, /<section class="bg-essentials" id="essentials"/);
+  assert.match(BG.template, /<section class="bg-pillowid" id="pillowid"/);
+  const vendor = readFileSync(new URL('../public/brands/bedgear/css/bedgear.css', import.meta.url), 'utf8');
+  assert.ok(vendor.includes('scroll-margin-top: 80px; }'), 'the vendor file is unchanged');
+  const ours = readFileSync(new URL('../components/brand-pages/bedgear/fonts.module.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\r\n/g, '\n');
+  assert.ok(ours.includes('.fonts :global(.bg-wrapper) :global(#essentials),\n.fonts :global(.bg-wrapper) :global(#pillowid),\n.fonts :global(.bg-wrapper) :global(#visit) {\n  scroll-margin-top: 0;\n}'));
+  const site = readFileSync(new URL('../overrides/global.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(site, /html \{[^}]*scroll-padding-top: 96px;[^}]*\}/);
+  assert.match(site, /html \{ scroll-padding-top: 80px; \}/);
+  assert.ok(96 > 84 && 80 > 69, 'the padding alone clears the header');
+});
+
+test('Bedgear links on /pillows and /es/pillows: one line under the pillow-match paragraph (desktop and mobile copies), in the markup and the hydration payload, to /bedgear', () => {
+  for (const [file, text] of [['../app/(en)/pillows/content.ts', 'Shop Bedgear Performance® pillows →'], ['../app/es/pillows/content.ts', 'Compra almohadas Bedgear Performance® →']]) {
+    const s = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const body: string = JSON.parse(s.match(/export const BODY_HTML = ("[\s\S]*");\s*$/)![1]);
+    const pm = body.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)!;
+    const line = `<p style="margin-top: 12px; font-family: Montserrat; font-weight: 600; --link-color: var(--white)"><a class="snz-brand-link" href="/bedgear">${text}</a></p>`;
+    const markup = body.replace(pm[0], '');
+    assert.equal(markup.split(line).length - 1, 2, `${file} markup`);
+    assert.equal((markup.match(/href="\/bedgear"/g) || []).length, 2, `${file}: no other Bedgear link`);
+    const nodes: unknown[] = JSON.parse(pm[1]);
+    assert.equal(nodes.filter((n) => typeof n === 'string' && n.endsWith(`</span></p>${line}`)).length, 2, `${file} payload`);
+  }
+});
+
 test('body: one H1, every token filled, production paths, the promo slot empty when nothing is live', () => {
   const { promos, tiles } = brandOffers(TP.json, 'mcallen', feed('sheet-current'), '2026-11-23');
   const html = renderBrandBody({ brand: TP.json, template: TP.template, partials: PARTIALS, location: LOC, promos, tiles, faq: brandFaq(TP.json, LOC, tiles) });
@@ -695,14 +857,14 @@ test('local FAQ: the package questions and answers word for word, with their lin
 test('every brand key has a page at /<key> in the location config (the language switch and GA4 rely on it)', async () => {
   const { BRAND_PAGE_PATHS, LIVE_BRANDS } = await import('../lib/brand-pages/brand-list.ts');
   for (const b of LIVE_BRANDS) assert.equal(BRAND_PAGE_LOCATION.brand_pages[b.key]?.page_path, b.path, b.key);
-  assert.deepEqual(BRAND_PAGE_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic']);
+  assert.deepEqual(BRAND_PAGE_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear']);
 });
 
 test('llms.txt: the hand-written guide plus a "Brand pages" section from the registry; nothing cut off', async () => {
   const { buildLlmsTxt, llmsBrandPagesSection } = await import('../lib/brand-pages/llms.ts');
   const base = readFileSync(new URL('../lib/llms.txt', import.meta.url), 'utf8');
   const out = buildLlmsTxt(base, LOC);
-  const section = '## Brand pages\n- [Tempur-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/tempur-pedic)\n- [Beautyrest at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/beautyrest)\n- [Serta at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/serta)\n- [Sealy at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/sealy)\n- [Stearns & Foster at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/stearns-foster)\n- [Copper by Spring Air at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/copper-by-spring-air)\n- [King Koil at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/king-koil)\n- [Snooze-o-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/snooze-o-pedic)';
+  const section = '## Brand pages\n- [Tempur-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/tempur-pedic)\n- [Beautyrest at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/beautyrest)\n- [Serta at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/serta)\n- [Sealy at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/sealy)\n- [Stearns & Foster at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/stearns-foster)\n- [Copper by Spring Air at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/copper-by-spring-air)\n- [King Koil at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/king-koil)\n- [Snooze-o-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/snooze-o-pedic)\n- [Bedgear at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/bedgear)';
   assert.equal(llmsBrandPagesSection(LOC), section);
   assert.ok(out.includes(`\n\n${section}\n\n## Financing and offers\n`));
   assert.ok(!out.includes('{{'));
@@ -718,8 +880,8 @@ test('llms.txt: the hand-written guide plus a "Brand pages" section from the reg
 
 test('brand list (lib/brand-pages/brand-list.ts): name, path, order, live; only live brands are linked, in order', async () => {
   const { BRAND_LIST, LIVE_BRANDS, ALL_BRAND_PATHS } = await import('../lib/brand-pages/brand-list.ts');
-  assert.deepEqual(BRAND_LIST.map((b) => [b.name, b.path, b.order, b.live]), [['Tempur-Pedic', '/tempur-pedic', 1, true], ['Beautyrest', '/beautyrest', 2, true], ['Serta', '/serta', 3, true], ['Sealy', '/sealy', 4, true], ['Stearns & Foster', '/stearns-foster', 5, true], ['Copper by Spring Air', '/copper-by-spring-air', 6, true], ['King Koil', '/king-koil', 7, true], ['Snooze-o-Pedic', '/snooze-o-pedic', 8, true]]);
-  assert.deepEqual(LIVE_BRANDS.map((b) => b.name), ['Tempur-Pedic', 'Beautyrest', 'Serta', 'Sealy', 'Stearns & Foster', 'Copper by Spring Air', 'King Koil', 'Snooze-o-Pedic']);
+  assert.deepEqual(BRAND_LIST.map((b) => [b.name, b.path, b.order, b.live]), [['Tempur-Pedic', '/tempur-pedic', 1, true], ['Beautyrest', '/beautyrest', 2, true], ['Serta', '/serta', 3, true], ['Sealy', '/sealy', 4, true], ['Stearns & Foster', '/stearns-foster', 5, true], ['Copper by Spring Air', '/copper-by-spring-air', 6, true], ['King Koil', '/king-koil', 7, true], ['Snooze-o-Pedic', '/snooze-o-pedic', 8, true], ['Bedgear', '/bedgear', 9, true]]);
+  assert.deepEqual(LIVE_BRANDS.map((b) => b.name), ['Tempur-Pedic', 'Beautyrest', 'Serta', 'Sealy', 'Stearns & Foster', 'Copper by Spring Air', 'King Koil', 'Snooze-o-Pedic', 'Bedgear']);
   // every live brand is built: a brand.json with the same name and path, and a store entry at its path
   for (const b of LIVE_BRANDS) {
     assert.ok(BRANDS[b.key], b.key);
@@ -728,5 +890,5 @@ test('brand list (lib/brand-pages/brand-list.ts): name, path, order, live; only 
     assert.equal(BRAND_PAGE_LOCATION.brand_pages[b.key]?.page_path, b.path);
   }
   assert.deepEqual(new Set(BRAND_LIST.map((b) => b.order)).size, BRAND_LIST.length, 'orders are unique');
-  assert.deepEqual(ALL_BRAND_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic']);
+  assert.deepEqual(ALL_BRAND_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear']);
 });

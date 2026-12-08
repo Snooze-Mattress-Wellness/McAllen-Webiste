@@ -123,6 +123,31 @@ export type BrandJson = {
   scripts: string[];
   preload_images?: { href: string; media: string }[];
   promo_images?: Record<string, PromoImage>;
+  /* Optional wording overrides (the Bedgear package, December 8, 2026: tools/build-page.mjs "optional wording
+     overrides", BEDGEAR.md "Shared change"), for brands that aren't mattresses. Every field is optional; when it is
+     missing the page is exactly what the mattress brands had before. {brand} = the brand name, {city} = the store's. */
+  /** FAQ 1 question (default "Where can I try a {brand} mattress in {city}?") */
+  faq_where_q?: string;
+  /** FAQ 2 question (default "Which {brand} mattress is right for me?") */
+  faq_right_q?: string;
+  /** FAQ 1 answer's last sentence; {phone} = the store's phone, linked (default "Floor models vary, so call {phone} to
+      check which {brand} models are on display.") */
+  availability_faq?: string;
+  /** the visit card's fine print (default "Floor models vary. Call ahead to check which {brand} models are on display.") */
+  availability_note?: string;
+  /** the visit paragraph's verb (default "lie down on") */
+  try_verb?: string;
+  /** the visit paragraph's "helps you find the …" (default "{brand}") */
+  fit_name?: string;
+  /** the Why Buy lead (default "{brand} makes great mattresses, but the right one still depends on your body. …") */
+  why_lead?: string;
+  /** the BreadcrumbList's level 2: its name and which store link it points at (default Mattresses, links.mattresses) */
+  breadcrumb?: { name: string; link: keyof BrandLocation['links'] };
+  /** the feed FAQs' "{brand} mattresses" → "{brand} <product_plural>" (default: unchanged) */
+  product_plural?: string;
+  /** always-on offer ids this brand page leaves out: the Why Buy tiles, their FAQs and the tiles div's
+      data-snz-exclude (default [] = every always-on offer) */
+  hide_always_on?: string[];
 };
 
 /** How this site renders a brand: what brand.json doesn't say. */

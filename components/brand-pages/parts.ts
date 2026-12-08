@@ -9,6 +9,7 @@ import { STEARNS_FOSTER_PARTS } from './stearns-foster';
 import { COPPER_PARTS } from './copper-by-spring-air';
 import { KING_KOIL_PARTS } from './king-koil';
 import { SNOOZE_O_PEDIC_PARTS } from './snooze-o-pedic';
+import { BEDGEAR_PARTS } from './bedgear';
 
 export const BRAND_PARTS: Readonly<Record<BrandKey, BrandParts>> = {
   'tempur-pedic': TEMPUR_PEDIC_PARTS,
@@ -19,4 +20,5 @@ export const BRAND_PARTS: Readonly<Record<BrandKey, BrandParts>> = {
   'copper-by-spring-air': COPPER_PARTS,
   'king-koil': KING_KOIL_PARTS,
   'snooze-o-pedic': SNOOZE_O_PEDIC_PARTS,
+  bedgear: BEDGEAR_PARTS,
 };

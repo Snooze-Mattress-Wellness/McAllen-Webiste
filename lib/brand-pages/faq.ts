@@ -13,23 +13,37 @@ export const fillBrand = (text: string, brandName: string) => text.split('{brand
 /** "Edinburg, Mission and Pharr" */
 export const listAnd = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
-/** The page's FAQ for a brand at this store, given the store's always-on offers (Promo.selectAlwaysOn). */
+/* The optional wording overrides of brand.json (tools/build-page.mjs "optional wording overrides"; Bedgear package,
+   December 8, 2026): the defaults are the mattress brands' wording, so a brand.json without them reads as before. */
+export const FAQ_WHERE_Q = 'Where can I try a {brand} mattress in {city}?';
+export const FAQ_RIGHT_Q = 'Which {brand} mattress is right for me?';
+export const AVAILABILITY_FAQ = 'Floor models vary, so call {phone} to check which {brand} models are on display.';
+
+/** {city} and {state} → the store's (as render.ts fills brand.json text) */
+const fillPlace = (text: string, l: BrandLocation) => text.replace(/\{city\}/g, l.city).replace(/\{state\}/g, l.state);
+
+/** A feed FAQ's "{brand} mattresses" → "{brand} <product_plural>" for a brand that isn't a mattress (Bedgear: "products") */
+export const pluralize = (text: string, productPlural?: string) => (productPlural ? text.replace(/\{brand\} mattresses/g, `{brand} ${productPlural}`) : text);
+
+/** The page's FAQ for a brand at this store, given the store's always-on offers (Promo.selectAlwaysOn, already without
+    the brand's hide_always_on offers). */
 export function brandFaq(brand: BrandJson, l: BrandLocation, offers: readonly AlwaysOnOffer[]): FaqEntry[] {
   const towns = l.nearby.map((n) => n.name);
   const extra = l.brand_pages[brand.slug as keyof BrandLocation['brand_pages']]?.extra_faq || [];
+  const availability = fillBrand(brand.availability_faq || AVAILABILITY_FAQ, brand.name).replace('{phone}', l.phone_display);
   return [
     {
-      question: `Where can I try a ${brand.name} mattress in ${l.city}?`,
-      answer: `At Snooze Mattress, ${l.address_line1}, ${l.address_line2}. We're open ${l.hours_sentence}. Floor models vary, so call ${l.phone_display} to check which ${brand.name} models are on display.`,
+      question: fillPlace(fillBrand(brand.faq_where_q || FAQ_WHERE_Q, brand.name), l),
+      answer: `At Snooze Mattress, ${l.address_line1}, ${l.address_line2}. We're open ${l.hours_sentence}. ${availability}`,
       links: [{ text: l.phone_display, href: `tel:${l.phone_e164}` }],
     },
     {
-      question: `Which ${brand.name} mattress is right for me?`,
+      question: fillPlace(fillBrand(brand.faq_right_q || FAQ_RIGHT_Q, brand.name), l),
       answer: brand.faq_right_for_me,
       ...(brand.faq_right_for_me.includes('Dream Mapping,') ? { links: [{ text: 'Dream Mapping', href: l.links.dream_mapping }] } : {}),
     },
     { question: 'Is Dream Mapping free?', answer: 'Yes. Dream Mapping is always free and no purchase is needed. Every guest gets the same fitting, whatever they plan to spend.' },
-    ...offers.flatMap((o) => (o.faq ? [{ question: fillBrand(o.faq.q, brand.name), answer: fillBrand(o.faq.a, brand.name) }] : [])),
+    ...offers.flatMap((o) => (o.faq ? [{ question: fillBrand(pluralize(o.faq.q, brand.product_plural), brand.name), answer: fillBrand(pluralize(o.faq.a, brand.product_plural), brand.name) }] : [])),
     ...(towns.length
       ? [{ question: `Do you serve ${listAnd(towns)}?`, answer: `Yes. Our ${l.city} store also serves shoppers from ${listAnd(towns)}.`, links: l.nearby.map((n) => ({ text: n.name, href: n.path })) }]
       : []),
