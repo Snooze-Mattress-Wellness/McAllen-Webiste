@@ -43,6 +43,7 @@
     "privacy:ad-measurement": "node scripts/privacy-ad-measurement.mjs"
   },
   "dependencies": {
+    "@snooze-mattress-wellness/shop": "0.0.0",
     "next": "15.5.25",
     "react": "19.1.0",
     "react-dom": "19.1.0"
