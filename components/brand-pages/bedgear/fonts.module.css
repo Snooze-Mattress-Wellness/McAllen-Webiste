@@ -1,0 +1,8 @@
+/* bedgear.css (copied unchanged) names its font in one variable on the wrapper:
+     --bg-font: "Barlow", "DIN Next", "Helvetica Neue", Arial, sans-serif;
+   next/font/local serves Barlow under its own family name (components/brand-pages/bedgear/font.ts, --font-bedgear),
+   so the variable points at that, with the same fallbacks. The outer div carries this class; the selector is more
+   specific than the vendor's ".bg-wrapper" rule, whatever the load order. */
+.fonts :global(.bg-wrapper) {
+  --bg-font: var(--font-bedgear), "DIN Next", "Helvetica Neue", Arial, sans-serif;
+}

@@ -43,10 +43,10 @@ test('Brands column: every live brand has a logo file in public/brands/logos/, t
   for (const b of LIVE_BRANDS) {
     assert.ok(b.logo, `${b.key}: logo`);
     assert.ok(existsSync(new URL(`../public${b.logo}`, import.meta.url)), `${b.key}: ${b.logo} exists`);
-    // the example feed predates Snooze-o-Pedic's Brands row (added to the Offer Calendar 2026-11-24: logo_file
-    // /brands/logos/snooze-o-pedic.png, the file shipped in the package)
+    // the example feed predates the Snooze-o-Pedic and Bedgear Brands rows (added to the Offer Calendar 2026-11-24 and
+    // 2026-12-08: logo_file /brands/logos/snooze-o-pedic.png and /brands/logos/bedgear.png, the files shipped in the packages)
     if (feedLogo.has(b.name)) assert.equal(b.logo, feedLogo.get(b.name), `${b.key}: the feed's logo file`);
-    else assert.equal(b.key, 'snooze-o-pedic');
+    else assert.ok(['snooze-o-pedic', 'bedgear'].includes(b.key), b.key);
   }
   // registry order = menu order
   assert.deepEqual(LIVE_BRANDS.map((b) => b.key), BRAND_LIST.filter((b) => b.live).sort((a, b) => a.order - b.order).map((b) => b.key));

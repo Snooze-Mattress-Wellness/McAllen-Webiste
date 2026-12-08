@@ -88,6 +88,16 @@ const SITE: Readonly<Record<BrandKey, BrandSite>> = {
       cta_sections: [['hero', '.sop-hero'], ['visit', '.snz-visit'], ['promo', '.snz-promo'], ['product', '.sop-scale'], ['product', '.sop-models'], ['why', '.snz-why'], ['faq', '.snz-faq']],
     },
   },
+  bedgear: {
+    wrapper_class: 'bg-wrapper',
+    promo_slot: 'bedgear_promo',
+    tracking: {
+      // the brand's buttons (.bg-btn), the hero picture (one link to #essentials), the local and offer buttons
+      // (.snz-btn) and the links inside the FAQ answers
+      cta_selector: 'a.bg-btn, a.bg-hero__media, a.snz-btn, .snz-faq details a',
+      cta_sections: [['hero', '.bg-hero'], ['visit', '.snz-visit'], ['promo', '.snz-promo'], ['product', '.bg-essentials'], ['product', '.bg-pillowid'], ['why', '.snz-why'], ['faq', '.snz-faq']],
+    },
+  },
 };
 
 const brand = (key: BrandKey): BrandConfig => ({ key, json: brandJson<BrandJson>(key), template: brandTemplate(key), site: SITE[key] });
@@ -101,6 +111,7 @@ export const BRANDS: Readonly<Record<BrandKey, BrandConfig>> = {
   'copper-by-spring-air': brand('copper-by-spring-air'),
   'king-koil': brand('king-koil'),
   'snooze-o-pedic': brand('snooze-o-pedic'),
+  bedgear: brand('bedgear'),
 };
 
 export { BRAND_KEYS, BRAND_PAGE_PATHS, LIVE_BRANDS } from './brand-list.ts';
