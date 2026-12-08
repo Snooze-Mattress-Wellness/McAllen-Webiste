@@ -6,3 +6,14 @@
 .fonts :global(.bg-wrapper) {
   --bg-font: var(--font-bedgear), "DIN Next", "Helvetica Neue", Arial, sans-serif;
 }
+
+/* In-page links: the hero buttons and the cards jump to #essentials, #pillowid and #visit. McAllen's sticky header is
+   84px tall when scrolled (69px at 1024px and below; measured), and html scroll-padding-top in overrides/global.css
+   (96px / 80px) already clears it. A section's scroll-margin-top adds to that padding: bedgear.css gives .bg-pillowid
+   80px, which lands it 92px below the header. 0 on all three lands each one 12px (11px) below the header, like the
+   rest of the site's anchors. */
+.fonts :global(.bg-wrapper) :global(#essentials),
+.fonts :global(.bg-wrapper) :global(#pillowid),
+.fonts :global(.bg-wrapper) :global(#visit) {
+  scroll-margin-top: 0;
+}
