@@ -8,17 +8,19 @@ import { BLOG_INDEX, blogNav } from '@/lib/blog-nav';
 import { BRAND_PAGE_PATHS, LIVE_BRANDS } from '@/lib/brand-pages/brand-list';
 import { alternateHref, localizeHref, splitLocale, ui, MENU_INFO_GROUPS, PRODUCT_KEYS, type Locale } from '@/lib/i18n';
 import { LOCATION, SISTER_STORE } from '@/lib/location';
+import { SHOP_NAV_COLORS, SHOP_NAV_STYLE } from '@/lib/nav-config';
 import { CartIcon } from '@snooze-mattress-wellness/shop/client';
 
-type MenuKey = 'products' | 'blog' | 'locations';
-type NavItem = { label: string; href: string; prefix?: string; menu?: MenuKey; noLocale?: boolean }; // noLocale: one URL for both languages (no /es twin); prefix: active for the path and everything under it
+type MenuKey = 'about' | 'products' | 'sales' | 'blog';
+type NavItem = { label: string; href: string; prefix?: string; menu?: MenuKey; noLocale?: boolean; pill?: boolean }; // noLocale: one URL for both languages (no /es twin); prefix: active for the path and everything under it; pill: the Shop item (lib/nav-config.ts)
 type MenuLink = { label: string; href: string; desc?: string; icon: keyof typeof ICONS; noLocale?: boolean }; // noLocale: English page linked from both languages; desc: shown in the Blog dropdown only
 
-/* "Locations" (December 8, 2026, as "Our Locations"; the shorter label since December 9; the Castle Rock site's item, there for Parker): this store and its sister store
-   (lib/location.ts SISTER_STORE). The item has no page of its own, so its label is the dropdown's button; the first row
-   is this store (text, marked as current), the second links to the sister store's site (its /es home page from the
-   Spanish pages) — a plain <a>, a full page load to another origin, rel="noopener"; data-sister-store carries the city
-   for the sister_store_click dataLayer event (public/snz-events.js). */
+/* The Locations group of the About dropdown (navigation v3, December 10, 2026; from December 8 until then the top-level
+   "Locations" item; the Castle Rock site's item, there for Parker): this store and its sister store (lib/location.ts
+   SISTER_STORE). The first row is this store (text, marked as current), the second links to the sister store's site
+   (its /es home page from the Spanish pages) — a plain <a>, a full page load to another origin, rel="noopener";
+   data-sister-store carries the city for the sister_store_click dataLayer event (public/snz-events.js). The same rows
+   in the desktop About panel (storeRows) and the drawer's About section (mobileStoreRows). */
 const STORE_ROWS = {
   here: { label: `${LOCATION.name} — ${LOCATION.city}`, addr: `${LOCATION.street}, ${LOCATION.city}, ${LOCATION.region} ${LOCATION.postalCode}` },
   sister: { label: `${SISTER_STORE.name} — ${SISTER_STORE.city}`, addr: `${SISTER_STORE.street}, ${SISTER_STORE.city}, ${SISTER_STORE.region} ${SISTER_STORE.postalCode}` },
@@ -36,22 +38,31 @@ const PRODUCT_HREFS: Record<(typeof PRODUCT_KEYS)[number], { href: string; icon:
   kit: { href: '/at-home-sleep-test-kit-by-sleepcorner', icon: 'kit' },
 };
 
-/* Navigation tables per locale. Hrefs are English paths; the component localizes them for /es. `shop`: the Shop tab is
-   on (SHOP_ENABLED, passed by the root layout): "Shop" after Clearance (mockup), active on /shop and everything under it.
+/* Navigation tables per locale. Hrefs are English paths; the component localizes them for /es.
+   Navigation v3 (December 10, 2026, client-approved): About ▾ · Products & Brands ▾ · Financing · Sales ▾ · Blog ▾ ·
+   Sleep Quiz · Shop.
+   - About: the label links to /about-us; its dropdown holds the Locations group (the two stores) and four pages
+     (ABOUT_ITEMS); the drawer's About section starts with "About Us" (the About page itself).
+   - Sales: a button only (no page of its own); its dropdown holds Current Sales and Clearance (SALES_ITEMS).
+   - Sleep Quiz is back in the desktop nav (it was hidden while the Shop tab was on), after Blog.
+   - Shop (`shop`: SHOP_ENABLED, passed by the root layout): the last item, a pill (lib/nav-config.ts), active on /shop
+     and everything under it.
    No "Home" item since December 9, 2026 (client request): the logo (desktop bar and drawer head) is the home link. */
+const ABOUT_ITEMS = [['dreamMapping', '/dream-mapping', 'map'], ['howToChoose', '/how-to-choose-a-mattress', 'bed'], ['faq', '/faq', 'help'], ['contact', '/contact-us', 'mail']] as const;
+const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag'], ['clearance', '/clearance', 'percent']] as const; // English pages only (their /es twins 308 to them): one URL for both languages
 function navTables(locale: Locale, shop: boolean) {
   const t = ui(locale);
   const PRIMARY: NavItem[] = [
-    { label: t.nav.about, href: '/about-us' },
+    { label: t.nav.about, href: '/about-us', menu: 'about' },
     { label: t.nav.products, href: '/mattresses', menu: 'products' }, // not a link any more (client request, November 25, 2026): the desktop button and the mobile toggle only open the menu; href kept for the active-state fallback
     { label: t.nav.financing, href: '/mattress-financing' },
-    { label: t.nav.sales, href: '/mattress-sales', noLocale: true }, // Sales (English page only; /es/mattress-sales 308s to it)
-    { label: t.nav.clearance, href: '/clearance', noLocale: true }, // Clearance & Floor Models (English page only; /es/clearance 308s to it)
-    ...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop' }] : []), // the Shop tab (December 2026; EN + ES routes)
+    { label: t.nav.sales, href: '/mattress-sales', menu: 'sales', noLocale: true }, // a button since December 10, 2026 (no page of its own); href kept for the active-state fallback
     { label: t.nav.blog, href: BLOG_INDEX.href, menu: 'blog' },
     { label: t.nav.quiz, href: '/sleep-quiz' },
-    { label: t.nav.locations, href: '', menu: 'locations' },
+    ...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop', pill: true }] : []), // the Shop tab (December 2026; EN + ES routes)
   ];
+  const ABOUT_LINKS: MenuLink[] = ABOUT_ITEMS.map(([k, href, icon]) => ({ label: t.nav[k], href, icon }));
+  const SALES_LINKS: MenuLink[] = SALES_ITEMS.map(([k, href, icon]) => ({ label: t.nav[k], href, icon, noLocale: true }));
   const item = (key: (typeof PRODUCT_KEYS)[number]): MenuLink => ({ label: t.products[key].label, desc: t.products[key].desc, href: PRODUCT_HREFS[key].href, icon: PRODUCT_HREFS[key].icon });
   /* the mobile menu keeps its two untitled runs of product links; the desktop column lists all eight under "Products" */
   const PRODUCT_GROUPS: { title: string; items: MenuLink[] }[] = [
@@ -84,7 +95,7 @@ function navTables(locale: Locale, shop: boolean) {
     { title: t.menu.infoBySize, items: MENU_INFO_GROUPS.size.map(sizeLink) },
     { title: t.menu.infoByType, items: MENU_INFO_GROUPS.type.map(sizeLink) },
   ];
-  return { t, PRIMARY, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex: { label: t.nav.allArticles, href: BLOG_INDEX.href } };
+  return { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex: { label: t.nav.allArticles, href: BLOG_INDEX.href } };
 }
 
 /* Minimal line icons (24px grid, stroke inherits currentColor) */
@@ -99,6 +110,12 @@ const ICONS = {
   kit: <path d="M8 4h8M9 4v3.5L5.5 15a2.5 2.5 0 0 0 2.2 3.5h8.6a2.5 2.5 0 0 0 2.2-3.5L15 7.5V4M8.5 13h7" />,
   article: <path d="M6 3h9l4 4v14H6V3ZM14 3v5h5M9 12h6M9 16h6M9 8h2" />,
   pin: <path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10ZM12 13.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z" />,
+  info: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5.5M12 7.8h.01" />,
+  map: <path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5ZM9 4.5v12.7M15 6.8v12.7" />,
+  help: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.7 9.4a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2.1-2.3 3.6M12 17h.01" />,
+  mail: <path d="M4 6.5h16v11H4v-11ZM4.5 7l7.5 6 7.5-6" />,
+  tag: <path d="M3.5 12.5v-8a1 1 0 0 1 1-1h8l8 8a1.5 1.5 0 0 1 0 2.1l-6.9 6.9a1.5 1.5 0 0 1-2.1 0l-8-8ZM8 8h.01" />,
+  percent: <path d="M18.5 5.5l-13 13M7.5 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM16.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />,
 };
 
 const Icon = ({ name }: { name: keyof typeof ICONS }) => (
@@ -141,35 +158,45 @@ const Close = () => (
 
 const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 const PRODUCT_PATHS = [...Object.values(PRODUCT_HREFS).map((i) => i.href), ...BRAND_PAGE_PATHS];
-const menuActive = (key: MenuKey, pathname: string) => (key === 'products' ? PRODUCT_PATHS.includes(pathname) : key === 'blog' ? pathname === BLOG_INDEX.href || pathname.startsWith(`${BLOG_INDEX.href}/`) : false);
+const ABOUT_PATHS: string[] = ['/about-us', ...ABOUT_ITEMS.map(([, h]) => h)];
+const SALES_PATHS: string[] = SALES_ITEMS.map(([, h]) => h);
+/* a dropdown's top-level item is marked active on any page of its menu (the About link's aria-current stays on /about-us) */
+const menuActive = (key: MenuKey, pathname: string) =>
+  key === 'products' ? PRODUCT_PATHS.includes(pathname)
+  : key === 'blog' ? pathname === BLOG_INDEX.href || pathname.startsWith(`${BLOG_INDEX.href}/`)
+  : key === 'about' ? ABOUT_PATHS.includes(pathname)
+  : SALES_PATHS.includes(pathname);
+const PANEL_CLASS: Record<MenuKey, string> = { about: `${styles.panelSmall} ${styles.panelAbout}`, products: styles.panelMega, sales: `${styles.panelSmall} ${styles.panelSales}`, blog: styles.panelSmall };
+/* the Shop pill's colours (lib/nav-config.ts), as CSS variables on the header */
+const SHOP_NAV_VARS = { '--snz-shop-bg': SHOP_NAV_COLORS[SHOP_NAV_STYLE].bg, '--snz-shop-bg-hover': SHOP_NAV_COLORS[SHOP_NAV_STYLE].hover, '--snz-shop-fg': SHOP_NAV_COLORS[SHOP_NAV_STYLE].text } as React.CSSProperties;
 
 export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; shop?: boolean }) {
   const rawPath = normalize(usePathname() || '/');
   const pathname = splitLocale(rawPath).path; // English path used for the active states
-  const { t, PRIMARY, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex } = navTables(locale, shop);
+  const { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex } = navTables(locale, shop);
   const L = (href: string) => localizeHref(href, locale);
   const hrefOf = (item: NavItem) => (item.noLocale ? item.href : L(item.href));
   const langSwitch = (cls: string) => (
     <div className={cls} role="group" aria-label={t.menu.switchTo}>
       {(['en', 'es'] as const).map((l) => (
-        <a key={l} href={alternateHref(rawPath, l)} hrefLang={l} lang={l} className={`${styles.langLink} ${l === locale ? styles.langOn : ''}`} aria-current={l === locale ? 'true' : undefined} aria-label={l === 'en' ? 'English' : 'Español'}>
+        <a key={l} href={alternateHref(rawPath, l)} hrefLang={l} lang={l} className={`${styles.langLink} ${l === locale ? styles.langOn : ''}`} aria-current={l === locale ? 'true' : undefined} aria-label={`${l.toUpperCase()}, ${l === 'en' ? 'English' : 'Español'}`}>
           {l.toUpperCase()}
         </a>
       ))}
     </div>
   );
   const idBase = useId();
-  const panelIds: Record<MenuKey, string> = { products: `${idBase}-products`, blog: `${idBase}-blog`, locations: `${idBase}-locations` };
+  const panelIds: Record<MenuKey, string> = { about: `${idBase}-about`, products: `${idBase}-products`, sales: `${idBase}-sales`, blog: `${idBase}-blog` };
   const drawerId = `${idBase}-drawer`;
 
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openAcc, setOpenAcc] = useState<MenuKey | null>(menuActive('products', pathname) ? 'products' : menuActive('blog', pathname) ? 'blog' : null);
+  const [openAcc, setOpenAcc] = useState<MenuKey | null>((['about', 'products', 'sales', 'blog'] as const).find((k) => menuActive(k, pathname)) ?? null); // the drawer opens with the current page's section expanded
   const [scrolled, setScrolled] = useState(false);
 
-  const itemRefs = useRef<Record<MenuKey, HTMLLIElement | null>>({ products: null, blog: null, locations: null });
-  const triggerRefs = useRef<Record<MenuKey, HTMLButtonElement | null>>({ products: null, blog: null, locations: null });
-  const panelRefs = useRef<Record<MenuKey, HTMLDivElement | null>>({ products: null, blog: null, locations: null });
+  const itemRefs = useRef<Record<MenuKey, HTMLLIElement | null>>({ about: null, products: null, sales: null, blog: null });
+  const triggerRefs = useRef<Record<MenuKey, HTMLButtonElement | null>>({ about: null, products: null, sales: null, blog: null });
+  const panelRefs = useRef<Record<MenuKey, HTMLDivElement | null>>({ about: null, products: null, sales: null, blog: null });
   const burgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -227,13 +254,13 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
       window.setTimeout(() => panelRefs.current[key]?.querySelector<HTMLElement>('a')?.focus(), 30);
     }
   };
-  /* the "Products & Brands" button: ArrowDown opens the menu and moves focus to its first link; Enter and Space are
-     the button's own click (toggle), focus stays on the button and Tab then moves into the menu */
-  const onMegaKey = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+  /* the "Products & Brands" and "Sales" buttons: ArrowDown opens the menu and moves focus to its first link; Enter and
+     Space are the button's own click (toggle), focus stays on the button and Tab then moves into the menu */
+  const onButtonKey = (key: MenuKey) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      open('products');
-      window.setTimeout(() => panelRefs.current.products?.querySelector<HTMLElement>('a')?.focus(), 30);
+      open(key);
+      window.setTimeout(() => panelRefs.current[key]?.querySelector<HTMLElement>('a')?.focus(), 30);
     }
   };
   const onItemBlur = (e: React.FocusEvent<HTMLLIElement>) => {
@@ -242,11 +269,13 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
 
   /* The Products panel is centred on the header bar (its nav item is position: static on desktop, so the wide panel
      can never run off the viewport); its pointer arrow is placed under the nav item: the item's centre as an offset
-     from the panel's left edge, in a CSS variable, measured when the menu opens and on resize. */
+     from the panel's left edge, in a CSS variable, measured when the menu opens and on resize. The same for every
+     dropdown (the About panel opens from its item's left edge, so its arrow is not at the panel's centre). */
   useEffect(() => {
-    if (openMenu !== 'products') return;
+    if (!openMenu) return;
+    const key = openMenu;
     const place = () => {
-      const item = itemRefs.current.products, panel = panelRefs.current.products;
+      const item = itemRefs.current[key], panel = panelRefs.current[key];
       if (!item || !panel) return;
       const i = item.getBoundingClientRect(), p = panel.getBoundingClientRect();
       panel.style.setProperty('--mm-arrow', `${Math.round(i.left + i.width / 2 - p.left)}px`);
@@ -317,6 +346,50 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  /* the two stores (STORE_ROWS): the desktop About panel and the drawer's About section */
+  const storeRows = () => (
+    <ul className={styles.groupList}>
+      <li>
+        <div className={`${styles.menuLink} ${styles.menuCurrent}`} aria-current="true">
+          <span className={styles.menuIcon}><Icon name="pin" /></span>
+          <span className={styles.menuText}>
+            <span className={styles.menuLabel}>{STORE_ROWS.here.label}</span>
+            <span className={styles.menuDesc}>{STORE_ROWS.here.addr}</span>
+          </span>
+          <span className={styles.hereBadge}>{t.menu.thisStore}</span>
+        </div>
+      </li>
+      <li>
+        <a href={SISTER_STORE.url[locale]} rel="noopener" className={styles.menuLink} data-sister-store={SISTER_STORE.city}>
+          <span className={styles.menuIcon}><Icon name="pin" /></span>
+          <span className={styles.menuText}>
+            <span className={styles.menuLabel}>{STORE_ROWS.sister.label}</span>
+            <span className={styles.menuDesc}>{STORE_ROWS.sister.addr}</span>
+          </span>
+          <span className={styles.menuGo}><Arrow /></span>
+        </a>
+      </li>
+    </ul>
+  );
+  const mobileStoreRows = () => (
+    <div>
+      <div className={`${styles.mSubLink} ${styles.mStore} ${styles.mStoreHere}`} aria-current="true">
+        <Icon name="pin" />
+        <span className={styles.mStoreText}>
+          <span>{STORE_ROWS.here.label}</span>
+          <span className={styles.mStoreNote}>{t.menu.thisStore}</span>
+        </span>
+      </div>
+      <a href={SISTER_STORE.url[locale]} rel="noopener" className={`${styles.mSubLink} ${styles.mStore}`} data-sister-store={SISTER_STORE.city} onClick={closeMobile}>
+        <Icon name="pin" />
+        <span className={styles.mStoreText}>
+          <span>{STORE_ROWS.sister.label}</span>
+          <span className={styles.mStoreNote}>{STORE_ROWS.sister.addr}</span>
+        </span>
+      </a>
+    </div>
+  );
+
   const renderGroup = (group: { title: string; items: MenuLink[] }) => (
     <div key={group.title} className={styles.group}>
       {group.title === BLOG_GROUP.title && <p className={styles.groupTitle}>{group.title}</p>}
@@ -345,7 +418,7 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
     ));
 
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale} data-shop={shop ? '' : undefined}>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale} data-shop={shop ? '' : undefined} data-shop-style={SHOP_NAV_STYLE} style={SHOP_NAV_VARS}>
       <div ref={progressRef} className={styles.progress} aria-hidden="true" />
       <div className={styles.bar}>
         <a href={L('/')} className={styles.logo} aria-label={t.menu.homeAria}>
@@ -355,58 +428,7 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
         <nav className={styles.nav} aria-label={locale === 'es' ? 'Principal' : 'Primary'}>
           <ul className={styles.list}>
             {PRIMARY.map((item) =>
-              item.menu === 'locations' ? (
-                <li
-                  key={item.label}
-                  ref={(el) => { itemRefs.current.locations = el; }}
-                  className={`${styles.item} ${styles.locItem} ${openMenu === 'locations' ? styles.open : ''}`}
-                  onMouseEnter={() => onEnter('locations')}
-                  onMouseLeave={onLeave}
-                  onBlur={onItemBlur}
-                >
-                  <button
-                    ref={(el) => { triggerRefs.current.locations = el; }}
-                    type="button"
-                    className={`${styles.link} ${styles.linkBtn}`}
-                    aria-expanded={openMenu === 'locations'}
-                    aria-controls={panelIds.locations}
-                    onClick={() => (openMenu === 'locations' ? close() : open('locations'))}
-                    onKeyDown={onTriggerKey('locations')}
-                  >
-                    {item.label}
-                    <Chevron />
-                  </button>
-                  <div
-                    id={panelIds.locations}
-                    ref={(el) => { panelRefs.current.locations = el; }}
-                    className={`${styles.panel} ${styles.panelSmall} ${styles.panelLoc}`}
-                    aria-label={item.label}
-                  >
-                    <ul className={styles.groupList}>
-                      <li>
-                        <div className={`${styles.menuLink} ${styles.menuCurrent}`} aria-current="true">
-                          <span className={styles.menuIcon}><Icon name="pin" /></span>
-                          <span className={styles.menuText}>
-                            <span className={styles.menuLabel}>{STORE_ROWS.here.label}</span>
-                            <span className={styles.menuDesc}>{STORE_ROWS.here.addr}</span>
-                          </span>
-                          <span className={styles.hereBadge}>{t.menu.thisStore}</span>
-                        </div>
-                      </li>
-                      <li>
-                        <a href={SISTER_STORE.url[locale]} rel="noopener" className={styles.menuLink} data-sister-store={SISTER_STORE.city}>
-                          <span className={styles.menuIcon}><Icon name="pin" /></span>
-                          <span className={styles.menuText}>
-                            <span className={styles.menuLabel}>{STORE_ROWS.sister.label}</span>
-                            <span className={styles.menuDesc}>{STORE_ROWS.sister.addr}</span>
-                          </span>
-                          <span className={styles.menuGo}><Arrow /></span>
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                </li>
-              ) : item.menu ? (
+              item.menu ? (
                 <li
                   key={item.label}
                   ref={(el) => { itemRefs.current[item.menu as MenuKey] = el; }}
@@ -415,25 +437,28 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                   onMouseLeave={onLeave}
                   onBlur={onItemBlur}
                 >
-                  {item.menu === 'products' ? (
-                    /* "Products & Brands" (client request, November 25, 2026): not a link, one button that only opens
-                       and closes the mega menu, dressed as the other top-level items with the chevron inside;
-                       hover intent, outside click and Escape (focus back here) as before */
+                  {item.menu === 'products' || item.menu === 'sales' ? (
+                    /* "Products & Brands" (client request, November 25, 2026) and "Sales" (navigation v3, December 10,
+                       2026): not links, one button each that only opens and closes its menu, dressed as the other
+                       top-level items with the chevron inside; hover intent, outside click and Escape (focus back
+                       here) as before */
                     <button
-                      ref={(el) => { triggerRefs.current.products = el; }}
+                      ref={(el) => { triggerRefs.current[item.menu as MenuKey] = el; }}
                       type="button"
                       className={`${styles.link} ${styles.navButton} ${isActive(item) ? styles.active : ''}`}
-                      aria-expanded={openMenu === 'products'}
-                      aria-controls={panelIds.products}
-                      onClick={() => (openMenu === 'products' ? close() : open('products'))}
-                      onKeyDown={onMegaKey}
+                      aria-expanded={openMenu === item.menu}
+                      aria-controls={panelIds[item.menu]}
+                      onClick={() => (openMenu === item.menu ? close() : open(item.menu as MenuKey))}
+                      onKeyDown={onButtonKey(item.menu)}
                     >
                       <span className={styles.navLabel}>{item.label}</span>
                       <span className={styles.navChevron}><Chevron /></span>
                     </button>
                   ) : (
+                    /* About and Blog: the label is a link to the page (About: aria-current on /about-us only), the
+                       chevron a separate button for keyboard and touch */
                     <>
-                      <a href={hrefOf(item)} className={`${styles.link} ${isActive(item) ? styles.active : ''}`} aria-current={isActive(item) ? 'page' : undefined}>
+                      <a href={hrefOf(item)} className={`${styles.link} ${isActive(item) ? styles.active : ''}`} aria-current={(item.menu === 'about' ? pathname === item.href : isActive(item)) ? 'page' : undefined}>
                         {item.label}
                       </a>
                       <button
@@ -453,8 +478,9 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                   <div
                     id={panelIds[item.menu]}
                     ref={(el) => { panelRefs.current[item.menu as MenuKey] = el; }}
-                    className={`${styles.panel} ${item.menu === 'blog' ? styles.panelSmall : styles.panelMega}`}
+                    className={`${styles.panel} ${PANEL_CLASS[item.menu]}`}
                     aria-label={item.label}
+                    inert={openMenu !== item.menu}
                   >
                     {item.menu === 'products' ? (
                       /* Four columns (the approved layout, November 24, 2026), in tab order: Products, Brands,
@@ -519,6 +545,17 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                           </a>
                         </div>
                       </>
+                    ) : item.menu === 'about' ? (
+                      /* About (navigation v3): the Locations group (the two stores, as the old Locations dropdown
+                         showed them), then Dream Mapping, How to Choose a Mattress, FAQ, Get in Touch */
+                      <>
+                        <p className={styles.groupTitle}>{t.nav.locations}</p>
+                        {storeRows()}
+                        <div className={styles.menuSep} aria-hidden="true" />
+                        {renderGroup({ title: t.nav.about, items: ABOUT_LINKS })}
+                      </>
+                    ) : item.menu === 'sales' ? (
+                      renderGroup({ title: t.nav.sales, items: SALES_LINKS })
                     ) : (
                       <>
                         {renderGroup(BLOG_GROUP)}
@@ -526,6 +563,14 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                       </>
                     )}
                   </div>
+                </li>
+              ) : item.pill ? (
+                /* Shop (navigation v3, December 10, 2026): the last item, a pill in the configured colours
+                   (lib/nav-config.ts, --snz-shop-bg on the header); the link keeps the item spacing, the pill is inside */
+                <li key={item.label} className={`${styles.item} ${styles.shopItem}`}>
+                  <a href={hrefOf(item)} className={`${styles.link} ${styles.shopLink} ${isActive(item) ? styles.active : ''}`} aria-current={isActive(item) ? 'page' : undefined}>
+                    <span className={styles.shopPill}>{item.label}</span>
+                  </a>
                 </li>
               ) : (
                 <li key={item.label} className={item.href === '/sleep-quiz' ? `${styles.item} ${styles.quizItem}` : styles.item}>
@@ -600,23 +645,18 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                   </button>
                   <div className={`${styles.mSub} ${openAcc === item.menu ? styles.mSubOpen : ''}`}>
                     <div className={styles.mSubInner}>
-                      {item.menu === 'locations' ? (
+                      {item.menu === 'about' ? (
                         <div>
-                          <div className={`${styles.mSubLink} ${styles.mStore} ${styles.mStoreHere}`} aria-current="true">
-                            <Icon name="pin" />
-                            <span className={styles.mStoreText}>
-                              <span>{STORE_ROWS.here.label}</span>
-                              <span className={styles.mStoreNote}>{t.menu.thisStore}</span>
-                            </span>
-                          </div>
-                          <a href={SISTER_STORE.url[locale]} rel="noopener" className={`${styles.mSubLink} ${styles.mStore}`} data-sister-store={SISTER_STORE.city} onClick={closeMobile}>
-                            <Icon name="pin" />
-                            <span className={styles.mStoreText}>
-                              <span>{STORE_ROWS.sister.label}</span>
-                              <span className={styles.mStoreNote}>{STORE_ROWS.sister.addr}</span>
-                            </span>
-                          </a>
+                          {/* About (navigation v3): the About page itself first, then the desktop dropdown's items: the
+                              Locations group (the two stores), Dream Mapping, How to Choose a Mattress, FAQ, Get in Touch */}
+                          {renderMobileLinks([{ label: t.nav.aboutUs, href: '/about-us', icon: 'info' }])}
+                          <p className={styles.mGroupTitle}>{t.nav.locations}</p>
+                          {mobileStoreRows()}
+                          <div className={styles.mSep} aria-hidden="true" />
+                          {renderMobileLinks(ABOUT_LINKS)}
                         </div>
+                      ) : item.menu === 'sales' ? (
+                        <div>{renderMobileLinks(SALES_LINKS)}</div>
                       ) : item.menu === 'products' ? (
                         <>
                           {/* the same four groups as the desktop columns, as text links: Products, Brands, Info by Size, Info by Type */}
@@ -655,7 +695,7 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
                 </li>
               ) : (
                 <li key={item.label} className={styles.mItem} style={{ '--i': index } as React.CSSProperties}>
-                  <a href={hrefOf(item)} className={`${styles.mLink} ${isActive(item) ? styles.mActive : ''}`} aria-current={isActive(item) ? 'page' : undefined} onClick={closeMobile}>{item.label}</a>
+                  <a href={hrefOf(item)} className={`${styles.mLink} ${item.pill ? styles.mShopLink : ''} ${isActive(item) ? styles.mActive : ''}`} aria-current={isActive(item) ? 'page' : undefined} onClick={closeMobile}>{item.pill ? <span className={styles.mShopPill}>{item.label}</span> : item.label}</a>
                 </li>
               ),
             )}
