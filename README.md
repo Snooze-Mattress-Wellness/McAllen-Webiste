@@ -495,8 +495,9 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
   from `lib/location.ts`, booking path, icon, share image and the hero photo. Store details come from the Shopify
   "Snooze Store" master list (`tx-mcallen`) at run time, cached hourly.
 - **Routes.** `app/(en)/shop/` and `app/es/shop/`: `page.tsx` (`/shop`, indexable, self-canonical, hreflang pair, in the
-  sitemap; ISR 10 min), `collections/[handle]`, `products/[handle]` (ISR 5 min), `search` (per request, from the cached
-  catalog) and `cart` (static shell; the cart loads from the API). All but the overview are `noindex, follow` (cart:
+  sitemap; ISR 10 min), `collections/[handle]`, `products/[handle]` (ISR 5 min: the empty `generateStaticParams` is what
+  makes the route on-demand ISR; without it Next renders every view dynamically with `Cache-Control: private,
+  no-store`), `search` (per request, from the cached catalog) and `cart` (static shell; the cart loads from the API). All but the overview are `noindex, follow` (cart:
   `noindex, nofollow`) through `robots: { index: false }` in each page file, so `scripts/route-manifest.mjs` leaves them out
   of the sitemap by itself; `app/sitemap.ts` lists `/shop` and `/es/shop` only while `SHOP_ENABLED` is true, and
   `scripts/check-sitemap.mjs` accepts a per-request page that declares noindex (the search page). The shop stylesheet is
