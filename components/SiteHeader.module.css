@@ -913,10 +913,9 @@
 @media (min-width: 1201px) and (max-width: 1279px) {
   .header[data-locale="es"] .link { padding: 0 5px; }
 }
-/* Spanish at 1025–1119px: the eight remaining labels are still ~60px too wide even at the tightest spacing, so the first
-   item, "Inicio", is hidden there too (the logo is the home link); the links take the Castle Rock values for this band
-   (3px, 0.01em), no tracking below 1050px, and the phone button gives up 4px of its padding there */
-@media (min-width: 1025px) and (max-width: 1119px) { .header[data-locale="es"] .list > .item:first-child { display: none; } }
+/* Spanish at 1025–1119px: the links take the Castle Rock values for this band (3px, 0.01em), no tracking below 1050px,
+   and the phone button gives up 4px of its padding there. (Until December 9, 2026 the first item, "Inicio", was hidden
+   here as well; the nav has no Home item any more, so that rule is gone: it would hide "Nosotros".) */
 @media (min-width: 1025px) and (max-width: 1099px) {
   .header[data-locale="es"] .link, .header[data-locale="es"].compact .link { padding: 0 3px; letter-spacing: 0.01em; }
 }
@@ -933,7 +932,7 @@
    - Sleep Quiz is hidden at every desktop width (it already was on Spanish, and on English below 1280px); it stays in
      the Products & Brands card, the drawer, the footer and the page CTAs.
    - 1025–1279px: the phone button becomes the compact icon button (the number is in the top bar above), both languages.
-   - 1280–1365px, Spanish: "Inicio" is hidden (the logo is the home link), as it already is at 1025–1119px.
+   - (1280–1365px, Spanish, used to hide "Inicio"; there is no Home item since December 9, 2026.)
    - 1280px and up: links take 4px padding and lighter tracking in both languages (English 0.03em, Spanish 0.02em).
    ---- */
 .cart { margin-right: 2px; }
@@ -942,9 +941,6 @@
 @media (min-width: 1025px) and (max-width: 1279px) {
   .header[data-shop] .cta { display: none; }
   .header[data-shop] .phoneMini { display: inline-flex; }
-}
-@media (min-width: 1280px) and (max-width: 1365px) {
-  .header[data-shop][data-locale="es"] .list > .item:first-child { display: none; }
 }
 @media (min-width: 1280px) {
   .header[data-shop] .link, .header[data-shop].compact .link { padding: 0 4px; letter-spacing: 0.03em; }

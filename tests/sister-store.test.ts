@@ -10,9 +10,9 @@ import { ui } from '../lib/i18n.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('labels: Castle Rock wording, EN + ES', () => {
-  assert.equal(ui('en').nav.locations, 'Our Locations');
-  assert.equal(ui('es').nav.locations, 'Nuestras Tiendas');
+test('labels: Castle Rock wording, EN + ES (the nav item is "Locations" / "Tiendas" since December 9, 2026)', () => {
+  assert.equal(ui('en').nav.locations, 'Locations');
+  assert.equal(ui('es').nav.locations, 'Tiendas');
   assert.equal(ui('en').menu.thisStore, 'This store');
   assert.equal(ui('es').menu.thisStore, 'Esta tienda');
   assert.equal(ui('en').footer.sisterTitle, 'Visit Our Sister Store');
