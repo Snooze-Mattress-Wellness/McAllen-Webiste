@@ -993,3 +993,65 @@
 .mShopLink.mActive .mShopPill::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 8px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.9; }
 .header .mShopLink:focus-visible { outline: none; }
 .header .mShopLink:focus-visible .mShopPill { outline: 2px solid var(--snz-navy); outline-offset: 3px; }
+
+/* ---- header spacing (December 10, 2026, client-approved: "the desktop nav looks congested"). Desktop only (>= 1025px),
+   both languages, both header states; the tablet/phone header and the drawer are untouched; font sizes and tracking stay
+   as the band rules above set them.
+   - The items sit in a grid with a spacer column between each pair: minmax(6px, 22px). The spacers take the room the nav
+     really has (bar width, logo, cart, phone button, scrollbar, label lengths) and share it evenly, so the visible gap
+     between two labels (spacer + 4px link padding each side) is 30px wherever it fits and never under 14px: 30px at
+     1440px and up in English, about 26-28px in Spanish (longer labels), smaller from 1280px down to 1025px.
+   - The column before the Shop pill is minmax(12px, 22px): at least 20px of clear space before the pill.
+   - Every item ends 4px after its last mark (label, or chevron glyph: the chevron buttons give back their inner blank
+     with a negative right margin), so the gaps are even; chevrons sit 4-6px from their labels.
+   - 24px between the nav, the cart icon and the phone button (bar gap; the cart keeps its 2px right margin), and between
+     the logo and the nav (the logo's own 8px margin is gone; in the scrolled pill the logo gives back most of the blank
+     that its scale(0.84) leaves, so the nav does not drift away from it).
+   - Shop pill: 22px horizontal padding (20px in the scrolled pill and below 1280px); the current-page underline inside
+     it keeps the label's width.
+   - From 1280px the scrolled pill may grow to the bar's 1320px (24px clear of the window edges), and the Spanish pill
+     takes the English pill's inner padding, so Spanish keeps its gaps when the header shrinks.
+   Measured in Chrome with a 15px scrollbar at 1025-1920px (EN + ES, top + scrolled, Shop on and off): no wrap, no overlap,
+   one centred line. ---- */
+@media (min-width: 1025px) {
+  .header[data-site-header][data-locale] .bar { gap: 24px; }
+  .header[data-site-header] .logo { margin-right: 0; transition: opacity 220ms var(--snz-ease), margin-right 300ms ease; }
+  .header[data-site-header].compact .logo { margin-right: -18px; }
+  .header[data-site-header][data-locale] .nav > .list {
+    display: grid;
+    grid-template-columns: max-content repeat(5, minmax(6px, 22px) max-content);
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 0;
+  }
+  .header[data-site-header][data-locale][data-shop] .nav > .list {
+    grid-template-columns: max-content repeat(5, minmax(6px, 22px) max-content) minmax(12px, 22px) max-content;
+  }
+  .list > .item { grid-row: 1; }
+  .list > .item:nth-child(1) { grid-column: 1; }
+  .list > .item:nth-child(2) { grid-column: 3; }
+  .list > .item:nth-child(3) { grid-column: 5; }
+  .list > .item:nth-child(4) { grid-column: 7; }
+  .list > .item:nth-child(5) { grid-column: 9; }
+  .list > .item:nth-child(6) { grid-column: 11; }
+  .list > .item:nth-child(7) { grid-column: 13; }
+  .header[data-site-header][data-locale] .list > .item > .link { padding: 0 4px; }
+  .header[data-site-header] .chevron { margin-right: -6.5px; }
+  .header[data-site-header] .navButton { gap: 0; }
+  .header[data-site-header] .navChevron { margin-right: -5.5px; }
+  .header[data-site-header] .shopItem { margin-left: 0; }
+  .header[data-site-header] .shopPill { padding: 0 22px; }
+  .header[data-site-header] .shopLink.active .shopPill::after { left: 22px; right: 22px; }
+  .header[data-site-header].compact .shopPill { padding: 0 20px; }
+  .header[data-site-header].compact .shopLink.active .shopPill::after { left: 20px; right: 20px; }
+}
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .header[data-site-header] .shopPill, .header[data-site-header].compact .shopPill { padding: 0 20px; }
+  .header[data-site-header] .shopLink.active .shopPill::after,
+  .header[data-site-header].compact .shopLink.active .shopPill::after { left: 20px; right: 20px; }
+}
+@media (min-width: 1280px) {
+  .header[data-site-header].compact .bar { max-width: min(1320px, calc(100% - 48px)); }
+  .header[data-site-header][data-locale="es"].compact .bar { padding: 0 12px 0 22px; }
+}
