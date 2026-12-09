@@ -8,9 +8,10 @@ import { BLOG_INDEX, blogNav } from '@/lib/blog-nav';
 import { BRAND_PAGE_PATHS, LIVE_BRANDS } from '@/lib/brand-pages/brand-list';
 import { alternateHref, localizeHref, splitLocale, ui, MENU_INFO_GROUPS, PRODUCT_KEYS, type Locale } from '@/lib/i18n';
 import { LOCATION, SISTER_STORE } from '@/lib/location';
+import { CartIcon } from '@snooze-mattress-wellness/shop/client';
 
 type MenuKey = 'products' | 'blog' | 'locations';
-type NavItem = { label: string; href: string; match?: string[]; menu?: MenuKey; noLocale?: boolean }; // noLocale: one URL for both languages (no /es twin)
+type NavItem = { label: string; href: string; match?: string[]; prefix?: string; menu?: MenuKey; noLocale?: boolean }; // noLocale: one URL for both languages (no /es twin); prefix: active for the path and everything under it
 type MenuLink = { label: string; href: string; desc?: string; icon: keyof typeof ICONS; noLocale?: boolean }; // noLocale: English page linked from both languages; desc: shown in the Blog dropdown only
 
 /* "Our Locations" (December 8, 2026; the Castle Rock site's item, there for Parker): this store and its sister store
@@ -35,8 +36,9 @@ const PRODUCT_HREFS: Record<(typeof PRODUCT_KEYS)[number], { href: string; icon:
   kit: { href: '/at-home-sleep-test-kit-by-sleepcorner', icon: 'kit' },
 };
 
-/* Navigation tables per locale. Hrefs are English paths; the component localizes them for /es. */
-function navTables(locale: Locale) {
+/* Navigation tables per locale. Hrefs are English paths; the component localizes them for /es. `shop`: the Shop tab is
+   on (SHOP_ENABLED, passed by the root layout): "Shop" after Clearance (mockup), active on /shop and everything under it. */
+function navTables(locale: Locale, shop: boolean) {
   const t = ui(locale);
   const PRIMARY: NavItem[] = [
     { label: t.nav.home, href: '/', match: ['/', '/home-page', '/main-page'] },
@@ -45,6 +47,7 @@ function navTables(locale: Locale) {
     { label: t.nav.financing, href: '/mattress-financing' },
     { label: t.nav.sales, href: '/mattress-sales', noLocale: true }, // Sales (English page only; /es/mattress-sales 308s to it)
     { label: t.nav.clearance, href: '/clearance', noLocale: true }, // Clearance & Floor Models (English page only; /es/clearance 308s to it)
+    ...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop' }] : []), // the Shop tab (December 2026; EN + ES routes)
     { label: t.nav.blog, href: BLOG_INDEX.href, menu: 'blog' },
     { label: t.nav.quiz, href: '/sleep-quiz' },
     { label: t.nav.locations, href: '', menu: 'locations' },
@@ -140,10 +143,10 @@ const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 const PRODUCT_PATHS = [...Object.values(PRODUCT_HREFS).map((i) => i.href), ...BRAND_PAGE_PATHS];
 const menuActive = (key: MenuKey, pathname: string) => (key === 'products' ? PRODUCT_PATHS.includes(pathname) : key === 'blog' ? pathname === BLOG_INDEX.href || pathname.startsWith(`${BLOG_INDEX.href}/`) : false);
 
-export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
+export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; shop?: boolean }) {
   const rawPath = normalize(usePathname() || '/');
   const pathname = splitLocale(rawPath).path; // English path used for the active states
-  const { t, PRIMARY, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex } = navTables(locale);
+  const { t, PRIMARY, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex } = navTables(locale, shop);
   const L = (href: string) => localizeHref(href, locale);
   const hrefOf = (item: NavItem) => (item.noLocale ? item.href : L(item.href));
   const langSwitch = (cls: string) => (
@@ -172,7 +175,7 @@ export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const hoverTimer = useRef<number | null>(null);
 
-  const isActive = (item: NavItem) => (item.match ? item.match.includes(pathname) : item.menu ? menuActive(item.menu, pathname) : pathname === item.href);
+  const isActive = (item: NavItem) => (item.match ? item.match.includes(pathname) : item.prefix ? pathname === item.prefix || pathname.startsWith(`${item.prefix}/`) : item.menu ? menuActive(item.menu, pathname) : pathname === item.href);
 
   /* header shadow once the page is scrolled */
   /* + desktop scroll effects (CSS limits them to >= 1025px): compact "pill" header past ~96px with a hysteresis band
@@ -342,7 +345,7 @@ export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
     ));
 
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale}>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale} data-shop={shop ? '' : undefined}>
       <div ref={progressRef} className={styles.progress} aria-hidden="true" />
       <div className={styles.bar}>
         <a href={L('/')} className={styles.logo} aria-label={t.menu.homeAria}>
@@ -535,6 +538,9 @@ export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
           </ul>
         </nav>
 
+        {/* the Shop tab's cart icon with its count (mockup: before the phone button; next to the menu button on phones),
+            only while SHOP_ENABLED is true; the count comes from a cookie, no request (@snooze-mattress-wellness/shop) */}
+        {shop && <CartIcon locale={locale} className={styles.cart} />}
         {/* the EN | ES toggle sits in the top bar above (components/TopBar.tsx); the drawer keeps its own copy */}
         <a href={SITE.phoneHref} className={styles.cta} aria-label={t.menu.call(SITE.phone)}>
           <span className={styles.ctaIcon}><Phone /></span>

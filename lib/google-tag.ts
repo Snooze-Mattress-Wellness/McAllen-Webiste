@@ -57,7 +57,7 @@ export function isBookingConfirmation(pathname: string): boolean {
   return sitePath(pathname) === '/dream/map/thank/you';
 }
 
-export type ContentGroup = 'home' | 'product' | 'brand' | 'sales' | 'booking' | 'quiz' | 'clearance' | 'location' | 'blog' | 'financing' | 'contact' | 'other';
+export type ContentGroup = 'home' | 'product' | 'brand' | 'sales' | 'booking' | 'quiz' | 'clearance' | 'location' | 'blog' | 'financing' | 'contact' | 'shop' | 'other';
 export type PageLanguage = 'en' | 'es';
 
 /** The product and category pages (the generated pages that present something to buy), by first path segment. */
@@ -92,6 +92,7 @@ export function contentGroup(pathname: string): ContentGroup {
   if (seg === 'mattress-financing') return 'financing';
   if (seg === 'mattress-sales') return 'sales'; // the Sales page (app/(en)/mattress-sales)
   if (seg === 'contact-us' || path === '/thank/you') return 'contact';
+  if (seg === 'shop') return 'shop'; // the Shop tab (/shop, its collections, products, search and cart; December 2026)
   if (BRAND_PAGE_PATHS.includes(`/${seg}`)) return 'brand'; // the brand pages (the live ones in lib/brand-pages/brand-list.ts: /tempur-pedic, /beautyrest, /serta, /sealy, /stearns-foster, /copper-by-spring-air, /king-koil, /snooze-o-pedic)
   if (PRODUCT_PAGES.has(seg)) return 'product';
   return 'other';

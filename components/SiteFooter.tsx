@@ -48,7 +48,7 @@ const ExtIcon = () => (
   </svg>
 );
 
-export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
+export function SiteFooter({ locale = 'en', shop = false }: { locale?: Locale; shop?: boolean }) {
   const t = ui(locale);
   const f = t.footer;
   const L = (href: string) => localizeHref(href, locale);
@@ -89,6 +89,9 @@ export function SiteFooter({ locale = 'en' }: { locale?: Locale }) {
           <div data-animate="fade-up" data-delay="100">
             <h2 className={styles.heading}>{f.products}</h2>
             <ul className={styles.list}>
+              {/* the Shop tab (December 2026): "Shop online · New" at the top of the column, only while SHOP_ENABLED is
+                  true (the root layout passes it); the badge's style ships with the package (site.css) */}
+              {shop && <li><a href={L('/shop')} data-shop-link="">{f.shopOnline} <span className="snz-new-badge">{f.newBadge}</span></a></li>}
               {PRODUCT_KEYS.map((key) => (
                 <li key={key}><a href={L(PRODUCT_HREFS[key])}>{t.products[key].label}</a></li>
               ))}

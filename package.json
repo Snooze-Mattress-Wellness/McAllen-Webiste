@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/route-manifest.mjs",
     "dev": "next dev",
-    "build": "node scripts/route-manifest.mjs && next build && node scripts/check-sitemap.mjs",
+    "build": "node scripts/route-manifest.mjs && node scripts/check-shop-wording.mjs && next build && node scripts/check-sitemap.mjs",
     "test": "node --test \"tests/**/*.test.ts\"",
     "start": "next start",
     "convert": "node scripts/optimize-images.mjs && node scripts/convert.mjs",
@@ -43,6 +43,7 @@
     "privacy:ad-measurement": "node scripts/privacy-ad-measurement.mjs"
   },
   "dependencies": {
+    "@snooze-mattress-wellness/shop": "0.1.7",
     "next": "15.5.25",
     "react": "19.1.0",
     "react-dom": "19.1.0"
