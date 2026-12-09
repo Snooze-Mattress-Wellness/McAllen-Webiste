@@ -11,8 +11,11 @@ const nextConfig: NextConfig = {
   // the page's own CSS (global.css, the Poppins faces, component modules: ~15 KB) is written into the HTML instead
   // of three render-blocking stylesheet requests
   experimental: { inlineCss: true },
-  // next/image (footer logo, blog images) serves the local files as they are; nothing is optimized per request
-  images: { unoptimized: true },
+  // next/image (footer logo, blog images) serves the local files as they are; nothing is optimized per request.
+  // The Shop tab's product images come straight from Shopify's CDN with Shopify's own size parameters (plain <img>
+  // with a srcset, never Vercel image optimisation); cdn.shopify.com is allowed here as the brief asks, and there is
+  // no Content Security Policy header on this site to extend.
+  images: { unoptimized: true, remotePatterns: [{ protocol: 'https', hostname: 'cdn.shopify.com' }] },
   // The brand pages render from the package's files, read from disk on the server (lib/brand-pages/files.ts): each
   // brand's brand.json + template.html and the shared partials. Every route that may import the brand registry gets
   // them in its function bundle, so an ISR regeneration on Vercel can read them.

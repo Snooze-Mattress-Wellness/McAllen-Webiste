@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { TopBar } from '@/components/TopBar';
 import { SiteHeader } from '@/components/SiteHeader';
-import { AnnouncementTicker } from '@/components/AnnouncementTicker';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageLoader } from '@/components/PageLoader';
 import { TrackingHead, TrackingBody } from '@/components/Tracking';
@@ -11,8 +10,10 @@ import { ChatWidget } from '@/components/ChatWidget';
 import { GHL_SHIM } from '@/lib/ghl-shim';
 import { BODY_GUARD } from '@/lib/body-guard';
 import { CRM_PARAMS } from '@/lib/crm-params';
+import { shop } from '@/lib/shop';
 import { Poppins } from 'next/font/google';
 import '../../overrides/global.css';
+import '@snooze-mattress-wellness/shop/site.css';
 
 /* The site typeface. next/font downloads the Google Fonts files at build time and serves them from this origin (no
    request to fonts.googleapis.com / fonts.gstatic.com at runtime), emits the @font-face rules with font-display: swap,
@@ -27,7 +28,9 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://mcallen.snoozemattresscompany.com"),
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/* `bar`: the strip under the header, a parallel-route slot (app/es/@bar): the announcement ticker on every page, the
+   Shop tab's online-offers bar on /es/shop and under it (Shop tab brief, December 2026). */
+export default function RootLayout({ children, bar }: { children: React.ReactNode; bar: React.ReactNode }) {
   return (
     <html lang="es" className={poppins.variable}>
       <head>
@@ -62,11 +65,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PageLoader locale="es" />
         {/* slim NAP + language strip above the sticky header, on every page (components/TopBar.tsx) */}
         <TopBar locale="es" />
-        <SiteHeader locale="es" />
-        {/* announcement ticker directly under the sticky header, on every page (lib/announcements.ts) */}
-        <AnnouncementTicker locale="es" />
+        <SiteHeader locale="es" shop={shop.enabled} />
+        {/* announcement ticker directly under the sticky header, on every page (lib/announcements.ts, app/es/@bar/default.tsx);
+            on the Shop tab's pages (/es/shop and under it, while SHOP_ENABLED is true) the online-offers bar takes its
+            place (app/es/@bar/shop/*) */}
+        {bar}
         {children}
-        <SiteFooter locale="es" />
+        <SiteFooter locale="es" shop={shop.enabled} />
         <Script src="/snz-motion.js?v=mv2keep" strategy="afterInteractive" />
         {/* dataLayer events for GA4 key events: phone / directions clicks, booking and opt-in confirmations (SEO audit 7b) */}
         <Script src="/snz-events.js?v=ev3" strategy="afterInteractive" />

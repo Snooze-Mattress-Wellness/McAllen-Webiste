@@ -924,3 +924,29 @@
   .header[data-locale="es"] .link, .header[data-locale="es"].compact .link { letter-spacing: 0; }
   .header[data-locale="es"] .cta { padding: 0 12px 0 8px; }
 }
+
+/* ---- the Shop tab (December 9, 2026): the cart icon (@snooze-mattress-wellness/shop CartIcon, its base look in the
+   package's site.css) between the nav and the phone button on desktop, between the compact phone button and the menu
+   button on tablets and phones; and the fit of TEN top-level items while "Shop" is on (the header carries data-shop).
+   Measured in Chrome at 1025, 1050, 1100, 1150, 1200, 1240, 1280, 1320, 1366, 1440, 1536 and 1920px, both languages
+   (scratchpad headerfit script: gap logo→first item and last item→cart icon both positive, no wraps):
+   - Sleep Quiz is hidden at every desktop width (it already was on Spanish, and on English below 1280px); it stays in
+     the Products & Brands card, the drawer, the footer and the page CTAs.
+   - 1025–1279px: the phone button becomes the compact icon button (the number is in the top bar above), both languages.
+   - 1280–1365px, Spanish: "Inicio" is hidden (the logo is the home link), as it already is at 1025–1119px.
+   - 1280px and up: links take 4px padding and lighter tracking in both languages (English 0.03em, Spanish 0.02em).
+   ---- */
+.cart { margin-right: 2px; }
+@media (max-width: 1024px) { .cart { margin-right: 4px; } }
+@media (min-width: 1025px) { .header[data-shop] .quizItem { display: none; } }
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .header[data-shop] .cta { display: none; }
+  .header[data-shop] .phoneMini { display: inline-flex; }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .header[data-shop][data-locale="es"] .list > .item:first-child { display: none; }
+}
+@media (min-width: 1280px) {
+  .header[data-shop] .link, .header[data-shop].compact .link { padding: 0 4px; letter-spacing: 0.03em; }
+  .header[data-shop][data-locale="es"] .link, .header[data-shop][data-locale="es"].compact .link { padding: 0 4px; letter-spacing: 0.02em; }
+}

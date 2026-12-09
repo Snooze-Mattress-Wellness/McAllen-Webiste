@@ -1,0 +1,62 @@
+// The Shop tab integration (December 2026, branch feat/shop-tab): the navigation strings, the location cookie's exact
+// attributes (every one, incl. no HttpOnly), the middleware wiring and its pages-only matcher, the content group, and
+// the banned in-store wording scan that also runs before every build (scripts/check-shop-wording.mjs). `npm test`.
+// The package's dist is built for Next's bundler (extensionless relative imports), so its modules are read here by
+// file URL (the pure cookie builder) or as text (the middleware file); the package's own suite covers the rest.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { findBannedWording } from '@snooze-mattress-wellness/shop/wording';
+import { checkShopWording } from '../scripts/check-shop-wording.mjs';
+import { contentGroup } from '../lib/google-tag.ts';
+import { ui } from '../lib/i18n.ts';
+import { TICKER_ITEMS } from '../lib/announcements.ts';
+
+const pkg = (p: string) => new URL(`../node_modules/@snooze-mattress-wellness/shop/${p}`, import.meta.url).href;
+const cookies = (await import(pkg('dist/cart/cookies.js'))) as { locationCookie: (id: string, domain: string) => string; LOCATION_COOKIE: string; LOCATION_COOKIE_MAX_AGE: number };
+const middlewareSource = readFileSync(new URL('../middleware.ts', import.meta.url), 'utf8');
+
+test('nav and footer strings: Shop / Tienda, Shop online · New / Compra en línea · Nuevo', () => {
+  assert.equal(ui('en').nav.shop, 'Shop');
+  assert.equal(ui('es').nav.shop, 'Tienda');
+  assert.equal(ui('en').footer.shopOnline, 'Shop online');
+  assert.equal(ui('en').footer.newBadge, 'New');
+  assert.equal(ui('es').footer.shopOnline, 'Compra en línea');
+  assert.equal(ui('es').footer.newBadge, 'Nuevo');
+});
+
+test('location cookie: snooze_loc=tx-mcallen; Domain=.snoozemattresscompany.com; Path=/; Max-Age=34560000; Secure; SameSite=Lax; NOT HttpOnly', () => {
+  assert.equal(cookies.LOCATION_COOKIE, 'snooze_loc');
+  assert.equal(cookies.LOCATION_COOKIE_MAX_AGE, 34560000);
+  const cookie = cookies.locationCookie('tx-mcallen', '.snoozemattresscompany.com');
+  const attrs = cookie.split(';').map((s) => s.trim());
+  assert.deepEqual(attrs, ['snooze_loc=tx-mcallen', 'Domain=.snoozemattresscompany.com', 'Path=/', 'Max-Age=34560000', 'Secure', 'SameSite=Lax']);
+  assert.ok(!/httponly/i.test(cookie), 'must not be HttpOnly: the main store snippet reads it with JavaScript');
+});
+
+test('middleware.ts: the package middleware (snooze_loc on every page view when enabled), with a pages-only matcher', () => {
+  assert.match(middlewareSource, /from '@snooze-mattress-wellness\/shop\/middleware'/);
+  // the three variables as static member reads: the only form Next's Edge runtime exposes to middleware
+  for (const name of ['SHOP_ENABLED', 'SHOP_STORE_ID', 'SHOP_COOKIE_DOMAIN']) assert.match(middlewareSource, new RegExp(`${name}: process\\.env\\.${name}`), name);
+  const m = middlewareSource.match(/matcher:\s*\['([^']+)'\]/);
+  assert.ok(m, 'one matcher');
+  // the regex Next builds from this simple matcher (path-to-regexp semantics); the source is a TS string literal, so
+  // its doubled backslashes are single ones in the pattern
+  const re = new RegExp(`^${m![1]!.replace(/\\\\/g, '\\')}$`);
+  for (const p of ['/', '/mattresses', '/es', '/es/shop', '/shop/products/s5', '/blog/pressure-mapping-for-sleep', '/clearance']) assert.ok(re.test(p), `${p} should run the middleware`);
+  for (const p of ['/api/shop/cart', '/_next/static/x.js', '/assets/filesafe/a.webp', '/brands/logos/sealy.svg', '/ghl-stub', '/snz-events.js', '/sitemap.xml', '/robots.txt', '/1x1.png']) assert.ok(!re.test(p), `${p} should not`);
+});
+
+test('content group: /shop and everything under it is "shop", Spanish too', () => {
+  for (const p of ['/shop', '/shop/', '/es/shop', '/shop/products/x', '/es/shop/cart', '/shop/search']) assert.equal(contentGroup(p), 'shop', p);
+  assert.equal(contentGroup('/shopping-guide'), 'other');
+});
+
+test('banned in-store wording: the scan covers the shop routes + the installed package and finds nothing; the ticker (replaced on Shop pages) is exactly what it guards against', () => {
+  const { files, problems } = checkShopWording();
+  assert.ok(files >= 12, `scanned ${files} files`);
+  assert.deepEqual(problems, []);
+  // the promo ticker carries the in-store offers: that is why Shop pages swap it for the online-offers bar
+  const tickerHits = [...TICKER_ITEMS.en, ...TICKER_ITEMS.es].flatMap((s) => findBannedWording(s));
+  assert.ok(tickerHits.includes('free delivery over $999') && tickerHits.includes('0%'), JSON.stringify(tickerHits));
+});

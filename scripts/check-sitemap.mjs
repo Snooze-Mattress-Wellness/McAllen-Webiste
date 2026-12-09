@@ -103,17 +103,20 @@ const headOf = (p) => {
 const dynamicPattern = (route) => new RegExp(`^${route.replace(/\[\[?\.\.\.[^\]]+\]\]?/g, '.+').replace(/\[[^\]]+\]/g, '[^/]+')}$`);
 const built = new Map(); // path -> { file, head }
 for (const r of manifest.routes) {
-  if (!r.dynamic) { built.set(r.path, { file: r.file, head: headOf(r.path) }); continue; }
+  if (!r.dynamic) { built.set(r.path, { file: r.file, head: headOf(r.path), noindex: r.noindex }); continue; }
   const re = dynamicPattern(r.path);
   const urls = Object.keys(prerendered).filter((p) => re.test(p));
   if (!urls.length) console.warn(`check-sitemap: dynamic route ${r.path} rendered no pages at build time: its URLs can't be checked`);
-  for (const p of urls) built.set(p, { file: r.file, head: headOf(p) });
+  for (const p of urls) built.set(p, { file: r.file, head: headOf(p), noindex: r.noindex });
 }
 
 // the pages that must be in the sitemap: built, not EXCLUDEd, not noindex in their built HTML
 const expected = new Set();
-for (const [p, { file, head }] of built) {
+for (const [p, { file, head, noindex }] of built) {
   if (EXCLUDE.includes(p) || redirectSources.has(p)) continue;
+  // a page rendered per request (no prerendered HTML) whose own metadata says noindex (the manifest saw it in the page
+  // file: the shop's search page) is out of the sitemap by that declaration; any other unprerendered page is expected
+  if (!head && noindex) continue;
   if (!head) { console.warn(`check-sitemap: ${p} (${file}) is not prerendered: its head tags can't be checked`); expected.add(abs(p)); continue; }
   if (head.noindex) continue;
   if (head.canonical.length !== 1 || head.canonical[0] !== abs(p)) { fail(`${abs(p)} (${file}) is indexable but its canonical is ${JSON.stringify(head.canonical)}, not itself`); continue; }

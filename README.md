@@ -482,3 +482,50 @@ The agency's October 27 report, applied section by section (one commit each; the
 **Section 5 — two new blog posts (EN + ES).** `/blog/memory-foam-vs-hybrid-mattress-mcallen` and `/blog/mattress-size-guide-mcallen` (`lib/blog-posts-2026-10.ts`), Spanish at `/es/blog/colchon-memory-foam-vs-hibrido-mcallen` and `/es/blog/guia-tamanos-de-colchon-mcallen` (`lib/i18n/blog-es/`). The copy is the agency's drafts verbatim with the two "[PLACEHOLDER – get quote from store]" Sleep Coach boxes removed (they can be added later, together with McAllen-store photos; the drafts' photos were from another store, so the posts use the site's own images with the drafts' alt text adapted). The size guide's "King for Queen pricing on select mattresses. See store for details." line stays as drafted — flagged to the client as an offer claim to confirm. Template additions: `BlogSection.table` (the size table, horizontal scroll on narrow screens), `BlogPost.visit` (the "Visit Snooze Mattress in McAllen" block after the FAQ, fine print included), `BlogPost.altSlug` for posts whose slug differs per language — `components/blog/pages.tsx` emits self-canonicals and reciprocal `en-US`/`es-US`/`x-default` across the pair, `app/sitemap.ts` lists all four URLs with their alternates and real lastmod, and the header's EN | ES switcher maps the slugs (`lib/blog-nav.ts` BLOG_SLUG_ES, `lib/i18n.ts` alternateHref). BlogPosting + FAQPage + BreadcrumbList JSON-LD come from the shared template (author/publisher "Snooze Mattress + Wellness", datePublished 2026-10-27, the hero image and site logo URLs); related posts are the three newest others, so every post cross-links the new pair; both posts lead the blog index and the header's "Latest articles". Inbound links from the drafts' lists: `/memory-foam-mattresses`, `/cooling-mattresses`, `/queen-mattresses`, `/king-mattresses`, `/full-twin-mattresses` (a sentence each, EN + ES, `lib/pages/*.ts`), the pressure-mapping post (Temperature section + closing paragraph), `/mattresses` (the "Not sure what size you need?" band, `components/GuideLinks.tsx`, rendered after the GoHighLevel markup like the home page's AreaLinks; `scripts/convert.mjs` keeps it on re-convert) and the home page FAQ ("What size mattress should I get?", `scripts/faq-direct.mjs` INSERTS: appended to the accordion markup and its payload copies, so hydration keeps it; FAQPage schema regenerated).
 
 **Section 6 — GA4 (report only, nothing changed).** On production both configured properties fire a `collect?v=2` hit on load (`G-9R1JGVBRBR` and `G-TS1RXQVPYT`, verified on `/` and `/es` with the tag-check script), so the site's GA4 tracking works; if AgencyAnalytics shows no data it is connected to a different property ("Snooze McAllen GHL Landing Main") and needs reconnecting to one of these two.
+
+### Shop tab, Phase 1 (December 9, 2026, branch `feat/shop-tab`, Preview only)
+
+The Shop tab from the shared package `@snooze-mattress-wellness/shop` (repo `Snooze-Mattress-Wellness/snooze-shop`, GitHub
+Packages; installed through `.npmrc` + the team-level `GITHUB_PACKAGES_TOKEN`), built to Travis's "Local Site Shop Tab —
+Architecture & Decisions" (Dec 7) and the four-page UI mockup. The switch is the Vercel project's `SHOP_ENABLED`
+variable: Preview `true` (with `SHOP_STORE_ID=tx-mcallen`), Production `false` until Travis approves. With it off,
+nothing renders: `/shop` and everything under it are 404s, no nav item, no cart icon, no footer link, no cookie.
+
+- **Config.** [`lib/shop.ts`](lib/shop.ts) builds the one `shop` instance (`createShop`): site URL, the store fallback
+  from `lib/location.ts`, booking path, icon, share image and the hero photo. Store details come from the Shopify
+  "Snooze Store" master list (`tx-mcallen`) at run time, cached hourly.
+- **Routes.** `app/(en)/shop/` and `app/es/shop/`: `page.tsx` (`/shop`, indexable, self-canonical, hreflang pair, in the
+  sitemap; ISR 10 min), `collections/[handle]`, `products/[handle]` (ISR 5 min), `search` (per request, from the cached
+  catalog) and `cart` (static shell; the cart loads from the API). All but the overview are `noindex, follow` (cart:
+  `noindex, nofollow`) through `robots: { index: false }` in each page file, so `scripts/route-manifest.mjs` leaves them out
+  of the sitemap by itself; `app/sitemap.ts` lists `/shop` and `/es/shop` only while `SHOP_ENABLED` is true, and
+  `scripts/check-sitemap.mjs` accepts a per-request page that declares noindex (the search page). The shop stylesheet is
+  imported by `shop/layout.tsx`, so it is inlined on shop routes only.
+- **API.** `app/api/shop/cart` (GET/POST; the Shopify cart id is an HttpOnly cookie; attributes `store_location`,
+  `source_site`, `store_name`, `store_phone`, `ga_client_id`, `gclid` re-sent after every change; never cached),
+  `app/api/shop/catalog` (filters and "Show more", CDN 5 min) and `app/api/shop/revalidate` (POST with the
+  `x-revalidate-secret` header: refreshes the cached catalog at once).
+- **Location cookie.** [`middleware.ts`](middleware.ts) sets `snooze_loc=tx-mcallen; Domain=.snoozemattresscompany.com;
+  Path=/; Max-Age=34560000; Secure; SameSite=Lax` (not HttpOnly) on every page response while enabled, and while disabled
+  rewrites every shop path to a non-existent route so it answers a real 404 (the ISR overview would otherwise answer 200
+  with the 404 content). The three variables are read as `process.env.NAME` members: Next's Edge runtime exposes nothing
+  else to middleware. Matcher: pages only.
+- **Site-wide pieces.** `SiteHeader` gets `shop` from the root layouts: "Shop" after Clearance (active on `/shop/*`) and
+  the package's `CartIcon` (count from a cookie, no request). `SiteFooter`: "Shop online · New" first under Our Products.
+  The strip under the header is a parallel-route slot, `app/(en)/@bar` and `app/es/@bar`: `[...path]/page.tsx` and
+  `page.tsx` render the announcement ticker on every ordinary page, `shop/page.tsx` + `shop/[...rest]/page.tsx` render the
+  package's online-offers bar on shop pages (the ticker's in-store offers never reach a shop page, not even its payload;
+  `default.tsx` covers soft navigations). Next attaches a slot's catch-all to every sibling route at build time
+  (`normalizeCatchAllRoutes`); an optional catch-all is ignored there, and a plain one never covers the slot's own base
+  path, hence the extra `page.tsx`.
+- **Wording guard.** `scripts/check-shop-wording.mjs` runs inside `npm run build` before `next build`: the shop routes,
+  the integration files and the installed package must not carry "free delivery over $999", 0%, 60 months or no credit
+  check (both languages; the patterns are the package's own `./wording` export). `tests/shop.test.ts` runs the same scan,
+  pins the cookie attributes, the middleware wiring and matcher, the nav strings and the `shop` content group
+  (`lib/google-tag.ts`).
+- **Header fit with ten items** (`SiteHeader.module.css`, the last block): Sleep Quiz hidden at every desktop width while
+  the Shop is on; 1025–1279px use the compact phone button; Spanish hides "Inicio" at 1280–1365px; links tighten from
+  1280px. Measured at twelve widths in both languages.
+- **Dependencies.** `@snooze-mattress-wellness/shop` is pinned to an exact version; the lockfile carries the GitHub Packages
+  tarball URL and integrity (printed by the package's release workflow). A rebuilt package with the same version is ignored
+  by Next's webpack cache (node_modules are immutable per version to it): clear `.next/cache/webpack` or bump the version.

@@ -47,10 +47,17 @@ const twinOf = (p: string) => (p === '/es' ? '/' : p.startsWith('/es/') ? p.slic
 const isEs = (p: string) => p === '/es' || p.startsWith('/es/');
 const abs = (p: string) => (p === '/' ? SITE_URL : `${SITE_URL}${p}`);
 
+/* The Shop tab (December 2026): /shop and /es/shop are the only indexable Shop pages (the rest are noindex, so the
+   manifest already leaves them out). They exist only while SHOP_ENABLED is true (otherwise they are 404s), so they
+   are listed only then; the build guard sees the 404s as noindex and agrees. */
+const SHOP_ENABLED = process.env.SHOP_ENABLED === 'true';
+const isShop = (p: string) => /^\/(?:es\/)?shop(?:\/|$)/.test(p);
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: Entry[] = [];
   for (const r of MANIFEST.routes) {
     if (!r.sitemap) continue;
+    if (isShop(r.path) && !SHOP_ENABLED) continue;
     if (!r.dynamic) {
       const lastModified = (LASTMOD as Record<string, string>)[r.path];
       entries.push({ path: r.path, ...(lastModified ? { lastModified } : {}), twin: twinOf(r.path) });
