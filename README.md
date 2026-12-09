@@ -517,7 +517,9 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
   package's online-offers bar on shop pages (the ticker's in-store offers never reach a shop page, not even its payload;
   `default.tsx` covers soft navigations). Next attaches a slot's catch-all to every sibling route at build time
   (`normalizeCatchAllRoutes`); an optional catch-all is ignored there, and a plain one never covers the slot's own base
-  path, hence the extra `page.tsx`.
+  path, hence the extra `page.tsx`. `app/(en)/shop/default.tsx` (and the Spanish one) throw `notFound()`: a URL under
+  `/shop` that no shop page serves still matches the slot's catch-all, and without that children default Next answers
+  500 instead of 404.
 - **Wording guard.** `scripts/check-shop-wording.mjs` runs inside `npm run build` before `next build`: the shop routes,
   the integration files and the installed package must not carry "free delivery over $999", 0%, 60 months or no credit
   check (both languages; the patterns are the package's own `./wording` export). `tests/shop.test.ts` runs the same scan,
