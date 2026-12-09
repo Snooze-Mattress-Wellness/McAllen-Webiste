@@ -65,7 +65,7 @@ test('Products column: heading "Products" / "Productos"; the eight products keep
   assert.equal(ui('en').nav.about, 'About');
   assert.equal(ui('es').nav.about, 'Nosotros');
   // the other nav labels and the footer's product heading are unchanged
-  assert.deepEqual([ui('en').nav.home, ui('en').nav.financing, ui('en').nav.sales, ui('en').nav.clearance, ui('en').nav.blog, ui('en').nav.quiz], ['Home', 'Financing', 'Sales', 'Clearance', 'Blog', 'Sleep Quiz']);
+  assert.deepEqual([ui('en').nav.financing, ui('en').nav.sales, ui('en').nav.clearance, ui('en').nav.blog, ui('en').nav.quiz], ['Financing', 'Sales', 'Clearance', 'Blog', 'Sleep Quiz']); // no Home item since December 9, 2026 (tests/nav-home.test.ts)
   assert.equal(ui('en').footer.products, 'Our Products');
   assert.equal(ui('es').footer.products, 'Nuestros Productos');
 });

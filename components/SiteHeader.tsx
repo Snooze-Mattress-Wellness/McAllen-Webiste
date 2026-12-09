@@ -11,10 +11,10 @@ import { LOCATION, SISTER_STORE } from '@/lib/location';
 import { CartIcon } from '@snooze-mattress-wellness/shop/client';
 
 type MenuKey = 'products' | 'blog' | 'locations';
-type NavItem = { label: string; href: string; match?: string[]; prefix?: string; menu?: MenuKey; noLocale?: boolean }; // noLocale: one URL for both languages (no /es twin); prefix: active for the path and everything under it
+type NavItem = { label: string; href: string; prefix?: string; menu?: MenuKey; noLocale?: boolean }; // noLocale: one URL for both languages (no /es twin); prefix: active for the path and everything under it
 type MenuLink = { label: string; href: string; desc?: string; icon: keyof typeof ICONS; noLocale?: boolean }; // noLocale: English page linked from both languages; desc: shown in the Blog dropdown only
 
-/* "Our Locations" (December 8, 2026; the Castle Rock site's item, there for Parker): this store and its sister store
+/* "Locations" (December 8, 2026, as "Our Locations"; the shorter label since December 9; the Castle Rock site's item, there for Parker): this store and its sister store
    (lib/location.ts SISTER_STORE). The item has no page of its own, so its label is the dropdown's button; the first row
    is this store (text, marked as current), the second links to the sister store's site (its /es home page from the
    Spanish pages) — a plain <a>, a full page load to another origin, rel="noopener"; data-sister-store carries the city
@@ -37,11 +37,11 @@ const PRODUCT_HREFS: Record<(typeof PRODUCT_KEYS)[number], { href: string; icon:
 };
 
 /* Navigation tables per locale. Hrefs are English paths; the component localizes them for /es. `shop`: the Shop tab is
-   on (SHOP_ENABLED, passed by the root layout): "Shop" after Clearance (mockup), active on /shop and everything under it. */
+   on (SHOP_ENABLED, passed by the root layout): "Shop" after Clearance (mockup), active on /shop and everything under it.
+   No "Home" item since December 9, 2026 (client request): the logo (desktop bar and drawer head) is the home link. */
 function navTables(locale: Locale, shop: boolean) {
   const t = ui(locale);
   const PRIMARY: NavItem[] = [
-    { label: t.nav.home, href: '/', match: ['/', '/home-page', '/main-page'] },
     { label: t.nav.about, href: '/about-us' },
     { label: t.nav.products, href: '/mattresses', menu: 'products' }, // not a link any more (client request, November 25, 2026): the desktop button and the mobile toggle only open the menu; href kept for the active-state fallback
     { label: t.nav.financing, href: '/mattress-financing' },
@@ -175,7 +175,7 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const hoverTimer = useRef<number | null>(null);
 
-  const isActive = (item: NavItem) => (item.match ? item.match.includes(pathname) : item.prefix ? pathname === item.prefix || pathname.startsWith(`${item.prefix}/`) : item.menu ? menuActive(item.menu, pathname) : pathname === item.href);
+  const isActive = (item: NavItem) => (item.prefix ? pathname === item.prefix || pathname.startsWith(`${item.prefix}/`) : item.menu ? menuActive(item.menu, pathname) : pathname === item.href);
 
   /* header shadow once the page is scrolled */
   /* + desktop scroll effects (CSS limits them to >= 1025px): compact "pill" header past ~96px with a hysteresis band

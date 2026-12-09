@@ -112,7 +112,7 @@ The GoHighLevel header (desktop section `section-n2EJ48xJKc`, mobile section `se
 
 Brownsville is McAllen's sister store, linked the way the Castle Rock site links Parker (December 8, 2026). The data lives in one place, `SISTER_STORE` in [`lib/location.ts`](lib/location.ts) (copied from the Brownsville site's own `lib/location.ts`; `SISTER_STORE_URL` is the link target: its home page, in Spanish its `/es` home page). It is shown in three spots, all navigation only (no `sameAs`, no structured data):
 
-- the header's **Our Locations** / **Nuestras Tiendas** dropdown after Sleep Quiz: McAllen with a "This store" badge (not a link), then Brownsville with an arrow (same tab);
+- the header's **Locations** / **Tiendas** dropdown, the last item ("Our Locations" / "Nuestras Tiendas" until December 9, 2026): McAllen with a "This store" badge (not a link), then Brownsville with an arrow (same tab);
 - the same two rows in the mobile drawer;
 - the footer's **Visit Our Sister Store** block under the Visit Us map: name, address, phone (`tel:`, so `phone_click`), hours, "Visit the Brownsville site →".
 
@@ -527,8 +527,9 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
   pins the cookie attributes, the middleware wiring and matcher, the nav strings and the `shop` content group
   (`lib/google-tag.ts`).
 - **Header fit with ten items** (`SiteHeader.module.css`, the last block): Sleep Quiz hidden at every desktop width while
-  the Shop is on; 1025–1279px use the compact phone button; Spanish hides "Inicio" at 1280–1365px; links tighten from
-  1280px. Measured at twelve widths in both languages.
+  the Shop is on; 1025–1279px use the compact phone button; links tighten from 1280px. Measured at twelve widths in both
+  languages. Since December 9, 2026 the nav has no Home item (the logo is the home link, both languages), which freed the
+  width the Spanish "Inicio" rules used to hide.
 - **Dependencies.** `@snooze-mattress-wellness/shop` is pinned to an exact version; the lockfile carries the GitHub Packages
   tarball URL and integrity (printed by the package's release workflow). A rebuilt package with the same version is ignored
   by Next's webpack cache (node_modules are immutable per version to it): clear `.next/cache/webpack` or bump the version.
