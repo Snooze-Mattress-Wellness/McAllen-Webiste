@@ -10,9 +10,9 @@ import { ui } from '../lib/i18n.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('labels: Castle Rock wording, EN + ES (the nav item is "Locations" / "Tiendas" since December 9, 2026)', () => {
+test('labels: Castle Rock wording, EN + ES (the About dropdown group is "Locations" / "Ubicaciones" since December 10, 2026)', () => {
   assert.equal(ui('en').nav.locations, 'Locations');
-  assert.equal(ui('es').nav.locations, 'Tiendas');
+  assert.equal(ui('es').nav.locations, 'Ubicaciones');
   assert.equal(ui('en').menu.thisStore, 'This store');
   assert.equal(ui('es').menu.thisStore, 'Esta tienda');
   assert.equal(ui('en').footer.sisterTitle, 'Visit Our Sister Store');
@@ -40,13 +40,14 @@ test("store data: exactly the Brownsville site's (Brownsville-Webiste lib/locati
   assert.notEqual(SISTER_STORE.phoneHref, LOCATION.phoneHref);
 });
 
-test('header: Our Locations right after Sleep Quiz; this store is not a link, the sister store is a same-tab link with data-sister-store', () => {
+test('header: the stores are the Locations group of the About dropdown (desktop + drawer); this store is not a link, the sister store is a same-tab link with data-sister-store', () => {
   const src = read('components/SiteHeader.tsx');
-  const quiz = src.indexOf("{ label: t.nav.quiz, href: '/sleep-quiz' },");
-  const loc = src.indexOf("{ label: t.nav.locations, href: '', menu: 'locations' },");
-  assert.ok(quiz > 0 && loc > quiz, 'locations item follows the quiz');
-  assert.equal(src.slice(quiz, loc).split('{ label:').length, 2, 'nothing between them');
-  assert.ok(src.includes('aria-expanded={openMenu === \'locations\'}'), 'desktop trigger is a button with aria-expanded');
+  assert.ok(!src.includes("menu: 'locations'"), 'no top-level Locations item since December 10, 2026');
+  const desktop = src.indexOf(") : item.menu === 'about' ? (");
+  assert.ok(desktop > 0 && src.indexOf('{storeRows()}', desktop) > desktop, 'desktop About panel shows the store rows');
+  const drawer = src.indexOf("{item.menu === 'about' ? (");
+  assert.ok(drawer > 0 && src.indexOf('{mobileStoreRows()}', drawer) > drawer, 'drawer About section shows the store rows');
+  assert.equal(src.split('{t.nav.locations}').length - 1, 2, 'the group heading, desktop + drawer');
   assert.equal(src.split('aria-current="true"').length - 1, 2, 'the "this store" row, desktop + drawer');
   const sisterLinks = src.match(/<a href=\{SISTER_STORE\.url\[locale\]\}[^>]*>/g) ?? [];
   assert.equal(sisterLinks.length, 2, 'desktop panel + drawer');

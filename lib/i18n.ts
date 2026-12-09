@@ -54,7 +54,7 @@ export function alternateHref(pathname: string, target: Locale): string {
 type ProductItem = { label: string; desc?: string };
 export type UiStrings = {
   langName: string;
-  nav: { about: string; products: string; financing: string; sales: string; clearance: string; shop: string; blog: string; quiz: string; locations: string; allArticles: string };
+  nav: { about: string; aboutUs: string; products: string; financing: string; sales: string; currentSales: string; clearance: string; shop: string; blog: string; quiz: string; locations: string; dreamMapping: string; howToChoose: string; faq: string; contact: string; allArticles: string };
   menu: { products: string; accessories: string; latest: string; openMenu: (label: string) => string; closeMenu: (label: string) => string; openSite: string; closeSite: string; siteMenu: string; homeAria: string; call: (phone: string) => string; switchTo: string; brands: string; infoBySize: string; infoByType: string; sizes: string; sizeLinks: Array<[label: string, href: string]>; thisStore: string };
   products: Record<string, ProductItem>;
   feature: { eyebrow: string; title: string; cta: string; imgAlt: string };
@@ -87,7 +87,7 @@ export type ProductKey = (typeof PRODUCT_KEYS)[number];
 const en: UiStrings = {
   langName: 'English',
   // "About" and "Products & Brands" (client request, November 25, 2026; the About page itself keeps its title)
-  nav: { about: 'About', products: 'Products & Brands', financing: 'Financing', sales: 'Sales', clearance: 'Clearance', shop: 'Shop', blog: 'Blog', quiz: 'Sleep Quiz', locations: 'Locations', allArticles: 'All articles' }, // no Home item and "Locations" (was "Our Locations") since December 9, 2026 (client request): the logo is the home link
+  nav: { about: 'About', aboutUs: 'About Us', products: 'Products & Brands', financing: 'Financing', sales: 'Sales', currentSales: 'Current Sales', clearance: 'Clearance', shop: 'Shop', blog: 'Blog', quiz: 'Sleep Quiz', locations: 'Locations', dreamMapping: 'Dream Mapping', howToChoose: 'How to Choose a Mattress', faq: 'FAQ', contact: 'Get in Touch', allArticles: 'All articles' }, // navigation v3 (December 10, 2026, client-approved): About ▾ (Locations group, Dream Mapping, How to Choose a Mattress, FAQ, Get in Touch; the drawer starts with "About Us"), Sales ▾ (Current Sales, Clearance); no Home item since December 9, 2026: the logo is the home link
   menu: { products: 'Products', accessories: 'Sleep Accessories', latest: 'Latest articles', openMenu: (l) => `Open ${l} menu`, closeMenu: (l) => `Close ${l} menu`, openSite: 'Open menu', closeSite: 'Close menu', siteMenu: 'Site menu', homeAria: 'Snooze Mattress + Wellness — home', call: (p) => `Call ${p}`, switchTo: 'Ver en español', thisStore: 'This store',
     brands: 'Brands',
     infoBySize: 'Mattress Info by Size',
@@ -136,7 +136,7 @@ const en: UiStrings = {
 
 const es: UiStrings = {
   langName: 'Español',
-  nav: { about: 'Nosotros', products: 'Productos y marcas', financing: 'Financiamiento', sales: 'Ofertas', clearance: 'Liquidación', shop: 'Tienda', blog: 'Blog', quiz: 'Quiz de Sueño', locations: 'Tiendas', allArticles: 'Todos los artículos' }, // no "Inicio" item and "Tiendas" (was Castle Rock's "Nuestras Tiendas") since December 9, 2026, like the English nav; // "Nosotros" was already the short About label; "Productos y marcas" per the client (November 25, 2026); the full 'Nuestros Productos' stays in the footer
+  nav: { about: 'Nosotros', aboutUs: 'Acerca de nosotros', products: 'Productos y marcas', financing: 'Financiamiento', sales: 'Ofertas', currentSales: 'Ofertas actuales', clearance: 'Liquidación', shop: 'Tienda', blog: 'Blog', quiz: 'Quiz de Sueño', locations: 'Ubicaciones', dreamMapping: 'Dream Mapping', howToChoose: 'Cómo elegir un colchón', faq: 'Preguntas frecuentes', contact: 'Contáctanos', allArticles: 'Todos los artículos' }, // navigation v3 (December 10, 2026): the site's own Spanish wording (footer companyLinks) for the About items; new: 'Acerca de nosotros' (the drawer's first About item, next to the 'Nosotros' toggle), 'Ofertas actuales', and 'Ubicaciones' for the Locations group (was the top-level 'Tiendas', which would sit next to the Shop item 'Tienda'); no "Inicio" item since December 9, 2026, like the English nav; "Nosotros" was already the short About label; "Productos y marcas" per the client (November 25, 2026); the full 'Nuestros Productos' stays in the footer
   menu: { products: 'Productos', accessories: 'Accesorios para Dormir', latest: 'Artículos recientes', openMenu: (l) => `Abrir menú ${l}`, closeMenu: (l) => `Cerrar menú ${l}`, openSite: 'Abrir menú', closeSite: 'Cerrar menú', siteMenu: 'Menú del sitio', homeAria: 'Snooze Mattress + Wellness — inicio', call: (p) => `Llamar al ${p}`, switchTo: 'View in English', thisStore: 'Esta tienda',
     brands: 'Marcas',
     infoBySize: 'Información de colchones por tamaño',

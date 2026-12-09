@@ -616,30 +616,20 @@
 .mQuiz:hover { background-image: linear-gradient(135deg, #c85f14 0%, #d96a1a 100%); box-shadow: 0 8px 5px -5px rgba(0, 20, 137, 0.25); }
 .mQuiz:active { transform: translateY(1px) scale(0.99); }
 
-/* ---- Sleep Quiz nav item: fits at every English desktop width with the tighter link spacing above; the Spanish label
-   ("Quiz de Sueño") is longer, so it needs tighter padding on narrow desktops and in the compact (scrolled) pill, and
-   it is hidden in the 1025–1099px band where it cannot fit. The quiz stays reachable there through the Our Products
-   dropdown card (.quizCard), the footer and the page CTAs. ---- */
+/* ---- Sleep Quiz nav item: the Spanish label ("Quiz de Sueño") is longer, so it needs tighter padding on narrow
+   desktops and in the compact (scrolled) pill. (Until December 10, 2026 the item was hidden where it could not fit;
+   navigation v3 shows it at every desktop width, see the end of this file.) ---- */
 @media (min-width: 1025px) and (max-width: 1200px) {
   .header[data-locale="es"] .link { padding: 0 7px; }
 }
 @media (min-width: 1025px) {
   .header[data-locale="es"].compact .link { padding: 0 7px; letter-spacing: 0.05em; }
 }
-@media (min-width: 1025px) and (max-width: 1099px) {
-  .header[data-locale="es"] .quizItem { display: none; }
-}
 
-/* ---- "Our Locations" (December 8, 2026; the Castle Rock site's styles): this store + the sister store. The item has
-   no page, so its label is the dropdown's button (same look as the other links, chevron inside); the panel is the
-   compact dropdown (.panelSmall) with the Blog dropdown's rows (.menuLink). The first row is this store: text, no link,
-   marked as current. ---- */
-.locItem { }
-.linkBtn { gap: 4px; margin: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.linkBtn svg { width: 14px; height: 14px; flex: 0 0 auto; transition: transform 240ms var(--snz-ease); }
-.open > .linkBtn { color: var(--snz-orange); }
-.open > .linkBtn svg { transform: rotate(180deg); }
-.panelLoc { width: 400px; }
+/* ---- the two stores (December 8, 2026; the Castle Rock site's styles): this store + the sister store, with the Blog
+   dropdown's rows (.menuLink). The first row is this store: text, no link, marked as current. Since December 10, 2026
+   (navigation v3) they are the Locations group of the About dropdown and of the drawer's About section; the old
+   top-level "Locations" button and its panel width are gone. ---- */
 .menuCurrent { cursor: default; }
 .menuCurrent:hover { background: transparent; transform: none; }
 .menuCurrent .menuIcon, .menuCurrent:hover .menuIcon { color: var(--snz-orange); border-color: rgba(245, 132, 51, 0.45); }
@@ -657,8 +647,8 @@
 .mStoreHere svg, .mStoreHere:hover svg { color: var(--snz-orange); }
 .mStoreHere .mStoreNote { color: #b4500d; font-weight: 700; }
 /* nine items now (Our Locations after Sleep Quiz): the Castle Rock site's two fit blocks, verbatim (its "Our Locations"
-   bands, then its "Clearance" bands: below 1200px the Sleep Quiz item is hidden in both languages — the quiz stays
-   reachable through the Products & Brands menu card, the mobile drawer, the footer and the page CTAs). The McAllen
+   bands, then its "Clearance" bands; the rule that hid Sleep Quiz below 1200px went with navigation v3, December 10,
+   2026). The McAllen
    corrections measured on this site follow at the end of the file ("nine items: the fit"). */
 @media (min-width: 1025px) and (max-width: 1099px) {
   .link, .compact .link { padding: 0 4px; font-size: 11.5px; letter-spacing: 0.03em; }
@@ -675,7 +665,7 @@
 @media (min-width: 1280px) {
   .header[data-locale="es"].compact .link { padding: 0 6px; }
 }
-@media (min-width: 1025px) and (max-width: 1199px) { .quizItem { display: none; } }
+
 @media (min-width: 1025px) and (max-width: 1099px) {
   .header[data-locale="es"] .link, .header[data-locale="es"].compact .link { padding: 0 3px; font-size: 11px; letter-spacing: 0.01em; }
 }
@@ -906,10 +896,7 @@
 @media (min-width: 1280px) and (max-width: 1365px) {
   .link { letter-spacing: 0.04em; }
 }
-/* Spanish: the labels are ~110px longer, so "Quiz de Sueño" is hidden at every desktop width (it already was at
-   1025–1099px, and below 1200px in both languages; the quiz stays reachable through the Products & Brands menu card,
-   the mobile drawer, the footer and the page CTAs) */
-@media (min-width: 1025px) { .header[data-locale="es"] .quizItem { display: none; } }
+/* Spanish: the labels are ~110px longer (until December 10, 2026 "Quiz de Sueño" was hidden here at every desktop width) */
 @media (min-width: 1201px) and (max-width: 1279px) {
   .header[data-locale="es"] .link { padding: 0 5px; }
 }
@@ -929,15 +916,15 @@
    button on tablets and phones; and the fit of TEN top-level items while "Shop" is on (the header carries data-shop).
    Measured in Chrome at 1025, 1050, 1100, 1150, 1200, 1240, 1280, 1320, 1366, 1440, 1536 and 1920px, both languages
    (scratchpad headerfit script: gap logo→first item and last item→cart icon both positive, no wraps):
-   - Sleep Quiz is hidden at every desktop width (it already was on Spanish, and on English below 1280px); it stays in
-     the Products & Brands card, the drawer, the footer and the page CTAs.
+   - (Until December 10, 2026 Sleep Quiz was hidden at every desktop width; navigation v3 shows it again with seven
+     items, see the end of this file.)
    - 1025–1279px: the phone button becomes the compact icon button (the number is in the top bar above), both languages.
    - (1280–1365px, Spanish, used to hide "Inicio"; there is no Home item since December 9, 2026.)
    - 1280px and up: links take 4px padding and lighter tracking in both languages (English 0.03em, Spanish 0.02em).
    ---- */
 .cart { margin-right: 2px; }
 @media (max-width: 1024px) { .cart { margin-right: 4px; } }
-@media (min-width: 1025px) { .header[data-shop] .quizItem { display: none; } }
+
 @media (min-width: 1025px) and (max-width: 1279px) {
   .header[data-shop] .cta { display: none; }
   .header[data-shop] .phoneMini { display: inline-flex; }
@@ -946,3 +933,63 @@
   .header[data-shop] .link, .header[data-shop].compact .link { padding: 0 4px; letter-spacing: 0.03em; }
   .header[data-shop][data-locale="es"] .link, .header[data-shop][data-locale="es"].compact .link { padding: 0 4px; letter-spacing: 0.02em; }
 }
+
+/* ---- navigation v3 (December 10, 2026, client-approved): About ▾ · Products & Brands ▾ · Financing · Sales ▾ · Blog ▾ ·
+   Sleep Quiz · Shop. Seven top-level items (Locations moved into the About dropdown, Clearance into the Sales dropdown,
+   Sleep Quiz shown again, Shop last as a pill); the band rules above keep their link sizes. ---- */
+/* About: the first item, so its panel opens from the item's left edge (centred on the item it would run off the left of
+   narrow windows); the arrow sits under the item (--mm-arrow, set by the component for every dropdown) */
+.panelAbout { left: -8px; width: 400px; transform: translate(0, 8px); }
+.open > .panelAbout { transform: translate(0, 0); }
+.panelSales { width: 270px; }
+/* the line between the Locations group and the four About pages (desktop panel and drawer) */
+.menuSep { height: 1px; margin: 10px 12px; background: var(--snz-line); }
+.mSep { height: 1px; margin: 6px 14px 6px 28px; background: rgba(0, 20, 137, 0.08); }
+/* Shop: the last item, a pill with a solid background (lib/nav-config.ts: navy or the Shop pages' orange, white text,
+   both at AA contrast; the colours arrive as --snz-shop-bg / --snz-shop-bg-hover / --snz-shop-fg on the header). The
+   link keeps the item's spacing (the band paddings above); the pill inside carries the colour. Hover: the hover colour
+   and a 1px lift; keyboard focus: a navy ring 3px outside the pill; the current page (/shop and below): a white
+   underline inside the pill, where the other items draw their orange one. */
+.shopItem { margin-left: 4px; }
+.shopLink::after { content: none; }
+.shopPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--snz-shop-bg, #001489);
+  color: var(--snz-shop-fg, #fff);
+  box-shadow: 0 6px 14px -10px rgba(0, 20, 137, 0.6);
+  transition: background-color 200ms var(--snz-ease), transform 200ms var(--snz-ease), box-shadow 200ms var(--snz-ease);
+}
+.shopLink:hover .shopPill { background: var(--snz-shop-bg-hover, #0b2aa8); transform: translateY(-1px); box-shadow: 0 10px 18px -10px rgba(0, 20, 137, 0.7); }
+.header .shopLink:focus-visible { outline: none; }
+.header .shopLink:focus-visible .shopPill { outline: 2px solid var(--snz-navy); outline-offset: 3px; }
+.shopLink.active .shopPill::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.9; }
+.compact .shopPill { height: 34px; padding: 0 14px; }
+.compact .shopLink.active .shopPill::after { left: 14px; right: 14px; bottom: 5px; }
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .shopPill, .compact .shopPill { padding: 0 12px; }
+  .shopLink.active .shopPill::after, .compact .shopLink.active .shopPill::after { left: 12px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .shopLink:hover .shopPill { transform: none; } }
+/* the drawer's Shop item: the same pill, sized for touch */
+.mShopLink { justify-content: flex-start; }
+.mShopLink:hover { background: transparent; }
+.mShopPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--snz-shop-bg, #001489);
+  color: var(--snz-shop-fg, #fff);
+  transition: background-color 200ms var(--snz-ease);
+}
+.mShopLink:hover .mShopPill { background: var(--snz-shop-bg-hover, #0b2aa8); }
+.mShopLink.mActive .mShopPill::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 8px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.9; }
+.header .mShopLink:focus-visible { outline: none; }
+.header .mShopLink:focus-visible .mShopPill { outline: 2px solid var(--snz-navy); outline-offset: 3px; }
