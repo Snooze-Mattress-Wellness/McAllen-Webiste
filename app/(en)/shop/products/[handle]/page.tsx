@@ -7,6 +7,14 @@ import { shop } from '@/lib/shop';
 
 export const revalidate = 300;
 
+/* No handle is prerendered (the catalog changes; a build would take minutes), but the empty list matters: without
+   generateStaticParams Next treats the route as fully dynamic (every view rendered, Cache-Control private, no-store,
+   TTFB 1–2 s on the preview); with it, each handle is rendered on its first view and then served from the cache for
+   `revalidate` seconds, like /shop. */
+export function generateStaticParams(): { handle: string }[] {
+  return [];
+}
+
 type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

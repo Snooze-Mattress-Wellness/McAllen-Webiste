@@ -6,6 +6,11 @@ import { shop } from '@/lib/shop';
 
 export const revalidate = 300;
 
+/* the empty list turns the route from fully dynamic into on-demand ISR: see app/(en)/shop/products/[handle]/page.tsx */
+export function generateStaticParams(): { handle: string }[] {
+  return [];
+}
+
 type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
