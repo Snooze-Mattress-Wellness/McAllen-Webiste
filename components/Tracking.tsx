@@ -34,8 +34,10 @@
    streaming. components/GhlPage.tsx keeps the server-rendered page markup and puts it back if React ever has to
    re-render the tree after such an insertion, so the page never comes back blank. */
 import { useEffect } from 'react';
+import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { ADS_ID, BOOKING_CONVERSION, CALL_CONVERSION, GA4_PRIMARY_ID, GA4_SECONDARY_ID, ga4PageParams, googleTagBlock, isBookingConfirmation, isProductionHost } from '@/lib/google-tag';
+import { SIMPLIFI_REFERRER_POLICY, simplifiConversionFor, simplifiTagUrl } from '@/lib/simplifi';
 
 const keep = () => {};
 
@@ -81,6 +83,7 @@ export function TrackingBody() {
     <>
       <noscript dangerouslySetInnerHTML={{ __html: GTM_NOSCRIPT }} />
       <BookingConversion />
+      <SimplifiConversion />
     </>
   );
 }
@@ -89,6 +92,17 @@ export function TrackingBody() {
    Schedule event (components/MetaPixel.tsx): survives re-renders, Strict Mode's double effect and client-side
    navigation back to the page; a full reload starts fresh. */
 const fired = new Set<string>();
+
+/** Simpli.fi conversion tags (lib/simplifi.ts; December 11, 2026): the Dream Mapping appointment tag on the booking
+    thank-you page and the contact-form tag on the contact thank-you page, English and Spanish, each only on its own
+    page, loaded after hydration (next/script afterInteractive) as an async script with
+    referrerpolicy="no-referrer-when-downgrade". Nothing renders on any other page. The site tag in TrackingHead is
+    unchanged; the click-to-call tag is injected at click time by public/snz-events.js. */
+function SimplifiConversion() {
+  const conversion = simplifiConversionFor(usePathname() || '/');
+  if (!conversion) return null;
+  return <Script id={`simplifi-${conversion.key}`} src={simplifiTagUrl(conversion.id)} strategy="afterInteractive" async referrerPolicy={SIMPLIFI_REFERRER_POLICY} />;
+}
 
 /** Google Ads conversion for a booked Dream Mapping appointment: once per load of the booking confirmation page
     (/dream/map/thank/you, /es/…), on the production host only (where the Google tag loads), queued after the Google

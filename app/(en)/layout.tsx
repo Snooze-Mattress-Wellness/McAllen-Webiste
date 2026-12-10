@@ -74,7 +74,7 @@ export default function RootLayout({ children, bar }: { children: React.ReactNod
         <SiteFooter locale="en" shop={shop.enabled} />
         <Script src="/snz-motion.js?v=mv2keep" strategy="afterInteractive" />
         {/* dataLayer events for GA4 key events: phone / directions clicks, booking and opt-in confirmations (SEO audit 7b) */}
-        <Script src="/snz-events.js?v=ev3" strategy="afterInteractive" />
+        <Script src="/snz-events.js?v=ev4" strategy="afterInteractive" />
         {/* the GoHighLevel chat widget in this language, added after the page has loaded (components/ChatWidget.tsx) */}
         <ChatWidget locale="en" />
         </div>
