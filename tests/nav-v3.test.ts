@@ -55,7 +55,7 @@ test('Spanish: the site wording where it exists (footer company links); the new 
   assert.equal(es.nav.howToChoose, footer['/how-to-choose-a-mattress']);
   assert.equal(es.nav.faq, footer['/faq']);
   assert.equal(es.nav.contact, footer['/contact-us']);
-  assert.deepEqual([es.nav.sales, es.nav.clearance, es.nav.blog, es.nav.quiz, es.nav.shop], ['Ofertas', 'Liquidación', 'Blog', 'Quiz de Sueño', 'Tienda']);
+  assert.deepEqual([es.nav.sales, es.nav.clearance, es.nav.blog, es.nav.quiz, es.nav.shop], ['Ofertas', 'Liquidación', 'Blog', 'Quiz de Sueño', 'Compra']);
   // new in navigation v3
   assert.deepEqual([es.nav.aboutUs, es.nav.currentSales, es.nav.locations], ['Acerca de nosotros', 'Ofertas actuales', 'Ubicaciones']);
   assert.equal(ui('en').nav.aboutUs, 'About Us');

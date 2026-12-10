@@ -18,7 +18,7 @@ const middlewareSource = readFileSync(new URL('../middleware.ts', import.meta.ur
 
 test('nav and footer strings: Shop / Tienda, Shop online · New / Compra en línea · Nuevo', () => {
   assert.equal(ui('en').nav.shop, 'Shop');
-  assert.equal(ui('es').nav.shop, 'Tienda');
+  assert.equal(ui('es').nav.shop, 'Compra');
   assert.equal(ui('en').footer.shopOnline, 'Shop online');
   assert.equal(ui('en').footer.newBadge, 'New');
   assert.equal(ui('es').footer.shopOnline, 'Compra en línea');

@@ -13,7 +13,7 @@ test('labels: no Home item; "Locations" / "Ubicaciones" (the About dropdown grou
   assert.equal(ui('en').nav.locations, 'Locations');
   assert.equal(ui('es').nav.locations, 'Ubicaciones');
   assert.deepEqual(Object.keys(ui('en').nav), ['about', 'aboutUs', 'products', 'financing', 'sales', 'currentSales', 'clearance', 'shop', 'blog', 'quiz', 'locations', 'dreamMapping', 'howToChoose', 'faq', 'contact', 'allArticles']);
-  assert.deepEqual(Object.values(ui('es').nav), ['Nosotros', 'Acerca de nosotros', 'Productos y marcas', 'Financiamiento', 'Ofertas', 'Ofertas actuales', 'Liquidación', 'Tienda', 'Blog', 'Quiz de Sueño', 'Ubicaciones', 'Dream Mapping', 'Cómo elegir un colchón', 'Preguntas frecuentes', 'Contáctanos', 'Todos los artículos']);
+  assert.deepEqual(Object.values(ui('es').nav), ['Nosotros', 'Acerca de nosotros', 'Productos y marcas', 'Financiamiento', 'Ofertas', 'Ofertas actuales', 'Liquidación', 'Compra', 'Blog', 'Quiz de Sueño', 'Ubicaciones', 'Dream Mapping', 'Cómo elegir un colchón', 'Preguntas frecuentes', 'Contáctanos', 'Todos los artículos']);
 });
 
 test('header: the primary list starts with About; the logo is the home link (bar + drawer head) with an accessible name', () => {
