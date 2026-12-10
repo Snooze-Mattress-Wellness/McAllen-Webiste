@@ -68,13 +68,13 @@ test('footer: the sister block after the map, with its tel: link, hours and the 
   assert.ok(src.includes('<a href={SISTER_STORE.url[locale]} rel="noopener" className={styles.sisterLink} data-sister-store={SISTER_STORE.city}>'));
 });
 
-test('tracking: every existing dataLayer event kept, sister_store_click added (Castle Rock), both layouts load ?v=ev3', () => {
+test('tracking: every existing dataLayer event kept, sister_store_click added (Castle Rock), both layouts load ?v=ev4 (ev4 since the Simpli.fi click-to-call tag, December 11, 2026)', () => {
   const js = read('public/snz-events.js');
   for (const ev of ['phone_click', 'directions_click', 'booking_confirmation', 'optin_submit', 'booking_widget_message']) {
     assert.ok(js.includes(`push('${ev}'`), ev);
   }
   assert.ok(js.includes("if (a.hasAttribute('data-sister-store')) { push('sister_store_click', { to: a.getAttribute('data-sister-store') }); return; }"));
-  for (const layout of ['app/(en)/layout.tsx', 'app/es/layout.tsx']) assert.ok(read(layout).includes('/snz-events.js?v=ev3'), layout);
+  for (const layout of ['app/(en)/layout.tsx', 'app/es/layout.tsx']) assert.ok(read(layout).includes('/snz-events.js?v=ev4'), layout);
 });
 
 test('navigation only: the sister store is not in the structured data', () => {

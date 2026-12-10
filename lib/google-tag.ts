@@ -68,7 +68,7 @@ const PRODUCT_PAGES = new Set([
 ]);
 
 /** The path without the /es prefix and without trailing slashes: '/es/blog/x/' → '/blog/x', '/es' → '/'. */
-function sitePath(pathname: string): string {
+export function sitePath(pathname: string): string {
   const path = (pathname || '/').replace(/\/+$/, '') || '/';
   return path === '/es' ? '/' : path.replace(/^\/es(?=\/)/, '');
 }
