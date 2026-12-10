@@ -497,8 +497,8 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
 - **Routes.** `app/(en)/shop/` and `app/es/shop/`: `page.tsx` (`/shop`, indexable, self-canonical, hreflang pair, in the
   sitemap; ISR 10 min), `collections/[handle]`, `products/[handle]` (ISR 5 min: the empty `generateStaticParams` is what
   makes the route on-demand ISR; without it Next renders every view dynamically with `Cache-Control: private,
-  no-store`), `search` (per request, from the cached catalog) and `cart` (static shell; the cart loads from the API). All but the overview are `noindex, follow` (cart:
-  `noindex, nofollow`) through `robots: { index: false }` in each page file, so `scripts/route-manifest.mjs` leaves them out
+  no-store`), `search` (per request, from the cached catalog) and `cart` (static shell; the cart loads from the API). All but the overview are `noindex, follow` (the cart too since
+  December 10, 2026) through `robots: { index: false }` in each page file, so `scripts/route-manifest.mjs` leaves them out
   of the sitemap by itself; `app/sitemap.ts` lists `/shop` and `/es/shop` only while `SHOP_ENABLED` is true, and
   `scripts/check-sitemap.mjs` accepts a per-request page that declares noindex (the search page). The shop stylesheet is
   imported by `shop/layout.tsx`, so it is inlined on shop routes only.
@@ -533,3 +533,23 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
 - **Dependencies.** `@snooze-mattress-wellness/shop` is pinned to an exact version; the lockfile carries the GitHub Packages
   tarball URL and integrity (printed by the package's release workflow). A rebuilt package with the same version is ignored
   by Next's webpack cache (node_modules are immutable per version to it): clear `.next/cache/webpack` or bump the version.
+
+### Shop tab, Travis's review fixes (December 10, 2026, branch `fix/shop-review-1`, package 0.3.0)
+
+Travis reviewed the live Shop tab; the approved list is fixed in `@snooze-mattress-wellness/shop` 0.3.0 (its README,
+"Travis's review fixes", and CHANGELOG) with these site-side pieces:
+
+- `app/api/shop/mulberry/order/route.ts`: the Shopify `orders/paid` webhook that registers Mulberry protection plans
+  (`shop.handlers.mulberryOrder`, HMAC-verified with `SHOPIFY_WEBHOOK_SECRET`, registers with `MULBERRY_API_TOKEN`).
+  Mulberry itself is **BLOCKED on credentials**: with `MULBERRY_PUBLIC_TOKEN` / `MULBERRY_API_TOKEN` unset nothing renders on
+  the product page or in the cart and the route answers 404. When Mulberry provides them, add the four variables to the
+  Vercel project (`MULBERRY_STAGING=false` only once Mulberry approves) and have Travis's team create the webhook.
+- `/shop/cart` and `/es/shop/cart`: `robots: { index: false, follow: true }` (was nofollow).
+- `lib/shop.ts`: `quizPath: '/sleep-quiz'` for the grid's Sleep Fit Quiz card.
+- The package middleware now also stores `?gclid=` / `gbraid` / `wbraid` in 90-day first-party cookies (`snooze_gclid`,
+  `snooze_gbraid`, `snooze_wbraid`) unless Google's linker cookie already holds the click, and the cart attribute `gclid`
+  is the URL value, else `_gcl_aw`, else the cookie (`gbraid` / `wbraid` attributes too).
+- The Shop pages show this site's own formatted address (`storeFallback.addressLines` from `lib/location.ts`); cart
+  tagging (`store_location`, `store_name`, `store_phone`) keeps the master list.
+- `tests/shop.test.ts` pins the cart robots literal, the webhook route, the Spring Air badge rule and the ad-click cookie.
+- QA: `D:\Snooze Site\QA-Reports\shop-review-1-2026-12-10\` (report, before/after screenshots, the review-qa results).

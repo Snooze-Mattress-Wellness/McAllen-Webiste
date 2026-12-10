@@ -24,6 +24,8 @@ export const shop = createShop({
     longitude: LOCATION.geo.longitude,
   },
   bookingPath: '/booking',
+  // the grid's Sleep Fit Quiz card (Travis's review, December 10, 2026, item 6) links to this site's quiz page
+  quizPath: '/sleep-quiz',
   // the same tab icon and share image as the rest of the site
   icon: '/assets/filesafe/qR8peonBlnjGI3ZuLHQP/media/695b9e7d17768458ae206a19.png',
   ogImage: '/assets/filesafe/BljrSmLCnm4gF9LpsTRZ/media/6a90ca4e747464c6b3a3be10.png.webp',

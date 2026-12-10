@@ -60,3 +60,27 @@ test('banned in-store wording: the scan covers the shop routes + the installed p
   const tickerHits = [...TICKER_ITEMS.en, ...TICKER_ITEMS.es].flatMap((s) => findBannedWording(s));
   assert.ok(tickerHits.includes('free delivery over $999') && tickerHits.includes('0%'), JSON.stringify(tickerHits));
 });
+
+/* Travis's review fixes (December 10, 2026; package 0.3.0): the cart's robots literal, the Mulberry order webhook
+   route, and the package rules the site relies on (store-delivered Spring Air brands, the Google Ads click cookies). */
+test('review: /shop/cart route files are noindex, follow (item 14); the Mulberry order webhook route exists (item 1)', () => {
+  for (const f of ['../app/(en)/shop/cart/page.tsx', '../app/es/shop/cart/page.tsx']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.match(src, /robots: \{ index: false, follow: true \}/, f);
+    assert.doesNotMatch(src, /follow: false/, f);
+  }
+  const route = readFileSync(new URL('../app/api/shop/mulberry/order/route.ts', import.meta.url), 'utf8');
+  assert.match(route, /export const POST = shop\.handlers\.mulberryOrder;/);
+  assert.match(route, /force-dynamic/);
+});
+
+test('review: the installed package is 0.3.0+: Spring Air brands are store-delivered (item 4); the ad-click cookie is 90 days, Secure, SameSite=Lax (item 15)', async () => {
+  const badges = (await import(pkg('dist/delivery/badges.js'))) as { fulfillmentOf: (p: { tags: string[]; vendor: string }) => string | null; STORE_BRAND_VENDORS: string[] };
+  assert.equal(badges.fulfillmentOf({ tags: ['Brand:Copper', 'Provider:SpringAir'], vendor: 'Copper' }), 'store');
+  for (const v of ['Copper', 'Chattam & Wells', 'Back Supporter']) assert.ok(badges.STORE_BRAND_VENDORS.includes(v), v);
+  const c = (await import(pkg('dist/cart/cookies.js'))) as { adClickCookie: (p: string, v: string) => string; AD_CLICK_COOKIE_MAX_AGE: number };
+  assert.equal(c.AD_CLICK_COOKIE_MAX_AGE, 90 * 24 * 60 * 60);
+  assert.equal(c.adClickCookie('gclid', 'TEST-REAL-FLOW'), 'snooze_gclid=TEST-REAL-FLOW; Path=/; Max-Age=7776000; Secure; SameSite=Lax');
+  const { version } = JSON.parse(readFileSync(new URL('../node_modules/@snooze-mattress-wellness/shop/package.json', import.meta.url), 'utf8')) as { version: string };
+  assert.ok(Number(version.split('.')[1]) >= 3, `package ${version}`);
+});
