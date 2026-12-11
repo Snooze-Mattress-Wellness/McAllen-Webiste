@@ -21,26 +21,31 @@ test('only Shop pages on phones collapse the prompt: /shop and everything under 
   assert.equal(PHONE_QUERY, '(max-width: 767px)');
 });
 
-test('collapse: show-prompt="false", the CRM value remembered once; restore puts it back and forgets', () => {
+test('collapse: show-prompt="false" (attribute + property), the CRM value remembered once; restore puts it back and forgets', () => {
   const w = fakeWidget(true);
   assert.equal(applyChatPrompt(w, true), 'collapsed');
   assert.deepEqual([...w.attrs], [[PROMPT_MARK, 'true'], ['show-prompt', 'false']]);
-  w.showPrompt = false; // whatever the property says now, the first remembered value stays
+  assert.equal(w.showPrompt, false);
+  w.showPrompt = true; // the loader re-set the property from its config: a re-apply puts it back, the memory stays
   assert.equal(applyChatPrompt(w, true), 'collapsed');
+  assert.equal(w.showPrompt, false);
   assert.equal(w.attrs.get(PROMPT_MARK), 'true');
   assert.equal(applyChatPrompt(w, false), 'restored');
   assert.deepEqual([...w.attrs], [['show-prompt', 'true']]);
+  assert.equal(w.showPrompt, true);
   assert.equal(applyChatPrompt(w, false), 'unchanged');
 });
 
-test('a CRM that already hides the prompt stays hidden after a restore; an unset property is read as shown', () => {
+test('a CRM that already hides the prompt stays hidden after a restore; before the upgrade only the attribute is written', () => {
   const off = fakeWidget(false);
   applyChatPrompt(off, true);
   applyChatPrompt(off, false);
   assert.equal(off.attrs.get('show-prompt'), 'false');
+  assert.equal(off.showPrompt, false);
   const unset = fakeWidget(undefined);
   applyChatPrompt(unset, true);
   assert.equal(unset.attrs.get(PROMPT_MARK), 'true');
+  assert.equal(unset.showPrompt, undefined, 'no own property is created before the element is upgraded');
 });
 
 test('components/ChatWidget.tsx wires it: the path + phone query, the widget element, no styling of the widget', () => {

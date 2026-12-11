@@ -30,16 +30,27 @@ export type ChatWidgetElement = {
 };
 
 /** Collapses the greeting (show-prompt="false", the CRM's value remembered in data-snz-prompt) or restores it. Safe
-    to call repeatedly: a second collapse keeps the remembered value; a restore without a collapse changes nothing. */
+    to call repeatedly: a second collapse keeps the remembered value; a restore without a collapse changes nothing.
+    Both the attribute and the property are set: the loader fills the widget's config through the property after the
+    element has landed (on the visitor's first touch or scroll, or a few seconds later), which would otherwise re-show
+    the greeting; the property is only written once the element exposes it as a boolean (after its upgrade). */
 export function applyChatPrompt(widget: ChatWidgetElement, collapse: boolean): 'collapsed' | 'restored' | 'unchanged' {
   const remembered = widget.getAttribute(PROMPT_MARK);
+  const upgraded = typeof widget.showPrompt === 'boolean';
   if (collapse) {
-    if (remembered === null) widget.setAttribute(PROMPT_MARK, typeof widget.showPrompt === 'boolean' ? String(widget.showPrompt) : 'true');
-    widget.setAttribute('show-prompt', 'false');
+    if (remembered === null) widget.setAttribute(PROMPT_MARK, upgraded ? String(widget.showPrompt) : 'true');
+    if (widget.getAttribute('show-prompt') !== 'false') widget.setAttribute('show-prompt', 'false');
+    if (upgraded && widget.showPrompt !== false) widget.showPrompt = false;
     return 'collapsed';
   }
   if (remembered === null) return 'unchanged';
   widget.setAttribute('show-prompt', remembered);
+  if (upgraded) widget.showPrompt = remembered === 'true';
   widget.removeAttribute(PROMPT_MARK);
   return 'restored';
+}
+
+/** Whether the widget is currently showing its greeting (the loader's prompt element inside the open shadow root). */
+export function promptShown(widget: ChatWidgetElement & { shadowRoot?: ShadowRoot | null }): boolean {
+  return !!widget.shadowRoot?.querySelector('.lc_text-widget--prompt');
 }
