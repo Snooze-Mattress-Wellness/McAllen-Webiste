@@ -554,3 +554,31 @@ Travis reviewed the live Shop tab; the approved list is fixed in `@snooze-mattre
   tagging (`store_location`, `store_name`, `store_phone`) keeps the master list.
 - `tests/shop.test.ts` pins the cart robots literal, the webhook route, the Spring Air badge rule and the ad-click cookie.
 - QA: `D:\Snooze Site\QA-Reports\shop-review-1-2026-12-10\` (report, before/after screenshots, the review-qa results).
+
+### Shop tab, Travis's follow-ups (December 11, 2026, branch `feat/shop-followups`, package 0.4.0)
+
+- **Delivery wording to match the new checkout** (package 0.4.0; its README "Delivery wording" and CHANGELOG): store-
+  delivered products are large (mattresses, foundations, bases: "White glove delivery $249, or free pickup at Snooze
+  McAllen."; small items in the same order ride along free) or small (pillows, sheets, protectors, toppers, bedding:
+  "Delivered for $49, or free pickup at Snooze McAllen. Free with any mattress delivery."), classified from the Shopify
+  product type, else the collections (a store product that fits neither is reported, never guessed); pickup is "Free
+  pickup at Snooze McAllen. The store will call to confirm."; Giga and Ultimate Snooze items "ship directly … · free
+  shipping". Badges, the product page's "How you'll get it" box and "Delivery and returns" accordion, the cart's summary
+  row and notes (large store items → the $249 sentence, only small → $49, vendor-shipped lines ship separately with free
+  shipping, mixed carts keep "arrives in N deliveries"), the /shop trust strip ("Free store pickup or delivery to your
+  door") and the meta description all follow; the only prices named on the Shop are $249 and $49 (the package's
+  `test/delivery.test.ts` scans every string). The site itself only moves the version pin.
+- **Brand prefix** (package): the vendor is not prepended when the title starts with the vendor's leading words ("The
+  Ultimate Snooze" + "The Ultimate Recovery…"), and never for Ultimate Snooze (Shopify Collective) products; `<title>`,
+  breadcrumbs, JSON-LD and `item_name` follow. Cards, the H1 and cart lines keep the brand line above the title.
+- **Chat greeting on Shop pages, phones** (`components/ChatWidget.tsx`, `lib/chat-prompt.ts`): the GoHighLevel widget's
+  greeting bubble covered the first row of product names on a 375 px screen (bubble 473–569 px, first title at 545 px).
+  On Shop pages under 768 px the site sets the element's own `show-prompt` property to false, so the chat starts
+  collapsed to its bubble and still opens on tap; off the Shop, or on wider screens, the CRM's value is restored
+  (client-side navigation included). No CSS, no position change, nothing else of the widget touched.
+  `tests/chat-prompt.test.ts`.
+- **Adjustable Bases "Better Together" card**: at the end of a grid of 16 products or fewer since package 0.3.2;
+  verified on the live 14-product collection, EN + ES.
+- Spanish: every new delivery string is flagged for approval in
+  `QA-Reports/shop-followups-2026-12-11/shop-spanish-strings-for-approval-addendum-2.docx`.
+- QA: `D:\Snooze Site\QA-Reports\shop-followups-2026-12-11\` (report, screenshots, probes).

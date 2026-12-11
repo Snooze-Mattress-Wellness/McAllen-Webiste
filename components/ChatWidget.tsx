@@ -9,13 +9,23 @@
  * EN | ES links in the top bar and the mobile menu are plain <a> elements, and each language has its own root layout),
  * so every page starts with only its own language's widget. The site does not style the widget: its position, look,
  * copy and hours are managed in the client's CRM.
+ *
+ * Shop pages on phones (Travis's follow-up, December 11, 2026): the greeting bubble covered the first row of product
+ * names, so there the widget starts collapsed to its chat bubble (the element's own `show-prompt` property, see
+ * lib/chat-prompt.ts) and the CRM's setting comes back on any other page or on a wider screen. The chat itself works as
+ * before. The element lands after load + idle and takes its config a moment later, so the setting is applied when it
+ * appears and re-applied shortly after.
  */
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { applyChatPrompt, collapseChatPrompt, PHONE_QUERY, type ChatWidgetElement } from '@/lib/chat-prompt';
 
 const WIDGET_IDS = { en: '6ada7129c5fa6117307c554f', es: '6ada73894325b023027e7371' } as const;
 const SCRIPT_ID = 'snz-chat-widget';
 
 export function ChatWidget({ locale }: { locale: 'en' | 'es' }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     if (document.getElementById(SCRIPT_ID)) return;
     let idle = 0;
@@ -41,5 +51,27 @@ export function ChatWidget({ locale }: { locale: 'en' | 'es' }) {
       if (timer) window.clearTimeout(timer);
     };
   }, [locale]);
+
+  // the greeting: collapsed on Shop pages at phone widths, the CRM's value everywhere else
+  useEffect(() => {
+    const phone = window.matchMedia(PHONE_QUERY);
+    const apply = () => {
+      const widget = document.querySelector<HTMLElement & ChatWidgetElement>('chat-widget');
+      if (widget) applyChatPrompt(widget, collapseChatPrompt(pathname, phone.matches));
+    };
+    apply();
+    // the element is appended to <body> after load + idle, and the loader fills its config right after: apply when it
+    // lands, then again a little later
+    const observer = new MutationObserver(apply);
+    observer.observe(document.body, { childList: true });
+    const timers = [400, 1500, 4000].map((ms) => window.setTimeout(apply, ms));
+    phone.addEventListener('change', apply);
+    return () => {
+      observer.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      phone.removeEventListener('change', apply);
+    };
+  }, [pathname]);
+
   return null;
 }
