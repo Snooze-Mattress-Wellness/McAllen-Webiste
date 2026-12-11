@@ -612,3 +612,13 @@ the product; Mulberry products never in the catalog; the plan as its own dataLay
 site had (`app/api/shop/mulberry/order/route.ts`) is deleted. Mulberry's account state at launch: the retailer settings
 report `is_enabled: false` and no product gets an offer yet, so nothing renders until Mulberry switches it on; the flow
 was QA'd with Mulberry's two answers stubbed (`QA-Reports/mulberry-live-2026-12-12/`).
+
+### Shop tab, Travis's follow-ups round 4 (December 12, 2026, branch `feat/shop-followups-4`, package 0.7.0)
+
+All in the package (its CHANGELOG 0.7.0); the site only moves the version pin. The configured category pictures now win
+over the Shopify collection image (Mattresses shows the same tile set as the other three; a Furniture picture is configured
+for later, no tile yet); the /shop trust strip and meta description read "Pick up free at our 7913 N 10th St store, or
+choose home delivery at checkout." (the street comes from `lib/location.ts` through the store record; Spanish flagged);
+the Mulberry offer is shown at the price the cart charges (the offer's variant is resolved and its Shopify price read
+through `GET /api/shop/catalog?variant=<gid>` before the widget renders); cart lines and `item_variant` show only the
+options that are a real choice ("Queen", not "Black · Queen"). QA: `D:\Snooze Site\QA-Reports\shop-followups-4-2026-12-12\`.
