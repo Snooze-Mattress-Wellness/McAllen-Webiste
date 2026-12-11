@@ -582,3 +582,22 @@ Travis reviewed the live Shop tab; the approved list is fixed in `@snooze-mattre
 - Spanish: every new delivery string is flagged for approval in
   `QA-Reports/shop-followups-2026-12-11/shop-spanish-strings-for-approval-addendum-2.docx`.
 - QA: `D:\Snooze Site\QA-Reports\shop-followups-2026-12-11\` (report, screenshots, probes).
+
+### Shop tab, Travis's follow-ups round 3 (December 11, 2026, branch `feat/shop-followups-3`, package 0.5.0)
+
+All in the package (its README "Rules built in" and CHANGELOG 0.5.0); the site only moves the version pin.
+
+- **Ship in a box**: vendor Snooze-o-Pedic or tag "Ship in a Box" → store-delivered (these five mattresses had no badge);
+  a mattress among them reads "Ships to your door $60, or free pickup" on cards and "Ships to your door in a box for $60
+  per mattress, white glove delivery $249, or free pickup at Snooze McAllen." on the product page and as the cart note when
+  the cart holds only such mattresses; any other item brings the ordinary notes back. Non-mattress box products would keep
+  their size wording and are reported (`catalog.boxNotMattress`; none today).
+- **No "Shopify" in shopper-facing text**: the fallback delivery line is "Delivery and pickup options for your address are
+  shown at checkout."; the package test scans every string and the rendered views; the QA probe scans the live pages' text,
+  alt, aria labels, titles and JSON-LD.
+- **Tempur-Pedic title prefixes** ("Bases - ", "Foundations - ", "Linens - ", "Pillows - ", "Protectors - ", "Toppers - ",
+  "Travel - ") are stripped for display when products and cart lines are read, so cards, H1, breadcrumbs, `<title>`, OG,
+  JSON-LD, cart lines, `item_name` and search results show "Tempur-Ergo Smart Base"; line names stay; handles untouched.
+- **Inch marks**: the live metadata already carried `11"` (checked in a real browser); tests now pin it.
+- Spanish: `QA-Reports/shop-followups-3-2026-12-11/shop-spanish-strings-for-approval-addendum-3.docx`. QA folder:
+  `D:\Snooze Site\QA-Reports\shop-followups-3-2026-12-11\`.
