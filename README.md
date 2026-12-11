@@ -540,11 +540,9 @@ nothing renders: `/shop` and everything under it are 404s, no nav item, no cart 
 Travis reviewed the live Shop tab; the approved list is fixed in `@snooze-mattress-wellness/shop` 0.3.0 (its README,
 "Travis's review fixes", and CHANGELOG) with these site-side pieces:
 
-- `app/api/shop/mulberry/order/route.ts`: the Shopify `orders/paid` webhook that registers Mulberry protection plans
-  (`shop.handlers.mulberryOrder`, HMAC-verified with `SHOPIFY_WEBHOOK_SECRET`, registers with `MULBERRY_API_TOKEN`).
-  Mulberry itself is **BLOCKED on credentials**: with `MULBERRY_PUBLIC_TOKEN` / `MULBERRY_API_TOKEN` unset nothing renders on
-  the product page or in the cart and the route answers 404. When Mulberry provides them, add the four variables to the
-  Vercel project (`MULBERRY_STAGING=false` only once Mulberry approves) and have Travis's team create the webhook.
+- Mulberry (December 12, 2026, package 0.6.0, live keys): see "Mulberry live" below. The order webhook route this build
+  had (`app/api/shop/mulberry/order/route.ts`) is deleted: checkout runs on the main store, where the Mulberry app
+  registers the order from the warranty line's hidden properties.
 - `/shop/cart` and `/es/shop/cart`: `robots: { index: false, follow: true }` (was nofollow).
 - `lib/shop.ts`: `quizPath: '/sleep-quiz'` for the grid's Sleep Fit Quiz card.
 - The package middleware now also stores `?gclid=` / `gbraid` / `wbraid` in 90-day first-party cookies (`snooze_gclid`,
@@ -601,3 +599,16 @@ All in the package (its README "Rules built in" and CHANGELOG 0.5.0); the site o
 - **Inch marks**: the live metadata already carried `11"` (checked in a real browser); tests now pin it.
 - Spanish: `QA-Reports/shop-followups-3-2026-12-11/shop-spanish-strings-for-approval-addendum-3.docx`. QA folder:
   `D:\Snooze Site\QA-Reports\shop-followups-3-2026-12-11\`.
+
+### Mulberry live (December 12, 2026, branch `feat/mulberry-live`, package 0.6.0)
+
+Travis's live keys. The site sets four Vercel variables, Production + Preview, all Sensitive: `MULBERRY_PUBLIC_TOKEN`
+(the only Mulberry value the browser receives), `MULBERRY_PRIVATE_TOKEN` (server only; read by the package, unused by
+the cart flow), `MULBERRY_RETAILER_ID` and `MULBERRY_API_BASE` (informational). No staging mode. The package's README
+("Mulberry, live") has the flow; in short: the inline offer on product pages and cart lines, a chosen plan added as its
+own line (the existing "Mulberry Protection" variant Mulberry resolves for the offer, with the hidden line properties
+the Mulberry app on the main store registers orders from), shown under its product, quantity following, removed with
+the product; Mulberry products never in the catalog; the plan as its own dataLayer item. The order webhook route this
+site had (`app/api/shop/mulberry/order/route.ts`) is deleted. Mulberry's account state at launch: the retailer settings
+report `is_enabled: false` and no product gets an offer yet, so nothing renders until Mulberry switches it on; the flow
+was QA'd with Mulberry's two answers stubbed (`QA-Reports/mulberry-live-2026-12-12/`).

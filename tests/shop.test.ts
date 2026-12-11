@@ -5,7 +5,7 @@
 // file URL (the pure cookie builder) or as text (the middleware file); the package's own suite covers the rest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { findBannedWording } from '@snooze-mattress-wellness/shop/wording';
 import { checkShopWording } from '../scripts/check-shop-wording.mjs';
 import { contentGroup } from '../lib/google-tag.ts';
@@ -63,15 +63,13 @@ test('banned in-store wording: the scan covers the shop routes + the installed p
 
 /* Travis's review fixes (December 10, 2026; package 0.3.0): the cart's robots literal, the Mulberry order webhook
    route, and the package rules the site relies on (store-delivered Spring Air brands, the Google Ads click cookies). */
-test('review: /shop/cart route files are noindex, follow (item 14); the Mulberry order webhook route exists (item 1)', () => {
+test('review: /shop/cart route files are noindex, follow (item 14); the Mulberry order webhook route is gone (live keys, December 12, 2026: the main store registers orders)', () => {
   for (const f of ['../app/(en)/shop/cart/page.tsx', '../app/es/shop/cart/page.tsx']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.match(src, /robots: \{ index: false, follow: true \}/, f);
     assert.doesNotMatch(src, /follow: false/, f);
   }
-  const route = readFileSync(new URL('../app/api/shop/mulberry/order/route.ts', import.meta.url), 'utf8');
-  assert.match(route, /export const POST = shop\.handlers\.mulberryOrder;/);
-  assert.match(route, /force-dynamic/);
+  assert.ok(!existsSync(new URL('../app/api/shop/mulberry', import.meta.url)), 'no Mulberry webhook route of our own: checkout and registration run on the main store');
 });
 
 test('review: the installed package is 0.3.0+: Spring Air brands are store-delivered (item 4); the ad-click cookie is 90 days, Secure, SameSite=Lax (item 15)', async () => {
