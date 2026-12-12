@@ -82,3 +82,28 @@ test('review: the installed package is 0.3.0+: Spring Air brands are store-deliv
   const { version } = JSON.parse(readFileSync(new URL('../node_modules/@snooze-mattress-wellness/shop/package.json', import.meta.url), 'utf8')) as { version: string };
   assert.ok(Number(version.split('.')[1]) >= 3, `package ${version}`);
 });
+
+/* The home page's Shop section + Furniture (Travis's brief, December 12, 2026; package 0.8.0): the section is spliced
+   into the converted home page before a builder section (lib/home-shop.ts), on both languages; the generated home
+   files carry the slot wiring; the package has the furniture category. */
+test('home Shop section: the anchor section exists in both home pages, after the hero sections; the home files pass the slots through; the pages are ISR', async () => {
+  // read as text: lib/home-shop.ts imports the package's server entry, whose dist is built for Next's bundler
+  const HOME_SHOP_ANCHOR = readFileSync(new URL('../lib/home-shop.ts', import.meta.url), 'utf8').match(/export const HOME_SHOP_ANCHOR = '([^']+)';/)![1]!;
+  assert.equal(HOME_SHOP_ANCHOR, 'section-Ji7YR_oUp7');
+  for (const f of ['../app/(en)/content.ts', '../app/es/content.ts']) {
+    const { BODY_HTML } = (await import(new URL(f, import.meta.url).href)) as { BODY_HTML: string };
+    const anchor = BODY_HTML.indexOf(`id="${HOME_SHOP_ANCHOR}"`);
+    assert.ok(anchor > 0, `${f}: anchor`);
+    for (const hero of ['section-aEXJsrtqRn', 'section-EKHUaSKRzf']) assert.ok(BODY_HTML.indexOf(`id="${hero}"`) < anchor, `${f}: hero ${hero} before the anchor`);
+  }
+  for (const f of ['../app/(en)/page.tsx', '../app/es/page.tsx']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.match(src, /export const revalidate = 3600;/, f);
+    assert.match(src, /const slots = await homeShopSlots\('(en|es)'\);/, f);
+    assert.match(src, /<PageClient slots=\{slots\} \/>/, f);
+  }
+  for (const f of ['../app/(en)/client.tsx', '../app/es/client.tsx']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /slots=\{slots\}/, f);
+  assert.match(readFileSync(new URL('../components/GhlPage.tsx', import.meta.url), 'utf8'), /withSlots\(bodyHtml, slots\)/);
+  const { version } = JSON.parse(readFileSync(new URL('../node_modules/@snooze-mattress-wellness/shop/package.json', import.meta.url), 'utf8')) as { version: string };
+  assert.ok(Number(version.split('.')[1]) >= 8, `package ${version}`);
+});

@@ -7,6 +7,7 @@ import { PromoBanner } from '@/components/PromoBanner';
 import { ClearanceHomeLink } from '@/components/clearance/ClearanceHomeLink';
 import { SizeTypeGrid } from '@/components/SizeTypeGrid';
 import { AreaLinks } from '@/components/AreaLinks';
+import { homeShopSlots } from '@/lib/home-shop';
 
 export const metadata: Metadata = {
   "title": "Colchones en McAllen | Dream Mapping | Snooze Mattress",
@@ -49,7 +50,11 @@ export const metadata: Metadata = {
   }
 };
 
-export default function Page() {
+// the Shop section (lib/home-shop.ts) reads the catalog: rendered hourly (ISR), like /shop
+export const revalidate = 3600;
+
+export default async function Page() {
+  const slots = await homeShopSlots('es');
   return (
     <>
       {/* promo banners from the banner manager (components/PromoBanner.tsx): the embed renders the store's live banners, or nothing */}
@@ -58,7 +63,8 @@ export default function Page() {
       <ClearanceHomeLink locale="es" />
       {/* page-level JSON-LD (scripts/page-schema.mjs) */}
       <PageSchema items={PAGE_SCHEMA} locale="es" />
-      <PageClient />
+      {/* the Shop section (Travis's brief, December 12, 2026) is spliced into the page markup under the hero: lib/home-shop.ts */}
+      <PageClient slots={slots} />
       {/* "Mattresses by size & type" — the six size/type pages as icon cards (October 27, 2026) */}
       <SizeTypeGrid locale="es" />
       {/* "Shopping from Edinburg, Mission or Pharr?" — links to the service-area pages (SEO audit build pass, C1) */}

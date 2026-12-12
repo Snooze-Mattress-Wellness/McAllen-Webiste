@@ -622,3 +622,26 @@ choose home delivery at checkout." (the street comes from `lib/location.ts` thro
 the Mulberry offer is shown at the price the cart charges (the offer's variant is resolved and its Shopify price read
 through `GET /api/shop/catalog?variant=<gid>` before the widget renders); cart lines and `item_variant` show only the
 options that are a real choice ("Queen", not "Black · Queen"). QA: `D:\Snooze Site\QA-Reports\shop-followups-4-2026-12-12\`.
+
+### Shop tab, the home page's Shop section + Furniture (December 12, 2026, branch `feat/home-shop-furniture`, package 0.8.0)
+
+Travis's brief (mockup "Option B", `D:\Snooze Site\Travis-packages\home-shop-option-b.pdf`): a Shop section on the home
+page directly under the hero, and the Furniture category. Everything lives in `@snooze-mattress-wellness/shop` 0.8.0 (see
+its CHANGELOG); this site adds the wiring only:
+
+- `lib/home-shop.ts`: `homeShopSlots(locale)` asks the package for the section (`homeShopSection`: the same category
+  list as `/shop`, this store's city and street) and names the builder section it goes in front of
+  (`HOME_SHOP_ANCHOR = section-Ji7YR_oUp7`, "If you don't Snooze, you lose!" — the hero sections come before it, so the
+  section lands under the hero on every width; the same id on `/` and `/es`).
+- `components/GhlPage.tsx`: a `slots` prop (`{ beforeId, html }[]`) spliced into the body markup on the server, before the
+  element with that id (a missing id is logged, nothing placed). The generated home `client.tsx` passes `slots`
+  through; the home `page.tsx` files are `async`, read the slots and are ISR (`revalidate = 3600`, like `/shop`).
+  `scripts/convert.mjs` emits the same code, so a regeneration keeps it.
+- Nothing else on the home page changed: no new heading (the section's big line is a styled paragraph), the hero, the H1
+  and every builder section are untouched; the heading outline is identical to before (checked live vs preview).
+- Furniture: `/shop/collections/furniture` (landing), `/shop/collections/<sub-category>` (grids with Shopify's filters)
+  and the furniture product pages come from the package's existing route files; nothing was added here. Collection
+  and product pages stay noindex, follow and out of the sitemap (81 URLs, unchanged).
+- Tests: `tests/shop.test.ts` (the anchor in both `content.ts`, the slot wiring, ISR, package ≥ 0.8).
+- QA: `D:\Snooze Site\QA-Reports\shop-furniture-2026-12-12\` (preview screenshots, Lighthouse, the probe, the
+  Spanish addendum 6 for approval).
