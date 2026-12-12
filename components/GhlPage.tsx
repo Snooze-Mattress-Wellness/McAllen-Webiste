@@ -25,6 +25,24 @@ document.body.insertBefore(before,document.body.firstChild);document.body.append
 
 export type PagePreload = { href: string; media?: string };
 
+/** A block of markup spliced into the page's body markup on the server, right before the element with `beforeId`
+    (a builder section id): the home page's Shop section (lib/home-shop.ts). Nothing on the client (`__html` is '' there). */
+export type PageSlot = { beforeId: string; html: string };
+
+function withSlots(bodyHtml: string, slots?: PageSlot[]): string {
+  let out = bodyHtml;
+  for (const slot of slots || []) {
+    if (!slot.html) continue;
+    const at = out.indexOf(`id="${slot.beforeId}"`);
+    const open = at < 0 ? -1 : out.lastIndexOf('<', at);
+    if (open < 0) { console.error(`[snz] page slot: no element with id "${slot.beforeId}" in the page markup; the block was not placed`); continue; }
+    // the block learns its anchor from data-snz-before (the package's inline keeper puts it back there after the builder runtime's hydration)
+    const tagged = slot.html.replace(/^<section\b(?![^>]*\sdata-snz-before=)/, `<section data-snz-before="${slot.beforeId}"`);
+    out = out.slice(0, open) + tagged + out.slice(open);
+  }
+  return out;
+}
+
 /**
  * The builder headline faces ("Poppins Headline" / "Poppins Headline Bold", 8 KB each, overrides/site.css), preloaded at
  * the very start of the page markup: early enough that they arrive before the headlines render (preloaded only from the
@@ -58,7 +76,7 @@ function runPageScripts(scripts: PageScript[]) {
   }
 }
 
-export function GhlPage({ headHtml, bodyHtml, scripts, preload }: { headHtml: string; bodyHtml: string; scripts: PageScript[]; preload?: PagePreload[] }) {
+export function GhlPage({ headHtml, bodyHtml, scripts, preload, slots }: { headHtml: string; bodyHtml: string; scripts: PageScript[]; preload?: PagePreload[]; slots?: PageSlot[] }) {
   useEffect(() => {
     const w = document.querySelector('[data-ghl-page]');
     if (!w) return;
@@ -79,7 +97,7 @@ export function GhlPage({ headHtml, bodyHtml, scripts, preload }: { headHtml: st
       ))}
       {/* __html is '' on the client (client.tsx): React keeps the server-rendered markup as long as the value does not change;
           the font preloads (FONT_PRELOADS) are added to the server markup only, so the client value stays '' */}
-      <div data-ghl-page="" style={{ display: 'contents' }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: headHtml ? FONT_PRELOADS + headHtml + bodyHtml : '' }} />
+      <div data-ghl-page="" style={{ display: 'contents' }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: headHtml ? FONT_PRELOADS + headHtml + withSlots(bodyHtml, slots) : '' }} />
       {/* keeps a handle on the server-rendered nodes before React runs: third-party loaders (CallRail, tag managers)
           can insert elements between the wrapper and its siblings while the HTML is still streaming, and a hydration
           mismatch then makes React regenerate the tree with an empty wrapper; the effect above puts the nodes back */}
