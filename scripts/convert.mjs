@@ -984,7 +984,9 @@ function withSlots(bodyHtml: string, slots?: PageSlot[]): string {
     const at = out.indexOf(\`id="\${slot.beforeId}"\`);
     const open = at < 0 ? -1 : out.lastIndexOf('<', at);
     if (open < 0) { console.error(\`[snz] page slot: no element with id "\${slot.beforeId}" in the page markup; the block was not placed\`); continue; }
-    out = out.slice(0, open) + slot.html + out.slice(open);
+    // the block learns its anchor from data-snz-before (the package's inline keeper puts it back there after the builder runtime's hydration)
+    const tagged = slot.html.replace(/^<section\b(?![^>]*\sdata-snz-before=)/, \`<section data-snz-before="\${slot.beforeId}"\`);
+    out = out.slice(0, open) + tagged + out.slice(open);
   }
   return out;
 }
