@@ -17,9 +17,37 @@ export const PHONE_QUERY = '(max-width: 767px)';
 /** the attribute that remembers the CRM's value while the site has the prompt collapsed */
 export const PROMPT_MARK = 'data-snz-prompt';
 
-export function collapseChatPrompt(pathname: string | null | undefined, phone: boolean): boolean {
-  return phone && SHOP_PATH.test(pathname || '');
+/** Shop product pages, English and Spanish */
+export const PRODUCT_PATH = /^\/(?:es\/)?shop\/products\//;
+
+/** How long a product page waits before the greeting may show, when the shopper has not scrolled past Add to cart
+    (Travis's final fixes, December 14, 2026) */
+export const PROMPT_DELAY_MS = 20000;
+
+export type PromptContext = {
+  /** the Add to cart button has scrolled out of the top of the viewport (the shopper is past the buy box) */
+  pastBuyBox?: boolean;
+  /** PROMPT_DELAY_MS has passed since the page loaded */
+  waited?: boolean;
+};
+
+/** Whether the site keeps the greeting collapsed right now:
+    - Shop pages on phones: always (the bubble covered the first row of product names);
+    - Shop product pages at any width: until the shopper has scrolled past the Add to cart button or 20 s have passed
+      (at ~1024–1280 px the greeting bubble sat over Add to cart);
+    - everywhere else: never (the CRM's own setting). */
+export function collapseChatPrompt(pathname: string | null | undefined, phone: boolean, ctx: PromptContext = {}): boolean {
+  const path = pathname || '';
+  if (phone && SHOP_PATH.test(path)) return true;
+  if (PRODUCT_PATH.test(path)) return !(ctx.pastBuyBox || ctx.waited);
+  return false;
 }
+
+/** the Add to cart button of a Shop product page */
+export const BUY_BUTTON = '.snz-shop-buy__add';
+
+/** true once the button's bottom edge is above the viewport (scrolled past) */
+export const pastBuyBox = (button: { getBoundingClientRect(): { bottom: number } } | null): boolean => !!button && button.getBoundingClientRect().bottom < 0;
 
 export type ChatWidgetElement = {
   getAttribute(name: string): string | null;
