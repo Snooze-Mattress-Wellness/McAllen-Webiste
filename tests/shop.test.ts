@@ -58,7 +58,17 @@ test('banned in-store wording: the scan covers the shop routes + the installed p
   assert.deepEqual(problems, []);
   // the promo ticker carries the in-store offers: that is why Shop pages swap it for the online-offers bar
   const tickerHits = [...TICKER_ITEMS.en, ...TICKER_ITEMS.es].flatMap((s) => findBannedWording(s));
-  assert.ok(tickerHits.includes('free delivery over $999') && tickerHits.includes('0%'), JSON.stringify(tickerHits));
+  assert.ok(tickerHits.includes('0%'), JSON.stringify(tickerHits));
+});
+
+/* Travis's final fixes (December 14, 2026): the promo ticker no longer promises free delivery over $999 (the online
+   shop's pickup + Shop Pay line instead, both languages); the chat greeting on Shop product pages waits for the
+   shopper to pass Add to cart or 20 s. */
+test('promo ticker: "Free store pickup available · Pay over time at checkout" replaces the $999 line, EN + ES; no "$999" or "free delivery" left in the ticker', () => {
+  assert.ok(TICKER_ITEMS.en.includes('Free store pickup available · Pay over time at checkout'));
+  assert.ok(TICKER_ITEMS.es.includes('Recogida gratis en tienda · Pague a plazos al finalizar la compra'));
+  for (const s of [...TICKER_ITEMS.en, ...TICKER_ITEMS.es]) { assert.doesNotMatch(s, /999/, s); assert.doesNotMatch(s, /free delivery|entrega gratis/i, s); }
+  assert.equal(TICKER_ITEMS.en.length, TICKER_ITEMS.es.length);
 });
 
 /* Travis's review fixes (December 10, 2026; package 0.3.0): the cart's robots literal, the Mulberry order webhook
@@ -106,4 +116,26 @@ test('home Shop section: the anchor section exists in both home pages, after the
   assert.match(readFileSync(new URL('../components/GhlPage.tsx', import.meta.url), 'utf8'), /withSlots\(bodyHtml, slots\)/);
   const { version } = JSON.parse(readFileSync(new URL('../node_modules/@snooze-mattress-wellness/shop/package.json', import.meta.url), 'utf8')) as { version: string };
   assert.ok(Number(version.split('.')[1]) >= 8, `package ${version}`);
+});
+
+/* The store-data check (Travis's rollout check, December 14, 2026): scripts/check-shop-store.mjs compares the Shopify
+   master-list record for SHOP_STORE_ID with this site's own store data in every build (a loud banner, never a failed
+   build), and the package's getStore prints the same banner at runtime. */
+test('check-shop-store: reads this site\'s store data from lib/location.ts; reports OK / a loud mismatch / skipped; runs inside npm run build', async () => {
+  const mod = (await import('../scripts/check-shop-store.mjs')) as { siteStore: () => { name: string; phone: string; city: string; street: string }; differences: (f: Record<string, string>, s: { name: string; phone: string; city: string }) => unknown[]; report: (r: Record<string, unknown>, s: { name: string; phone: string; city: string; street: string }) => { level: string; lines: string[] }; readMasterList: (env: Record<string, string>) => Promise<Record<string, unknown>> };
+  const site = mod.siteStore();
+  assert.deepEqual(site, { name: 'McAllen', phone: '(956) 586-5646', city: 'McAllen', street: '7913 N 10th St, Suite 130' });
+  assert.deepEqual(mod.differences({ store_name: 'McAllen', phone: '+1 956-586-5646', address: '7913 North 10th Street, Suite 130 McAllen, TX 78504' }, site), []);
+  const diffs = mod.differences({ store_name: 'Edinburg', phone: '(956) 555-0100', address: '1 Main St, Edinburg, TX' }, site);
+  assert.deepEqual(diffs.map((d) => (d as { field: string }).field), ['store_name', 'phone', 'city']);
+  assert.equal(mod.report({ id: 'tx-mcallen', fields: { store_name: 'McAllen', phone: '(956) 586-5646', address: 'McAllen, TX' } }, site).level, 'ok');
+  const warn = mod.report({ id: 'tx-mcallen', fields: { store_name: 'Edinburg', phone: '(956) 586-5646', address: 'McAllen, TX' } }, site);
+  assert.equal(warn.level, 'warn');
+  assert.match(warn.lines[0]!, /STORE DATA MISMATCH for SHOP_STORE_ID=tx-mcallen/);
+  assert.equal(mod.report({ id: 'tx-mcallen', missing: true }, site).level, 'warn');
+  assert.equal((await mod.readMasterList({ SHOP_ENABLED: 'false' })).skipped, 'SHOP_ENABLED is not true');
+  assert.equal((await mod.readMasterList({ SHOP_ENABLED: 'true' })).skipped, 'Shopify variables or SHOP_STORE_ID not set in this environment');
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: { build: string } };
+  assert.match(pkg.scripts.build, /node scripts\/check-shop-store\.mjs && next build/);
+  assert.match(readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8'), /^!scripts\/check-shop-store\.mjs$/m, 'the build upload keeps the script');
 });

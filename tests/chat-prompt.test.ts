@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyChatPrompt, collapseChatPrompt, PHONE_QUERY, PROMPT_MARK, SHOP_PATH } from '../lib/chat-prompt.ts';
+import { applyChatPrompt, collapseChatPrompt, pastBuyBox, BUY_BUTTON, PHONE_QUERY, PRODUCT_PATH, PROMPT_DELAY_MS, PROMPT_MARK, SHOP_PATH } from '../lib/chat-prompt.ts';
 
 const fakeWidget = (showPrompt?: boolean) => {
   const attrs = new Map<string, string>();
@@ -15,7 +15,7 @@ test('only Shop pages on phones collapse the prompt: /shop and everything under 
   for (const p of ['/shop', '/shop/', '/es/shop', '/shop/collections/mattresses', '/es/shop/products/x', '/shop/cart', '/shop/search']) {
     assert.ok(SHOP_PATH.test(p), p);
     assert.equal(collapseChatPrompt(p, true), true, p);
-    assert.equal(collapseChatPrompt(p, false), false, `${p} on a wide screen`);
+    if (!PRODUCT_PATH.test(p)) assert.equal(collapseChatPrompt(p, false), false, `${p} on a wide screen`);
   }
   for (const p of ['/', '/mattresses', '/shopping-guide', '/es', '/es/mattresses', '/blog/shop-tips', null, undefined]) assert.equal(collapseChatPrompt(p, true), false, String(p));
   assert.equal(PHONE_QUERY, '(max-width: 767px)');
@@ -55,4 +55,23 @@ test('components/ChatWidget.tsx wires it: the path + phone query, the widget ele
   assert.match(src, /matchMedia\(PHONE_QUERY\)/);
   assert.match(src, /querySelector(?:<[^>]+>)?\('chat-widget'\)/);
   assert.doesNotMatch(src, /\.style\.|insertRule|<style/);
+});
+
+test('Shop product pages at any width: the greeting waits until the shopper is past Add to cart or 20 s have passed (December 14, 2026)', () => {
+  for (const p of ['/shop/products/tempur-breeze-tempur-probreeze-medium-mattress', '/es/shop/products/x']) {
+    assert.ok(PRODUCT_PATH.test(p), p);
+    assert.equal(collapseChatPrompt(p, false), true, `${p}: collapsed at first`);
+    assert.equal(collapseChatPrompt(p, false, { pastBuyBox: true }), false, `${p}: past the buy box`);
+    assert.equal(collapseChatPrompt(p, false, { waited: true }), false, `${p}: after the delay`);
+    assert.equal(collapseChatPrompt(p, true, { pastBuyBox: true, waited: true }), true, `${p}: phones stay collapsed`);
+  }
+  assert.equal(collapseChatPrompt('/shop/collections/mattresses', false, {}), false, 'a collection page on a wide screen: the CRM value');
+  assert.equal(PROMPT_DELAY_MS, 20000);
+  assert.equal(BUY_BUTTON, '.snz-shop-buy__add');
+  assert.equal(pastBuyBox({ getBoundingClientRect: () => ({ bottom: -1 }) }), true);
+  assert.equal(pastBuyBox({ getBoundingClientRect: () => ({ bottom: 300 }) }), false);
+  assert.equal(pastBuyBox(null), false);
+  const src = readFileSync(new URL('../components/ChatWidget.tsx', import.meta.url), 'utf8');
+  assert.match(src, /PROMPT_DELAY_MS/);
+  assert.match(src, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
 });

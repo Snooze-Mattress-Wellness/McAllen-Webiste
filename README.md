@@ -645,3 +645,25 @@ its CHANGELOG); this site adds the wiring only:
 - Tests: `tests/shop.test.ts` (the anchor in both `content.ts`, the slot wiring, ISR, package ≥ 0.8).
 - QA: `D:\Snooze Site\QA-Reports\shop-furniture-2026-12-12\` (preview screenshots, Lighthouse, the probe, the
   Spanish addendum 6 for approval).
+
+### Shop tab, Travis's final fixes before rollout (December 14, 2026, branch `fix/shop-final`, package 0.9.0)
+
+- **Promo ticker** (`lib/announcements.ts`): "Free Delivery on Orders Over $999" is gone; "Free store pickup available ·
+  Pay over time at checkout" (ES "Recogida gratis en tienda · Pague a plazos al finalizar la compra", flagged) replaces
+  it; the other items stay. The same line is hard-coded in the Brownsville, Albuquerque and Pueblo-West repos, and
+  "free on orders over $999" appears in this site's service-area pages, size/type pages, FAQ and ten FAQ JSON-LD files
+  (unchanged, listed for Travis in the QA report).
+- **Chat greeting on Shop product pages** (`lib/chat-prompt.ts`, `components/ChatWidget.tsx`): at any width the greeting
+  stays collapsed until the shopper has scrolled past Add to cart or 20 s have passed (the bubble sat over the button
+  at ~1024–1280 px); phones keep the Shop-wide rule; the chat bubble itself is always there. The GoHighLevel widget
+  exposes `showPrompt` / `promptMsg` / `promptAvatar` / `nextPromptTimer` (Stencil props from the CRM config) and no
+  positioning hook; the greeting's copy, delay and avatar are edited in the CRM (Sites → Chat Widget → the widget).
+- **Store-data check** (`scripts/check-shop-store.mjs`, inside `npm run build` before `next build`, kept by
+  `.vercelignore`): the Shopify master-list record for `SHOP_STORE_ID` vs `lib/location.ts` (city, phone, name); a
+  mismatch is a loud banner in the build log, never a failed build; the package's `getStore` prints the same banner
+  at runtime.
+- Package 0.9.0: the cart layout can never overlap (one column up to 1024 px, minmax columns, the plan / offer as the
+  line's own row), one count function for furniture cards, tiles and pages, Mulberry's SDK pre-initialised from
+  `<head>` with its hosts preconnected and the box's space reserved on repeat views.
+- QA: `D:\Snooze Site\QA-Reports\shop-final-2026-12-14\`.
+

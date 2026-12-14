@@ -9,12 +9,14 @@ export const TICKER_ITEMS: Record<Locale, readonly string[]> = {
     'Shop the Best Mattress Deals Today',
     'King for a Queen Specials or 0% Financing!',
     'Visit Your Local Snooze Today!',
-    'Free Delivery on Orders Over $999',
+    // Travis's final fixes (December 14, 2026): the free-delivery-over-$999 offer is gone; the online shop's pickup + Shop Pay line instead
+    'Free store pickup available · Pay over time at checkout',
   ],
   es: [
     'Aprovecha Hoy las Mejores Ofertas en Colchones',
     '¡Especiales King al Precio de Queen o Financiamiento al 0%!',
     '¡Visita Hoy tu Snooze más Cercano!',
-    'Entrega Gratis en Compras Mayores a $999',
+    // flagged for approval (December 14, 2026)
+    'Recogida gratis en tienda · Pague a plazos al finalizar la compra',
   ],
 };
