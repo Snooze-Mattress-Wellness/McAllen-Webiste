@@ -667,3 +667,8 @@ its CHANGELOG); this site adds the wiring only:
   `<head>` with its hosts preconnected and the box's space reserved on repeat views.
 - QA: `D:\Snooze Site\QA-Reports\shop-final-2026-12-14\`.
 
+### Shop tab, the Dimensions table on phones (December 16, 2026, branch `fix/shop-dimensions-phone`, package 0.9.3)
+
+- Product pages with a long size name scrolled sideways on phones (furniture pages up to 613 px wide at 375 px). Package 0.9.3
+  stacks the rows of the Dimensions table up to 599 px and wraps long size names on wider screens. Version bump only; no
+  change in this repo.
