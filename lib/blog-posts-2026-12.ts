@@ -3,8 +3,8 @@
  * "Why Do You Get Hot While Sleeping?". The article text is the draft's copy verbatim (the draft's Body and HTML
  * sections are identical; the FAQ heading comes from the layout, the FAQ schema from the four Q&As below); the only
  * two inline links are the draft's own ("mattress stores" → this site's home page, "connect with our team" →
- * /contact-us). The featured image is the draft's (files.leadconnectorhq.com …/91bbce8b-6751-4c11-ac10-0608dffb9dea.jpg,
- * served as public/blog/mcallen/why-do-you-get-hot-while-sleeping.webp, 1600×1067). Spanish version (own slug,
+ * /contact-us). The featured image is the draft's own photo (the agency's hosted JPEG, 5760×3840, converted to
+ * public/blog/mcallen/why-do-you-get-hot-while-sleeping.webp, 1600×1067, 55 KB). Spanish version (own slug,
  * hand-translated): lib/i18n/blog-es/por-que-te-da-calor-al-dormir.ts.
  */
 import type { BlogPost } from './blog-posts';
