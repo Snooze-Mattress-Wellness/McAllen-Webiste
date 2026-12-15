@@ -17,4 +17,6 @@ export const IMG = {
   mappingVisit: { src: '/assets/filesafe/SUCPzRcq7b6NGJH7gv9A/media/679361e8c21e373058b2232d.jpeg.webp', width: 1000, height: 525 },
   coaches: { src: `${L}/BljrSmLCnm4gF9LpsTRZ/media/6a7578249a9c7792ea5a8b22.jpg.webp`, width: 800, height: 1066 },
   bedroom: { src: `${L}/ARD47WoZpqaZSQ9MSxLD/media/697a3f631d0982c17e87ab11.png`, width: 1200, height: 1405 },
+  /* the December 16, 2026 post's own image (the agency draft's photo, converted to WebP by hand: 1600×1067, 55 KB) */
+  hotSleeper: { src: '/blog/mcallen/why-do-you-get-hot-while-sleeping.webp', width: 1600, height: 1067 },
 };
