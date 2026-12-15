@@ -348,6 +348,9 @@ export const POSTS: BlogPost[] = [
 /* The two posts published October 27, 2026 from the agency's drafts (lib/blog-posts-2026-10.ts). */
 import { MEMORY_FOAM_POST, SIZE_GUIDE_POST } from './blog-posts-2026-10';
 POSTS.push(MEMORY_FOAM_POST, SIZE_GUIDE_POST);
+/* The post published December 16, 2026 (lib/blog-posts-2026-12.ts). */
+import { HOT_SLEEP_POST } from './blog-posts-2026-12';
+POSTS.push(HOT_SLEEP_POST);
 
 /* Spanish versions (hand-translated, same images; the October 2026 posts carry their own Spanish slugs, see altSlug)
    live in lib/i18n/blog-es/. */
@@ -356,7 +359,8 @@ import { POST_ES as ES_PRESSURE } from './i18n/blog-es/pressure-mapping-for-slee
 import { POST_ES as ES_ACHES } from './i18n/blog-es/mattresses-that-relieve-aches';
 import { POST_ES as ES_MEMORY_FOAM } from './i18n/blog-es/colchon-memory-foam-vs-hibrido-mcallen';
 import { POST_ES as ES_SIZE_GUIDE } from './i18n/blog-es/guia-tamanos-de-colchon-mcallen';
-export const POSTS_ES: BlogPost[] = [ES_HEALTH, ES_PRESSURE, ES_ACHES, ES_MEMORY_FOAM, ES_SIZE_GUIDE];
+import { POST_ES as ES_HOT_SLEEP } from './i18n/blog-es/por-que-te-da-calor-al-dormir';
+export const POSTS_ES: BlogPost[] = [ES_HEALTH, ES_PRESSURE, ES_ACHES, ES_MEMORY_FOAM, ES_SIZE_GUIDE, ES_HOT_SLEEP];
 
 export type BlogLocale = 'en' | 'es';
 export const postsFor = (locale: BlogLocale = 'en') => (locale === 'es' ? POSTS_ES : POSTS);
