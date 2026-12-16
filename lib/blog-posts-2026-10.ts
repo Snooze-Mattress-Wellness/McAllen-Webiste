@@ -5,9 +5,13 @@
  * drafts marked as needing a human, which can be added later together with McAllen-store photos (the drafts' Drive
  * photos are from another store, so the posts use the site's own McAllen images). Inline links are the drafts' own.
  * Spanish versions (different slugs, hand-translated) live in lib/i18n/blog-es/.
+ * Updated December 17, 2026 from Travis's blog SEO plan (Nov 10): exact titles, metas and H1s, the answer or size chart
+ * under the H1, the new sections, the source fixes; the November hooks and the King for Queen offer (not in the Offer
+ * Calendar feed) are out.
  */
 import type { BlogPost } from './blog-posts';
 import { IMG } from './blog-images';
+import { slugPair } from './blog-slugs';
 
 export const MEMORY_FOAM_POST: BlogPost = {
   slug: 'memory-foam-vs-hybrid-mattress-mcallen',
@@ -113,22 +117,50 @@ export const MEMORY_FOAM_POST: BlogPost = {
 };
 
 export const SIZE_GUIDE_POST: BlogPost = {
-  slug: 'mattress-size-guide-mcallen',
-  altSlug: 'guia-tamanos-de-colchon-mcallen',
-  title: 'Full, Queen or King? How to Pick the Right Mattress Size for Your McAllen Home',
-  metaTitle: 'Queen vs King vs Full Mattress Size Guide | McAllen, TX',
-  metaDescription: 'Full, queen or king? Real dimensions, room sizes and tips for couples, kids and holiday guests from the Sleep Coaches at Snooze Mattress in McAllen.',
-  keywords: ['mattress size guide', 'queen mattress McAllen', 'king size mattress McAllen', 'full size mattress McAllen', 'queen vs king mattress', 'how long is a full bed', 'king vs California king', 'mattress for guest room'],
+  ...slugPair('sizes', 'en'),
+  title: 'Full vs. Queen vs. King: Mattress Size Chart for Your McAllen Home',
+  metaTitle: 'Full vs Queen vs King Mattress Size Chart | McAllen, TX',
+  metaDescription: 'A queen is 60" x 80", a full 54" x 75", a king 76" x 80". See the size chart, room sizes and what fits couples and holiday guests in McAllen.',
+  keywords: ['mattress size chart', 'full vs queen mattress', 'full vs king', 'mattress size guide', 'queen mattress McAllen', 'king size mattress McAllen', 'full size mattress McAllen', 'queen vs king mattress', 'how long is a full bed', 'king vs California king', 'mattress for guest room'],
   datePublished: '2026-10-27',
+  dateModified: '2026-12-17',
   dateDisplay: 'October 27, 2026',
   readTime: '7 min read',
-  featured: { ...IMG.specialists, alt: 'Sleep Coach helping a couple compare mattresses in the Snooze showroom' },
-  excerpt: "Every November, guest rooms across the Valley start earning their keep. Cousins drive up for Thanksgiving, the grandparents settle in for tamalada season, and somebody always ends up on the air mattress that's flat by 3 a.m.",
+  featured: { ...IMG.specialists, alt: 'Sleep Coach helping a couple compare mattresses in the Snooze Mattress showroom' },
+  excerpt: 'What size mattress do you actually need? It depends on who is sleeping in the bed, how they sleep, and how much floor you are willing to give up.',
+  lead: {
+    table: {
+      caption: 'Mattress size chart',
+      compact: true,
+      head: ['Size', 'Inches', 'Centimeters'],
+      rows: [
+        ['Twin', '38 x 75', '97 x 191'],
+        ['Twin XL', '38 x 80', '97 x 203'],
+        ['Full', '54 x 75', '137 x 191'],
+        ['Queen', '60 x 80', '152 x 203'],
+        ['King', '76 x 80', '193 x 203'],
+        ['Cal king', '72 x 84', '183 x 213'],
+      ],
+    },
+  },
   sections: [
     {
       paragraphs: [
-        "Every November, guest rooms across the Valley start earning their keep. Cousins drive up for Thanksgiving, the grandparents settle in for tamalada season, and somebody always ends up on the air mattress that's flat by 3 a.m. It's also when we hear the same question over and over in our McAllen showroom: what size do we actually need?",
+        'What size mattress do you actually need? We hear that question over and over in our McAllen showroom.',
         "The honest answer depends on three things: who's sleeping in the bed, how they sleep, and how much floor you're willing to give up. Here are the real numbers, plus what we've learned helping Valley families get fitted at our store on North 10th Street.",
+      ],
+    },
+    {
+      heading: "Full vs. queen: what's the difference?",
+      paragraphs: [
+        'A queen is 60 x 80 inches; a full is 54 x 75. The queen is 6 inches wider and 5 inches longer, which gives two adults 30 inches each instead of 27, and gives taller sleepers room for their feet.',
+        'Compare the [queen mattresses](/queen-mattresses) and the [full and twin mattresses](/full-twin-mattresses) we carry in McAllen.',
+      ],
+    },
+    {
+      heading: 'Full vs. king',
+      paragraphs: [
+        'A king is 76 x 80 inches and a full is 54 x 75, so a king is 22 inches wider and 5 inches longer. Two adults get 38 inches each on a king and 27 on a full. A full suits one adult, a teen or a small guest room; a king suits couples who want space and fits best in a room around 12 x 12 feet. See our [king mattresses](/king-mattresses).',
       ],
     },
     {
@@ -149,7 +181,7 @@ export const SIZE_GUIDE_POST: BlogPost = {
         ],
         note: 'Room sizes are general guidelines that leave walking space around the bed. Measure your own room before you shop.',
       },
-      image: { ...IMG.bedroom, alt: 'Adjustable mattress bases in two bedroom settings, including a split king setup', caption: 'A split king is two twin XL mattresses on two adjustable bases.' },
+      image: { src: '/blog/mcallen/mattress-size-chart.webp', width: 1080, height: 1350, alt: 'Mattress size chart in inches: twin 38 x 75, twin XL 38 x 80, full 54 x 75, queen 60 x 80, king 76 x 80, California king 72 x 84', download: '/blog/mcallen/mattress-size-chart.jpg' },
     },
     {
       heading: 'Is a queen big enough for two adults?',
@@ -158,15 +190,15 @@ export const SIZE_GUIDE_POST: BlogPost = {
         "That second point comes up a lot in McAllen. Two people on a queen share a lot of body heat, and our nights stay warm well into the fall. Sleeping hot is one of the most common complaints couples bring to us. A few extra inches between you is one of the simplest ways to cut down on shared warmth. The other is the mattress itself, since some materials hold heat more than others, and that's something a Sleep Coach can walk you through.",
         "Here's a quick test you can do on any bed at home. Both of you lie on your backs with your hands behind your heads. If your elbows touch, or one of you is already near the edge, it's worth looking at a king.",
       ],
-      image: { ...IMG.coaches, alt: 'Snooze Sleep Coaches Pablo Munguia and George Torres beside the Dream Mapping display in the McAllen store', caption: 'Our McAllen Sleep Coaches help couples sort out size and support in one visit.' },
+      image: { ...IMG.coaches, alt: 'Snooze Mattress Sleep Coaches Pablo Munguia and George Torres beside the Dream Mapping display in the McAllen store', caption: 'Our McAllen Sleep Coaches help couples sort out size and support in one visit.' },
     },
     {
       heading: 'How much bigger is a king than a queen?',
       paragraphs: [
         'A king is 16 inches wider than a queen (76 vs. 60 inches) and the same 80 inches long. That works out to 38 inches per person, the same width as a twin. In fact, a king is basically two twin XLs side by side. Plan on a room around 12 x 12 feet to fit one comfortably.',
         "A king makes sense if the kids or the dog end up in your bed on Saturday mornings, if you and your partner keep different hours, or if one of you is a restless sleeper. It also opens up a split king, which is two twin XL mattresses on two [adjustable bases](/adjustable-mattress-bases). Each side can raise and lower on its own, and each person can pick the feel that's right for their body.",
-        "Worried about the price jump? Snooze Mattress offers King for Queen pricing on select mattresses, so moving up a size doesn't always mean paying more. Ask a Sleep Coach which models qualify.",
       ],
+      image: { ...IMG.bedroom, alt: 'Adjustable mattress bases in two bedroom settings, including a split king setup', caption: 'A split king is two twin XL mattresses on two adjustable bases.' },
     },
     {
       heading: 'King vs. California king: which one fits better?',
@@ -186,8 +218,8 @@ export const SIZE_GUIDE_POST: BlogPost = {
       heading: 'What size mattress works for a guest room or a multigenerational home?',
       paragraphs: [
         "If your guest room hosts couples and is at least 10 x 10 feet, a queen is the safest choice. If it's smaller, or usually hosts one person, a full leaves more floor space. And if a parent or grandparent lives with you full time, treat their bed like a primary bed, not a guest bed.",
-        'That last situation is common here. Pew Research found that 26% of Hispanic Americans lived in multigenerational households in 2021, compared with 18% of the overall U.S. population. In a lot of Valley homes, the "guest room" is really abuela\'s room. When that\'s the case, think about more than size. Mattress height matters for getting in and out of bed easily, and an adjustable base can make it simpler to sit up to read or watch TV.',
-        'Setting up for the season? If you\'re a Winter Texan furnishing a park model or RV, measure before you shop. Many RVs use a "short queen" that\'s 60 x 74 inches, which is 6 inches shorter than a standard queen.',
+        'That last situation is common here. 26% of Hispanic Americans lived in multigenerational homes in 2021 (Pew Research Center, 2022 report). In a lot of Valley homes, the "guest room" is really abuela\'s room. When that\'s the case, think about more than size. Mattress height matters for getting in and out of bed easily, and an adjustable base can make it simpler to sit up to read or watch TV.',
+        'Setting up for the season? If you\'re a Winter Texan furnishing a park model or RV, measure before you shop.',
       ],
     },
     {
@@ -217,7 +249,6 @@ export const SIZE_GUIDE_POST: BlogPost = {
       'Monday to Saturday, 10 AM to 7 PM · Sunday, 12 to 6 PM',
       '[Book your Dream Mapping appointment](/booking) or stop by today. Get fitted today.',
     ],
-    fine: 'King for Queen pricing on select mattresses. See store for details.',
   },
   sources: [
     { label: 'Mattress dimensions and room guidelines: Amerisleep mattress size chart', href: 'https://amerisleep.com/blog/mattress-sizes-and-dimensions-chart/' },

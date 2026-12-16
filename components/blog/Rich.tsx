@@ -10,7 +10,7 @@ export function Rich({ text }: { text: string }) {
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     out.push(
-      <a key={m.index} href={m[2]}>
+      <a key={m.index} href={m[2]} {...(/^https?:/.test(m[2]) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {m[1]}
       </a>,
     );

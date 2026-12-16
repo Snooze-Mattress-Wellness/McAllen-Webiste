@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { SITE } from '@/components/site-config';
 import { BLOG_BYLINE_NAME } from '@/lib/blog-author';
-import type { BlogPost } from '@/lib/blog-posts';
+import type { BlogPost, BlogTable } from '@/lib/blog-posts';
 import { localizeHref, ui, type Locale } from '@/lib/i18n';
 import { Faq } from './Faq';
 import { Rich } from './Rich';
@@ -28,6 +28,25 @@ export function BlogShell({ children }: { children: ReactNode }) {
       <link rel="stylesheet" precedence="default" href="/assets/gfonts-css/css2_family_Montserrat_3Awght_400_500_600_700_800_900_display_swap.css" />
       {children}
     </div>
+  );
+}
+
+/* "December 17, 2026" / "17 de diciembre de 2026" from an ISO date (UTC, so the day never shifts) */
+const longDate = (iso: string, locale: Locale) => new Intl.DateTimeFormat(locale === 'es' ? 'es-US' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+
+/* a data table of the post: scrolls sideways on narrow screens unless it is marked compact */
+function PostTable({ table }: { table: BlogTable }) {
+  return (
+    <>
+      <div className={styles.tableWrap}>
+        <table className={table.compact ? `${styles.table} ${styles.tableCompact}` : styles.table}>
+          {table.caption && <caption>{table.caption}</caption>}
+          <thead><tr>{table.head.map((h, k) => <th key={k} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{table.rows.map((r, k) => <tr key={k}>{r.map((cell, m) => (m === 0 ? <th key={m} scope="row">{cell}</th> : <td key={m}>{cell}</td>))}</tr>)}</tbody>
+        </table>
+      </div>
+      {table.note && <p className={styles.tableNote}>{table.note}</p>}
+    </>
   );
 }
 
@@ -105,16 +124,19 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
   return (
     <BlogShell>
       <header className={styles.hero}>
-        <div className={styles.container}>
+        <div className={post.lead?.table ? `${styles.container} ${styles.heroLead}` : styles.container}>
           <nav className={styles.crumbs} aria-label="Breadcrumb">
             <a href={localizeHref('/', locale)}>{t.home}</a>
             <span aria-hidden="true">/</span>
             <a href={localizeHref('/blog', locale)}>{t.blogCrumb}</a>
           </nav>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1 className={styles.title}>{post.title}</h1>
+          <h1 className={post.lead?.table ? `${styles.title} ${styles.titleLead}` : styles.title}>{post.title}</h1>
+          {post.lead?.table && <div className={styles.lead}><PostTable table={post.lead.table} /></div>}
           <Meta post={post} byline={`${t.by} ${BLOG_BYLINE_NAME[locale]}`} />
+          {post.dateModified && <p className={styles.updated}><time dateTime={post.dateModified}>{t.updated(longDate(post.dateModified, locale))}</time></p>}
           <Divider />
+          {post.lead?.answer && <p className={styles.answer}>{post.lead.answer}</p>}
         </div>
       </header>
 
@@ -131,22 +153,16 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
                 <Rich text={p} />
               </p>
             ))}
-            {s.table && (
-              <>
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    {s.table.caption && <caption>{s.table.caption}</caption>}
-                    <thead><tr>{s.table.head.map((h, k) => <th key={k} scope="col">{h}</th>)}</tr></thead>
-                    <tbody>{s.table.rows.map((r, k) => <tr key={k}>{r.map((cell, m) => (m === 0 ? <th key={m} scope="row">{cell}</th> : <td key={m}>{cell}</td>))}</tr>)}</tbody>
-                  </table>
-                </div>
-                {s.table.note && <p className={styles.tableNote}>{s.table.note}</p>}
-              </>
-            )}
+            {s.list && (s.list.ordered
+              ? <ol className={styles.list}>{s.list.items.map((it, k) => <li key={k}><Rich text={it} /></li>)}</ol>
+              : <ul className={styles.list}>{s.list.items.map((it, k) => <li key={k}><Rich text={it} /></li>)}</ul>)}
+            {s.table && <PostTable table={s.table} />}
+            {s.after?.map((p, j) => <p key={j} className={`${styles.p} ${styles.pAfter}`}><Rich text={p} /></p>)}
             {s.image && (
-              <figure className={styles.figure}>
+              <figure className={s.image.download ? `${styles.figure} ${styles.figureChart}` : styles.figure}>
                 <Image src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} sizes="(max-width: 820px) 100vw, 780px" loading="lazy" />
                 {s.image.caption && <figcaption>{s.image.caption}</figcaption>}
+                {s.image.download && <a className={styles.download} href={s.image.download} download>{t.download}</a>}
               </figure>
             )}
           </section>
@@ -155,6 +171,7 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
         <section className={styles.faq} aria-labelledby="faq-title">
           <h2 id="faq-title" className={styles.h2}>{t.faq}</h2>
           <Faq items={post.faqs} />
+          {post.disclaimer && <p className={styles.fine}>{post.disclaimer}</p>}
         </section>
 
         {post.visit && (

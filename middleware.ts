@@ -7,12 +7,18 @@
    answer 200 with the 404 content); every other page passes through untouched.
    The three variables are read as static process.env.NAME members on purpose: Next's Edge runtime gives middleware
    only the variables it finds referenced that way at build time.
+   First of all it answers the previous site's addresses and renamed blog posts with one permanent redirect to the
+   final URL, in any letter case (lib/legacy-redirects.ts).
    Matcher: page requests only. Static files (anything with an extension), Next's own assets, the API routes, the
    converted assets and the GHL stub never run it. */
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { shopMiddleware } from '@snooze-mattress-wellness/shop/middleware';
+import { legacyRedirect } from './lib/legacy-redirects';
 
 export function middleware(request: NextRequest) {
+  const { pathname, search, origin } = request.nextUrl;
+  const moved = legacyRedirect(pathname);
+  if (moved) return NextResponse.redirect(new URL(`${moved}${search}`, origin), 308);
   return shopMiddleware(request, {
     SHOP_ENABLED: process.env.SHOP_ENABLED,
     SHOP_STORE_ID: process.env.SHOP_STORE_ID,

@@ -15,15 +15,20 @@ import type { BlogImage } from './blog-images';
 export type { BlogImage };
 
 /** a data table inside a section (the size guide, October 27, 2026): scrolls horizontally on narrow screens */
-export type BlogTable = { caption?: string; head: string[]; rows: string[][]; note?: string };
+/* compact: few short columns, fits a phone without scrolling */
+export type BlogTable = { caption?: string; head: string[]; rows: string[][]; note?: string; compact?: boolean };
+/** what stands right under the H1, above the featured photo (blog SEO plan, December 17, 2026): the answer first */
+export type BlogLead = { answer?: string; table?: BlogTable };
 /** the store block after the FAQ ("Visit Snooze Mattress in McAllen"): heading, lines (inline links allowed), fine print */
 export type BlogVisit = { heading: string; lines: string[]; fine?: string };
 
 export type BlogSection = {
   heading?: string; // rendered as <h2>; the intro has none
   paragraphs: string[];
-  table?: BlogTable; // rendered after the paragraphs, before the image
-  image?: BlogImage & { caption?: string }; // supporting image shown after the section
+  list?: { ordered?: boolean; items: string[] }; // rendered after the paragraphs (inline links allowed)
+  table?: BlogTable; // rendered after the paragraphs and the list, before the image
+  after?: string[]; // paragraphs after the list or table
+  image?: BlogImage & { caption?: string; download?: string }; // supporting image after the section; download = the original file offered under it
 };
 
 export type BlogFaq = { question: string; answer: string };
@@ -44,9 +49,11 @@ export type BlogPost = {
   featured: BlogImage;
   featuredFit?: 'contain'; // show the whole featured image instead of cropping it to the banner height
   excerpt: string; // first sentence of the post, verbatim — used on cards
+  lead?: BlogLead;
   sections: BlogSection[];
   faqs: BlogFaq[];
   visit?: BlogVisit; // store block between the FAQ and the sources
+  disclaimer?: string; // fine print under the FAQ (the medical disclaimer)
   sources?: BlogSource[]; // "Sources" list after the FAQ (SEO audit build pass, D3)
 };
 
