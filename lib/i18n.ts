@@ -2,7 +2,7 @@
    helpers that map a path between the English site and its /es mirror. Page copy of the GoHighLevel
    pages is translated by scripts/convert.mjs from overrides/i18n/*.json. */
 
-import { blogSlugFor } from './blog-nav.ts';
+import { blogSlugFor } from './blog-slugs.ts';
 import { BRAND_PAGE_PATHS } from './brand-pages/brand-list.ts';
 
 /** English-only pages (no Spanish version; their /es URL 308s to them, next.config.ts): the brand pages and the Sales page. */
@@ -36,7 +36,7 @@ export function splitLocale(pathname: string): { locale: Locale; path: string } 
 }
 
 /** The same page in the other language (used by the EN | ES switcher). Blog posts whose slug differs per language
-    (lib/blog-nav.ts BLOG_SLUG_ES) are mapped to their counterpart. The brand pages (/tempur-pedic, /beautyrest, /serta, /sealy, /stearns-foster, /copper-by-spring-air, /king-koil, /snooze-o-pedic) are English only
+    (lib/blog-slugs.ts) are mapped to their counterpart. The brand pages (/tempur-pedic, /beautyrest, /serta, /sealy, /stearns-foster, /copper-by-spring-air, /king-koil, /snooze-o-pedic) are English only
     (/es/<brand> 308s back, next.config.ts), so their ES switch goes to the Spanish homepage. The giveaway rules page
     (/giveaway-rules) holds both languages, /es/giveaway-rules 308s to it: its ES switch jumps to the Spanish section. */
 export function alternateHref(pathname: string, target: Locale): string {
@@ -78,6 +78,8 @@ export type UiStrings = {
     eyebrow: string; indexTitle: string; indexIntro: string; home: string; blogCrumb: string; readArticle: string; read: (title: string) => string; faq: string; related: string;
     ctaEyebrow: string; ctaTitle: string; ctaText: string; ctaBook: string; ctaCall: (phone: string) => string; ctaAddr: string;
     indexMetaTitle: string; indexMetaDesc: string; ogDesc: string; section: string; by: string; sources: string;
+    /* the line under a post changed after it was published, and the download link under a chart image (December 17, 2026) */
+    updated: (date: string) => string; download: string;
   };
 };
 
@@ -131,6 +133,7 @@ const en: UiStrings = {
     indexMetaTitle: 'Sleep Blog | Snooze Mattress in McAllen',
     indexMetaDesc: 'Sleep tips from Snooze Mattress + Wellness in McAllen: custom mattresses, pressure mapping and how the right mattress relieves aches and pains.',
     ogDesc: 'Custom mattresses, pressure mapping and better sleep — from the Snooze team in McAllen.', section: 'Sleep & Wellness', by: 'By', /* + the author's name, lib/blog-author.ts */ sources: 'Sources',
+    updated: (d) => `Updated ${d}`, download: 'Download the size chart (JPG)',
   },
 };
 
@@ -180,6 +183,7 @@ const es: UiStrings = {
     indexMetaTitle: 'Blog del Sueño | Snooze Mattress en McAllen',
     indexMetaDesc: 'Consejos para dormir mejor de Snooze Mattress + Wellness en McAllen: colchones a tu medida, mapeo de presión y cómo el colchón correcto alivia dolores.',
     ogDesc: 'Colchones a tu medida, mapeo de presión y mejor sueño, del equipo de Snooze en McAllen.', section: 'Sueño y Bienestar', by: 'Por', /* + el nombre del autor, lib/blog-author.ts */ sources: 'Fuentes',
+    updated: (d) => `Actualizado el ${d}`, download: 'Descargar la tabla de medidas (JPG)',
   },
 };
 
