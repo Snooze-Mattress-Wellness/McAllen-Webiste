@@ -73,7 +73,10 @@ blog post is added.
   hreflang tags. URLs are written exactly as the canonical tags write them, on `lib/schema.ts` `SITE_URL`.
 - **Dates.** `lastmod` comes only from real dates: a blog post's dateModified/datePublished, or `lib/lastmod.json`
   (`npm run lastmod`). A page with neither has no `lastmod`; the build time is never used.
-- **Guard.** `npm run build` ends with `scripts/check-sitemap.mjs` (also `npm run sitemap:check` after a build). It
+- **Sales schema guard.** After the sitemap guard, `scripts/check-sales-schema.mjs` fails the build if the JSON-LD of
+  `/mattress-sales` (or of a Spanish page, if one replaces its redirect) has an `itemOffered` or a Product, or can't be
+  checked (`tests/sales-schema.test.ts`).
+- **Guard.** `npm run build` runs `scripts/check-sitemap.mjs` after `next build` (also `npm run sitemap:check` after a build). It
   compares the sitemap with the pages actually built, and fails the build (on Vercel too) if any of these happen:
   - an indexable page is missing;
   - a listed URL doesn't exist, redirects, is noindex, isn't self-canonical or is on another host;

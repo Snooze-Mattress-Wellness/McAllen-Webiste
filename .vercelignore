@@ -10,6 +10,7 @@ verify-out
 scripts/*
 !scripts/route-manifest.mjs
 !scripts/check-sitemap.mjs
+!scripts/check-sales-schema.mjs
 !scripts/check-shop-wording.mjs
 !scripts/check-shop-store.mjs
 overrides/*
