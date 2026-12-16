@@ -6,7 +6,7 @@ import { plain } from '@/components/blog/Rich';
 import { PageSchema } from '@/components/PageSchema';
 import { BLOG_AUTHOR } from '@/lib/blog-author';
 import styles from '@/components/blog/blog.module.css';
-import { altBlogPath, getPost, postsFor, relatedPosts, type BlogPost } from '@/lib/blog-posts';
+import { altBlogPath, getPost, postsFor, relatedPosts, type BlogCategory, type BlogPost } from '@/lib/blog-posts';
 import { localizeHref, ui, type Locale } from '@/lib/i18n';
 import { ORG_ID } from '@/lib/schema';
 
@@ -55,11 +55,17 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
         </div>
       </header>
       <main className={`${styles.container} ${styles.indexGrid}`}>
-        <div className={styles.cards}>
-          {posts.map((p) => (
-            <PostCard key={p.slug} post={p} headingLevel="h2" locale={locale} />
-          ))}
-        </div>
+        {(Object.keys(t.categories) as BlogCategory[]).map((c) => {
+          const group = posts.filter((p) => p.category === c);
+          return group.length ? (
+            <section key={c} className={styles.group} aria-labelledby={`blog-cat-${c}`}>
+              <h2 id={`blog-cat-${c}`} className={styles.h2}>{t.categories[c]}</h2>
+              <div className={`${styles.cards} ${styles.groupCards}`}>
+                {group.map((p) => <PostCard key={p.slug} post={p} headingLevel="h3" locale={locale} />)}
+              </div>
+            </section>
+          ) : null;
+        })}
         <BlogCta locale={locale} />
         <div style={{ height: 'clamp(48px, 6vw, 80px)' }} />
       </main>

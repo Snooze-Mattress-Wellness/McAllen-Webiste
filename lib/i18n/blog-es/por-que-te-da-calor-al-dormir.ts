@@ -7,6 +7,7 @@ import { slugPair } from '@/lib/blog-slugs';
 
 export const POST_ES: BlogPost = {
   ...slugPair('hotSleep', 'es'),
+  category: 'problems',
   title: '¿Por Qué Te Da Calor al Dormir?',
   metaTitle: 'Por Qué Te Da Calor al Dormir | Snooze Mattress + Wellness',
   metaDescription: 'El calor atrapado y la ropa de cama pesada suelen arruinar el descanso reparador. Descubre las causas comunes de los sudores nocturnos y refresca tu cama.',

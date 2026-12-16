@@ -9,17 +9,17 @@ type Locale = 'en' | 'es';
 export const BLOG_SLUGS = {
   hybrid: { en: 'memory-foam-vs-hybrid-mattress-mcallen', es: 'colchon-memory-foam-vs-hibrido-mcallen' },
   sizes: { en: 'mattress-size-guide-mcallen', es: 'guia-tamanos-de-colchon-mcallen' },
-  dreamMapping: { en: 'pressure-mapping-for-sleep', es: 'pressure-mapping-for-sleep' },
-  wakingUpSore: { en: 'mattresses-that-relieve-aches', es: 'mattresses-that-relieve-aches' },
-  customFit: { en: 'custom-mattresses-improving-health', es: 'custom-mattresses-improving-health' },
+  dreamMapping: { en: 'pressure-mapping-for-sleep', es: 'dream-mapping-mapeo-de-presion' },
+  wakingUpSore: { en: 'waking-up-sore-mattress-signs', es: 'despierta-adolorido-senales-colchon' },
+  customFit: { en: 'custom-fit-mattress-mcallen', es: 'colchones-a-la-medida-mcallen' },
   hotSleep: { en: 'why-do-you-get-hot-while-sleeping', es: 'por-que-te-da-calor-al-dormir' },
 } as const satisfies Record<string, Record<Locale, string>>;
 export type BlogKey = keyof typeof BLOG_SLUGS;
 
 /** slugs a post used to have, per language: each one is a single permanent redirect to the post's current URL */
 export const OLD_BLOG_SLUGS: Record<Locale, Record<string, BlogKey>> = {
-  en: { 'pressure-map-for-sleep': 'dreamMapping' },
-  es: { 'pressure-map-for-sleep': 'dreamMapping' },
+  en: { 'pressure-map-for-sleep': 'dreamMapping', 'mattresses-that-relieve-aches': 'wakingUpSore', 'custom-mattresses-improving-health': 'customFit' },
+  es: { 'pressure-map-for-sleep': 'dreamMapping', 'pressure-mapping-for-sleep': 'dreamMapping', 'mattresses-that-relieve-aches': 'wakingUpSore', 'custom-mattresses-improving-health': 'customFit' },
 };
 
 /** the two slug fields of a post's data */

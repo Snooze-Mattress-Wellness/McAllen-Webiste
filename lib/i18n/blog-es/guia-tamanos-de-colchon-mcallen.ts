@@ -6,6 +6,7 @@ import { slugPair } from '@/lib/blog-slugs';
 
 export const POST_ES: BlogPost = {
   ...slugPair('sizes', 'es'),
+  category: 'choosing',
   title: 'Medidas de colchón: twin, full, queen y king en pulgadas y cm',
   metaTitle: '¿Cuánto mide un colchón full, queen y king? Medidas',
   metaDescription: 'Un colchón full mide 54 x 75 pulgadas (137 x 191 cm). Vea la tabla de medidas twin, full, queen y king y qué tamaño cabe en su recámara en McAllen.',

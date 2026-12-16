@@ -134,7 +134,7 @@ One footer for the whole site: `components/SiteFooter.tsx` (+ module CSS), rende
 
 ## Blog (hand-written Next.js routes)
 
-`/blog` and the three posts (`/blog/custom-mattresses-improving-health`, `/blog/pressure-mapping-for-sleep`, `/blog/mattresses-that-relieve-aches`) are native App Router pages: content in `lib/blog-posts.ts` (client copy verbatim), template in `components/blog/` (hero → featured image → article → FAQ accordion → CTA → related posts → footer, one continuous lavender gradient), unique meta title/description, canonical, Open Graph + Twitter cards, JSON-LD BlogPosting + FAQPage + BreadcrumbList, `app/sitemap.ts` and a static `public/robots.txt` (with `public/llms.txt`). Images are site assets served through `next/image`. The converter keeps `app/blog` and `app/sitemap.ts` when it regenerates `app/`.
+`/blog` and its posts are native App Router pages: content in `lib/blog-posts.ts` (client copy verbatim), template in `components/blog/` (hero → featured image → article → FAQ accordion → CTA → related posts → footer, one continuous lavender gradient), unique meta title/description, canonical, Open Graph + Twitter cards, JSON-LD BlogPosting + FAQPage + BreadcrumbList, `app/sitemap.ts` and a static `public/robots.txt` (with `public/llms.txt`). Images are site assets served through `next/image`. The converter keeps `app/blog` and `app/sitemap.ts` when it regenerates `app/`.
 
 ## Sleep Fit Quiz (hand-written route)
 
@@ -672,3 +672,18 @@ its CHANGELOG); this site adds the wiring only:
 - Product pages with a long size name scrolled sideways on phones (furniture pages up to 613 px wide at 375 px). Package 0.9.3
   stacks the rows of the Dimensions table up to 599 px and wraps long size names on wider screens. Version bump only; no
   change in this repo.
+
+## Blog SEO plan (December 17, 2026)
+
+From Travis's "McAllen Blog SEO Updates + Social Kit" (Nov 10). What to know when touching the blog:
+
+- **Slugs live in `lib/blog-slugs.ts` only**: the EN ↔ ES pairs and the old slugs. The post data (`slugPair()`), canonicals,
+  hreflang, sitemap, the EN | ES switcher, the header links and the redirects read it. To rename a post, change it there
+  and add the old slug to `OLD_BLOG_SLUGS`.
+- **Old URLs** (`/post/…`, `/myblog/…`, `/home--6581`, `/main-page-sp`, `/<page>-1234`, renamed posts) are answered by
+  `middleware.ts` from `lib/legacy-redirects.ts`: one 308 to the final page, any letter case. They are no longer in
+  `vercel.json`, whose rules are case-sensitive and could chain. `tests/blog-seo.test.ts` pins them.
+- **Template**: `lead` (quick answer or size chart above the photo), `list`, `after`, `disclaimer`, `image.download`,
+  `category` (the index's groups); `dateModified` shows as "Updated <date>".
+- **Claims removed on purpose**: pain-relief promises, immune system, airways, circulation/tissue repair, "revolutionized",
+  "doctors recommend", the 3-inch comfort layer, the 60 x 74 short queen, King for Queen (not in the Offer Calendar feed).

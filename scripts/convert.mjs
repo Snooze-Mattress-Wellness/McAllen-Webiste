@@ -1424,7 +1424,7 @@ One footer for the whole site: \`components/SiteFooter.tsx\` (+ module CSS), ren
 
 ## Blog (hand-written Next.js routes)
 
-\`/blog\` and the three posts (\`/blog/custom-mattresses-improving-health\`, \`/blog/pressure-mapping-for-sleep\`, \`/blog/mattresses-that-relieve-aches\`) are native App Router pages: content in \`lib/blog-posts.ts\` (client copy verbatim), template in \`components/blog/\` (hero → featured image → article → FAQ accordion → CTA → related posts → footer, one continuous lavender gradient), unique meta title/description, canonical, Open Graph + Twitter cards, JSON-LD BlogPosting + FAQPage + BreadcrumbList, \`app/sitemap.ts\` and a static \`public/robots.txt\` (with \`public/llms.txt\`). Images are site assets served through \`next/image\`. The converter keeps \`app/blog\` and \`app/sitemap.ts\` when it regenerates \`app/\`.
+\`/blog\` and the three posts (\`/blog/custom-fit-mattress-mcallen\`, \`/blog/pressure-mapping-for-sleep\`, \`/blog/waking-up-sore-mattress-signs\`) are native App Router pages: content in \`lib/blog-posts.ts\` (client copy verbatim), template in \`components/blog/\` (hero → featured image → article → FAQ accordion → CTA → related posts → footer, one continuous lavender gradient), unique meta title/description, canonical, Open Graph + Twitter cards, JSON-LD BlogPosting + FAQPage + BreadcrumbList, \`app/sitemap.ts\` and a static \`public/robots.txt\` (with \`public/llms.txt\`). Images are site assets served through \`next/image\`. The converter keeps \`app/blog\` and \`app/sitemap.ts\` when it regenerates \`app/\`.
 
 ## Sleep Fit Quiz (hand-written route)
 
