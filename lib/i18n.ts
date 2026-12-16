@@ -80,6 +80,8 @@ export type UiStrings = {
     indexMetaTitle: string; indexMetaDesc: string; ogDesc: string; section: string; by: string; sources: string;
     /* the line under a post changed after it was published, and the download link under a chart image (December 17, 2026) */
     updated: (date: string) => string; download: string;
+    /* the blog index's groups, in display order (lib/blog-posts.ts BlogCategory) */
+    categories: Record<'choosing' | 'problems' | 'dreamMapping', string>;
   };
 };
 
@@ -124,16 +126,17 @@ const en: UiStrings = {
     shopOnline: 'Shop online', newBadge: 'New',
   },
   blog: {
-    eyebrow: 'Snooze Sleep Blog', indexTitle: 'Better Sleep Starts Here',
-    indexIntro: 'Custom mattresses, pressure mapping and pain-free mornings — straight from the sleep specialists at Snooze Mattress + Wellness in McAllen.',
+    eyebrow: 'Snooze Sleep Blog', indexTitle: 'Sleep Tips from Your McAllen Sleep Coaches',
+    indexIntro: 'Choosing a mattress, sleeping better and how Dream Mapping works, straight from the Sleep Coaches at Snooze mattress + wellness in McAllen.',
     home: 'Home', blogCrumb: 'Sleep Blog', readArticle: 'Read article', read: (t) => `Read: ${t}`, faq: 'Frequently Asked Questions', related: 'Related Posts',
     ctaEyebrow: 'Real People. Real Results. Real Sleep.', ctaTitle: 'Visit Our Showroom',
-    ctaText: 'Talk to our Sleep Specialists in McAllen. Get pressure-mapped, try the mattresses that fit your body, and ask about 0% financing — we treat every person who walks through our door like family.',
+    ctaText: 'Talk to our Sleep Coaches in McAllen. Get Dream Mapped, try the mattresses that fit your body, and ask about 0% financing — we treat every person who walks through our door like family.',
     ctaBook: 'Book Your Dream Mapping Appointment', ctaCall: (p) => `Call ${p}`, ctaAddr: '7913 N 10th St, Suite 130, McAllen, TX 78504 · Mon–Sat 10 AM–7 PM · Sun 12–6 PM',
     indexMetaTitle: 'Sleep Blog | Snooze Mattress in McAllen',
-    indexMetaDesc: 'Sleep tips from Snooze Mattress + Wellness in McAllen: custom mattresses, pressure mapping and how the right mattress relieves aches and pains.',
-    ogDesc: 'Custom mattresses, pressure mapping and better sleep — from the Snooze team in McAllen.', section: 'Sleep & Wellness', by: 'By', /* + the author's name, lib/blog-author.ts */ sources: 'Sources',
+    indexMetaDesc: 'Sleep tips from the Sleep Coaches at Snooze Mattress in McAllen: mattress sizes, sleeping cooler, signs of a worn-out mattress and how Dream Mapping works.',
+    ogDesc: 'Choosing a mattress, sleeping better and how Dream Mapping works, from the Sleep Coaches at Snooze Mattress in McAllen.', section: 'Sleep & Wellness', by: 'By', /* + the author's name, lib/blog-author.ts */ sources: 'Sources',
     updated: (d) => `Updated ${d}`, download: 'Download the size chart (JPG)',
+    categories: { choosing: 'Choosing a Mattress', problems: 'Sleep Problems', dreamMapping: 'Dream Mapping' },
   },
 };
 
@@ -174,16 +177,17 @@ const es: UiStrings = {
     shopOnline: 'Compra en línea', newBadge: 'Nuevo',
   },
   blog: {
-    eyebrow: 'Blog del Sueño de Snooze', indexTitle: 'Dormir Mejor Empieza Aquí',
-    indexIntro: 'Colchones a tu medida, mapeo de presión y mañanas sin dolor, directo de los Especialistas en Sueño de Snooze Mattress + Wellness en McAllen.',
+    eyebrow: 'Blog del Sueño de Snooze', indexTitle: 'Consejos para dormir mejor de sus Sleep Coaches de McAllen',
+    indexIntro: 'Cómo elegir un colchón, cómo dormir mejor y cómo funciona Dream Mapping, directo de los Sleep Coaches de Snooze mattress + wellness en McAllen.',
     home: 'Inicio', blogCrumb: 'Blog del Sueño', readArticle: 'Leer artículo', read: (t) => `Leer: ${t}`, faq: 'Preguntas Frecuentes', related: 'Artículos Relacionados',
-    ctaEyebrow: 'Gente Real. Resultados Reales. Sueño Real.', ctaTitle: 'Visita Nuestra Tienda',
-    ctaText: 'Platica con nuestros Especialistas en Sueño en McAllen. Hazte tu mapeo de presión, prueba los colchones que le quedan a tu cuerpo y pregunta por el financiamiento al 0%. Aquí tratamos a cada persona que entra por nuestra puerta como familia.',
-    ctaBook: 'Reserva tu cita de Dream Mapping', ctaCall: (p) => `Llama al ${p}`, ctaAddr: '7913 N 10th St, Suite 130, McAllen, TX 78504 · Lun–Sáb 10 AM–7 PM · Dom 12–6 PM',
+    ctaEyebrow: 'Gente Real. Resultados Reales. Sueño Real.', ctaTitle: 'Visite nuestra tienda',
+    ctaText: 'Platique con nuestros Sleep Coaches en McAllen. Hágase su Dream Mapping, pruebe los colchones que le quedan a su cuerpo y pregunte por el financiamiento al 0%. Aquí tratamos a cada persona que entra por nuestra puerta como familia.',
+    ctaBook: 'Reserve su cita de Dream Mapping', ctaCall: (p) => `Llame al ${p}`, ctaAddr: '7913 N 10th St, Suite 130, McAllen, TX 78504 · Lun–Sáb 10 AM–7 PM · Dom 12–6 PM',
     indexMetaTitle: 'Blog del Sueño | Snooze Mattress en McAllen',
-    indexMetaDesc: 'Consejos para dormir mejor de Snooze Mattress + Wellness en McAllen: colchones a tu medida, mapeo de presión y cómo el colchón correcto alivia dolores.',
-    ogDesc: 'Colchones a tu medida, mapeo de presión y mejor sueño, del equipo de Snooze en McAllen.', section: 'Sueño y Bienestar', by: 'Por', /* + el nombre del autor, lib/blog-author.ts */ sources: 'Fuentes',
+    indexMetaDesc: 'Consejos de los Sleep Coaches de Snooze Mattress en McAllen: medidas de colchón, cómo dormir más fresco, señales de desgaste y cómo funciona Dream Mapping.',
+    ogDesc: 'Cómo elegir un colchón, dormir mejor y cómo funciona Dream Mapping, de los Sleep Coaches de Snooze Mattress en McAllen.', section: 'Sueño y Bienestar', by: 'Por', /* + el nombre del autor, lib/blog-author.ts */ sources: 'Fuentes',
     updated: (d) => `Actualizado el ${d}`, download: 'Descargar la tabla de medidas (JPG)',
+    categories: { choosing: 'Cómo elegir un colchón', problems: 'Problemas para dormir', dreamMapping: 'Dream Mapping' },
   },
 };
 

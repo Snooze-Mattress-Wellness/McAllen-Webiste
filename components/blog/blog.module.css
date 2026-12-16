@@ -271,3 +271,7 @@
   .lead .tableCompact caption { padding: 8px 12px 4px; font-size: 0.86rem; }
   .tableCompact th, .tableCompact td { padding: 10px 12px; }
 }
+/* the blog index's category groups */
+.group { margin-bottom: clamp(36px, 5vw, 56px); }
+.group .h2 { margin-top: 0; }
+.groupCards { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }

@@ -13,6 +13,7 @@ import { slugPair } from './blog-slugs';
 
 export const HOT_SLEEP_POST: BlogPost = {
   ...slugPair('hotSleep', 'en'),
+  category: 'problems',
   title: 'Why Do You Get Hot While Sleeping?',
   metaTitle: 'Getting Hot While Sleeping | Snooze Mattress + Wellness',
   metaDescription: 'Trapped body heat and heavy bedding often ruin deep, restorative rest. Discover common culprits behind night sweats and cool down your sleep setup.',

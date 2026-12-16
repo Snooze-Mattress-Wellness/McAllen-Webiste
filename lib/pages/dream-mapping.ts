@@ -1,6 +1,7 @@
 import type { ContentPage } from './types';
 import { LOCATION } from '@/lib/location';
 import { dreamMappingService } from '@/lib/schema';
+import { blogPath } from '@/lib/blog-slugs';
 
 export const PAGE: ContentPage = {
   slug: '/dream-mapping',
@@ -27,6 +28,7 @@ export const PAGE: ContentPage = {
         { h2: 'What the map shows', paragraphs: [
           'The screen shows an outline of your body with a colour scale. Red marks high pressure, yellow marks medium pressure and blue or green marks light pressure. A Sleep Coach reads the pattern with you: a lot of red at the hips and shoulders points to a mattress that relieves pressure; a sag through the lower back points to one with firmer support.',
           'From that pattern the system narrows the showroom down to the mattresses that fit your profile, so instead of trying every bed on the floor you try only the ones built for how you sleep.',
+          `For more on the colors and what they mean for side and back sleepers, read [how Dream Mapping works](${blogPath('dreamMapping', 'en')}).`,
         ] },
         { h2: 'How long it takes and what it costs', paragraphs: [
           'The scan itself takes about five minutes. Including the walk-through of your results and the first mattresses to try, most visits take well under half an hour. Dream Mapping is free, and there is never any pressure to buy: the Sleep Coaches at Snooze are not on commission.',
@@ -72,6 +74,7 @@ export const PAGE: ContentPage = {
         { h2: 'Qué muestra el mapa', paragraphs: [
           'La pantalla muestra la silueta de tu cuerpo con una escala de colores. El rojo marca presión alta, el amarillo presión media y el azul o verde presión ligera. Un Sleep Coach interpreta el patrón contigo: mucho rojo en caderas y hombros apunta a un colchón que alivie la presión; un hundimiento en la zona lumbar apunta a uno con soporte más firme.',
           'A partir de ese patrón, el sistema reduce la sala de exhibición a los colchones que van con tu perfil, así que en lugar de probar todas las camas del piso, pruebas solo las hechas para tu forma de dormir.',
+          `Más sobre los colores y lo que significan al dormir de lado o boca arriba: [cómo funciona Dream Mapping](${blogPath('dreamMapping', 'es')}).`,
         ] },
         { h2: 'Cuánto tarda y cuánto cuesta', paragraphs: [
           'El escaneo tarda unos cinco minutos. Contando la explicación de tus resultados y los primeros colchones para probar, la mayoría de las visitas toman bastante menos de media hora. Dream Mapping es gratis y nunca hay presión para comprar: los Sleep Coaches de Snooze no trabajan por comisión.',
