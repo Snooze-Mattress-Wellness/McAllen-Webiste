@@ -690,3 +690,19 @@ From Travis's "McAllen Blog SEO Updates + Social Kit" (Nov 10). What to know whe
   `category` (the index's groups); `dateModified` shows as "Updated <date>".
 - **Claims removed on purpose**: pain-relief promises, immune system, airways, circulation/tissue repair, "revolutionized",
   "doctors recommend", the 3-inch comfort layer, the 60 x 74 short queen, King for Queen (not in the Offer Calendar feed).
+
+## Promotions end on the server (December 17, 2026)
+
+- **No promotion is hidden in the browser.** What is over is not in the HTML. The home pages, `/mattress-sales` and the
+  brand pages render hourly (`revalidate = 3600`) and filter by end date in store time (America/Chicago), so an offer
+  leaves without a deploy: within about an hour of midnight, on the first visit after that refresh.
+- **Home band.** `lib/offer.ts` `CURRENT_OFFER` (copy + dates, now `null`) → `lib/offer-band.ts` (HTML) → a page slot that
+  fills the placeholder `<!--snz-offer-band-->` in the generated home pages, markup and builder payload alike
+  (`components/GhlPage.tsx`). `npm run ribbon` only places that placeholder; never bake an offer into `content.ts`.
+  This replaces the notes above about `components/CurrentOffer.tsx` and the band's inline script.
+- **Feed offers** (Sales page, brand pages) are filtered by the shared renderers; the Sales page's JSON-LD goes through
+  `PageSchema`, so `#store` and `#organization` are the home page's own nodes. The store's Dream Mapping offer has a
+  `name` and no `itemOffered`, because the Sales page's guard refuses any.
+- **Guards** at the end of `npm run build`: `scripts/check-sales-schema.mjs` (no `itemOffered` or Product, every
+  referenced `@id` defined on the page) and `scripts/check-expired-promos.mjs` (no finished promotion in the home or
+  Sales HTML, EN + ES). Tests: `tests/sales-schema.test.ts`, `tests/promo-expiry.test.ts`.

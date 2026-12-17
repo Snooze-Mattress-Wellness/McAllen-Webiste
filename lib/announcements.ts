@@ -3,7 +3,7 @@ import type { Locale } from '@/lib/i18n';
 /* The announcement ticker items (components/AnnouncementTicker.tsx, the orange marquee strip directly under the
    sticky header on every page). One array per locale, in display order; the component repeats the set twice for
    the seamless loop. Keep the two locales parallel. The dated current offer is NOT a ticker item: it lives in
-   lib/offer.ts and shows in the crossing-ribbons band on the home page and in the sales-page header. */
+   lib/offer.ts and shows in the crossing-ribbons band on the home page. Only undated lines belong here. */
 export const TICKER_ITEMS: Record<Locale, readonly string[]> = {
   en: [
     'Shop the Best Mattress Deals Today',

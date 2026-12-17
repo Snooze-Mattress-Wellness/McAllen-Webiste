@@ -2,6 +2,7 @@
 /* A client component on purpose: each route's generated client.tsx imports its markup and renders this, so the
    markup is server-rendered into the HTML once and never serialized into the React hydration payload. */
 import { useEffect } from 'react';
+import { fillPlaceholder } from '@/lib/offer-band';
 
 export type PageScript = { id: string; src?: string; type?: string; crossOrigin?: string; code?: string };
 
@@ -25,14 +26,16 @@ document.body.insertBefore(before,document.body.firstChild);document.body.append
 
 export type PagePreload = { href: string; media?: string };
 
-/** A block of markup spliced into the page's body markup on the server, right before the element with `beforeId`
-    (a builder section id): the home page's Shop section (lib/home-shop.ts). Nothing on the client (`__html` is '' there). */
-export type PageSlot = { beforeId: string; html: string };
+/** A block of markup put into the page's body markup on the server: right before the element with `beforeId` (a builder
+    section id; the home page's Shop section), or in place of a placeholder comment that the markup and the builder payload
+    both carry (`fill`; the home page's offer band). See lib/home-shop.ts. Nothing on the client (`__html` is '' there). */
+export type PageSlot = { beforeId: string; html: string } | { fill: string; html: string };
 
 function withSlots(bodyHtml: string, slots?: PageSlot[]): string {
   let out = bodyHtml;
   for (const slot of slots || []) {
     if (!slot.html) continue;
+    if ('fill' in slot) { out = fillPlaceholder(out, slot.fill, slot.html); continue; }
     const at = out.indexOf(`id="${slot.beforeId}"`);
     const open = at < 0 ? -1 : out.lastIndexOf('<', at);
     if (open < 0) { console.error(`[snz] page slot: no element with id "${slot.beforeId}" in the page markup; the block was not placed`); continue; }

@@ -14,6 +14,7 @@ import Sales from "@/lib/snooze/snooze-sales";           // copy of shared/js/sn
 import { getPromoFeed } from "@/lib/snooze/feed";
 import { BRAND_LOCATION as location } from "@/lib/brand-pages/site"; // this site's store settings (timezone, local_intro, sales_path, links.clearance)
 import { getClearanceItems, withLiveBrandLinks, withoutBareProducts } from "@/lib/snooze/sales-site"; // the source the /clearance page uses; the JSON-LD clean-up
+import { PageSchema, type JsonLd } from "@/components/PageSchema"; // the site's one JSON-LD graph: #organization, #store, #website + the page's nodes
 import { montserrat } from "@/components/brand-pages/tempur-pedic/font"; // the site's next/font Montserrat (--font-montserrat)
 import "@/styles/snooze-sales.css";                      // copy of shared/css/snooze-sales.css
 
@@ -50,11 +51,12 @@ export default async function MattressSalesPage() {
     dreamImage: { src: "/brands/shared/img/dream-mapping.webp", alt: "A Sleep Coach in Snooze Blues reviews a guest's Dream Mapping results on screen", w: 1000, h: 666 },
   });
   // the shared JSON-LD without the bare Product nodes Google flags (Search Console "Product snippets": an Offer's
-  // itemOffered Product with no offers, review or aggregateRating); a no-op when there are none
-  const jsonld = JSON.stringify(withoutBareProducts(Sales.salesJsonLd(m))).replace(/</g, "\\u003c");
+  // itemOffered Product with no offers, review or aggregateRating); a no-op when there are none. PageSchema adds the
+  // store and organization nodes its @ids point to, the same ones as on the home page (lib/schema.ts)
+  const jsonld = withoutBareProducts(Sales.salesJsonLd(m)) as JsonLd;
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonld }} />
+      <PageSchema items={[jsonld]} locale="en" />
       {/* the site's next/font families via --snz-head-font / --snz-body-font; snooze-sales.css picks them up */}
       <div className={montserrat.variable} style={fonts} dangerouslySetInnerHTML={{ __html: html }} />
       <Script src="/brands/shared/js/snooze-sales-track.js" strategy="afterInteractive" />
