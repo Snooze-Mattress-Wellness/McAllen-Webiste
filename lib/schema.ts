@@ -44,7 +44,9 @@ function organization(): JsonLd {
 /* the store: name, full address, geo (the pin of the Google Business Profile listing, Place ID in lib/location.ts),
    telephone, opening hours, priceRange, url, storefront photo + logo, sameAs (Facebook, Instagram, YouTube, LinkedIn, TikTok, the
    listing), hasMap, areaServed; the brands are the /mattresses brand blocks (lib/brands.json); the free Dream Mapping
-   fitting is its offer (the Service on /dream-mapping) */
+   fitting is its offer. The offer is named, with no itemOffered (December 17, 2026): the Sales page carries this same node,
+   and its build guard refuses any itemOffered; the Service node on /dream-mapping names the store as its provider, so the
+   two stay linked */
 function store(locale: Locale): JsonLd {
   return {
     '@type': ['FurnitureStore', 'LocalBusiness'],
@@ -68,7 +70,7 @@ function store(locale: Locale): JsonLd {
     currenciesAccepted: 'USD',
     paymentAccepted: 'Cash, Credit Card, Financing (Synchrony, Wells Fargo), Lease-to-own (Snap Finance)',
     brand: BRANDS.mattressBrands.map((name) => ({ '@type': 'Brand', name })),
-    makesOffer: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStoreOnly', url: pageUrl('/booking', locale), itemOffered: { '@type': 'Service', '@id': dreamMappingServiceId(locale), name: 'Dream Mapping' } },
+    makesOffer: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStoreOnly', url: pageUrl('/booking', locale), name: 'Dream Mapping' },
   };
 }
 
@@ -78,8 +80,8 @@ function website(): JsonLd {
 
 /* The Dream Mapping fitting (SEO audit section 5d; the facts the audit supplied: free, about 5 minutes, in the McAllen
    store), one Service per language: …/dream-mapping#service and …/es/dream-mapping#service (Spanish copy; Service has
-   no inLanguage, the booking EntryPoint carries es-US). /dream-mapping and /booking render the same node; the store's
-   makesOffer points at it. */
+   no inLanguage, the booking EntryPoint carries es-US). /dream-mapping and /booking render the same node; its
+   provider is the store. */
 export const dreamMappingServiceId = (locale: Locale) => `${pageUrl('/dream-mapping', locale)}#service`;
 export function dreamMappingService(locale: Locale): JsonLd {
   const booking = pageUrl('/booking', locale);
