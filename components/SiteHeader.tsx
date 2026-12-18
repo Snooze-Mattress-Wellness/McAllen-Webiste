@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import styles from './SiteHeader.module.css';
 import { SITE } from './site-config';
 import { BLOG_INDEX, blogNav } from '@/lib/blog-nav';
+import type { BlogNavData } from '@/lib/blog-list';
 import { BRAND_PAGE_PATHS, LIVE_BRANDS } from '@/lib/brand-pages/brand-list';
 import { alternateHref, localizeHref, splitLocale, ui, MENU_INFO_GROUPS, PRODUCT_KEYS, type Locale } from '@/lib/i18n';
 import { LOCATION, SISTER_STORE } from '@/lib/location';
@@ -52,14 +53,18 @@ const ABOUT_ITEMS = [['dreamMapping', '/dream-mapping', 'map'], ['howToChoose', 
 // Current Sales has its Spanish page (/es/mattress-sales, December 18, 2026); Clearance is English only (/es/clearance 308s
 // to it): one URL for both languages (noLocale)
 const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag', false], ['clearance', '/clearance', 'percent', true]] as const;
-function navTables(locale: Locale, shop: boolean) {
+/* blog: the BLOG ▾ dropdown from the root layout (lib/blog-list.ts blogNavData: the merged repo + Blog Manager posts with
+   the Blog Manager's hide / menu / blog-off settings, December 19, 2026); without it, the site's fixed list. A blog
+   switched off in the Blog Manager drops the Blog item from the bar and the drawer. */
+function navTables(locale: Locale, shop: boolean, blog?: BlogNavData) {
   const t = ui(locale);
+  const blogOn = blog ? blog.enabled : true;
   const PRIMARY: NavItem[] = [
     { label: t.nav.about, href: '/about-us', menu: 'about' },
     { label: t.nav.products, href: '/mattresses', menu: 'products' }, // not a link any more (client request, November 25, 2026): the desktop button and the mobile toggle only open the menu; href kept for the active-state fallback
     { label: t.nav.financing, href: '/mattress-financing' },
     { label: t.nav.sales, href: '/mattress-sales', menu: 'sales' }, // a button since December 10, 2026 (no page of its own); href kept for the active-state fallback
-    { label: t.nav.blog, href: BLOG_INDEX.href, menu: 'blog' },
+    ...(blogOn ? [{ label: t.nav.blog, href: BLOG_INDEX.href, menu: 'blog' as const }] : []),
     { label: t.nav.quiz, href: '/sleep-quiz' },
     ...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop', pill: true }] : []), // the Shop tab (December 2026; EN + ES routes)
   ];
@@ -77,7 +82,7 @@ function navTables(locale: Locale, shop: boolean) {
   const BRAND_TILES = LIVE_BRANDS.map((b) => ({ name: b.name, href: b.path, logo: 'logo' in b ? b.logo : undefined }));
   const BLOG_GROUP: { title: string; items: MenuLink[] } = {
     title: t.menu.latest,
-    items: blogNav(locale).map((p) => ({ label: p.label, href: p.href, desc: p.blurb, icon: 'article' as const })),
+    items: blog ? blog.items.map((p) => ({ label: p.label, href: p.href, ...(p.desc ? { desc: p.desc } : {}), icon: 'article' as const })) : blogNav(locale).map((p) => ({ label: p.label, href: p.href, desc: p.blurb, icon: 'article' as const })),
   };
   /* Brands: the live brand pages (lib/brand-pages/brand-list.ts), in their order, built like the info groups below;
      the pages are English only, so both languages link the same URL (noLocale; /es/<brand> 308s there). No live brand =
@@ -97,7 +102,7 @@ function navTables(locale: Locale, shop: boolean) {
     { title: t.menu.infoBySize, items: MENU_INFO_GROUPS.size.map(sizeLink) },
     { title: t.menu.infoByType, items: MENU_INFO_GROUPS.type.map(sizeLink) },
   ];
-  return { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex: { label: t.nav.allArticles, href: BLOG_INDEX.href } };
+  return { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogOn, blogIndex: { label: t.nav.allArticles, href: BLOG_INDEX.href } };
 }
 
 /* Minimal line icons (24px grid, stroke inherits currentColor) */
@@ -172,16 +177,17 @@ const PANEL_CLASS: Record<MenuKey, string> = { about: `${styles.panelSmall} ${st
 /* the Shop pill's colours (lib/nav-config.ts), as CSS variables on the header */
 const SHOP_NAV_VARS = { '--snz-shop-bg': SHOP_NAV_COLORS[SHOP_NAV_STYLE].bg, '--snz-shop-bg-hover': SHOP_NAV_COLORS[SHOP_NAV_STYLE].hover, '--snz-shop-fg': SHOP_NAV_COLORS[SHOP_NAV_STYLE].text } as React.CSSProperties;
 
-export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; shop?: boolean }) {
+/* blogAlt: the language switch's targets for Blog Manager posts (lib/blog-list.ts blogAltPaths) */
+export function SiteHeader({ locale = 'en', shop = false, blog, blogAlt }: { locale?: Locale; shop?: boolean; blog?: BlogNavData; blogAlt?: Record<string, string> }) {
   const rawPath = normalize(usePathname() || '/');
   const pathname = splitLocale(rawPath).path; // English path used for the active states
-  const { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogIndex } = navTables(locale, shop);
+  const { t, PRIMARY, ABOUT_LINKS, SALES_LINKS, PRODUCT_GROUPS, PRODUCT_ITEMS, BRAND_GROUP, BRAND_TILES, INFO_GROUPS, BLOG_GROUP, blogOn, blogIndex } = navTables(locale, shop, blog);
   const L = (href: string) => localizeHref(href, locale);
   const hrefOf = (item: NavItem) => (item.noLocale ? item.href : L(item.href));
   const langSwitch = (cls: string) => (
     <div className={cls} role="group" aria-label={t.menu.switchTo}>
       {(['en', 'es'] as const).map((l) => (
-        <a key={l} href={alternateHref(rawPath, l)} hrefLang={l} lang={l} className={`${styles.langLink} ${l === locale ? styles.langOn : ''}`} aria-current={l === locale ? 'true' : undefined} aria-label={`${l.toUpperCase()}, ${l === 'en' ? 'English' : 'Español'}`}>
+        <a key={l} href={alternateHref(rawPath, l, blogAlt)} hrefLang={l} lang={l} className={`${styles.langLink} ${l === locale ? styles.langOn : ''}`} aria-current={l === locale ? 'true' : undefined} aria-label={`${l.toUpperCase()}, ${l === 'en' ? 'English' : 'Español'}`}>
           {l.toUpperCase()}
         </a>
       ))}
@@ -420,7 +426,7 @@ export function SiteHeader({ locale = 'en', shop = false }: { locale?: Locale; s
     ));
 
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale} data-shop={shop ? '' : undefined} data-shop-style={SHOP_NAV_STYLE} style={SHOP_NAV_VARS}>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${compact ? styles.compact : ''} ${mobileOpen ? styles.menuOpen : ''}`} data-site-header="" data-locale={locale} data-shop={shop ? '' : undefined} data-noblog={blogOn ? undefined : ''} data-shop-style={SHOP_NAV_STYLE} style={SHOP_NAV_VARS}>
       <div ref={progressRef} className={styles.progress} aria-hidden="true" />
       <div className={styles.bar}>
         <a href={L('/')} className={styles.logo} aria-label={t.menu.homeAria}>

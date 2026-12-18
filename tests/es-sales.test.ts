@@ -208,6 +208,6 @@ test('check-es-sales: passes the real pages; fails English, a wrong head, wrong 
 
 test('the build runs the guard and uploads it', () => {
   assert.match(JSON.parse(read('package.json')).scripts.build, /&& node scripts\/check-es-sales\.mjs$/);
-  assert.ok(read('.vercelignore').split('\n').includes('!scripts/check-es-sales.mjs'));
+  assert.ok(read('.vercelignore').split(/\r?\n/).includes('!scripts/check-es-sales.mjs'));
   assert.ok(salesSEOEs(es(LIVE, '2026-12-18').model).description.includes('Venta de Fiestas y Fin de Año'));
 });

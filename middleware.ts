@@ -9,16 +9,50 @@
    only the variables it finds referenced that way at build time.
    First of all it answers the previous site's addresses and renamed blog posts with one permanent redirect to the
    final URL, in any letter case (lib/legacy-redirects.ts).
+   Then the Snooze Blog Manager's hide / blog-off rules (December 19, 2026; content contract §10): a hidden post's URL
+   answers 307 to /blog (Spanish: /es/blog), and while the blog is switched off /blog, /es/blog and every post answer
+   307 to the home page (/ or /es), both with X-Robots-Tag: noindex, so showing the post or the blog again brings the
+   same URLs straight back. The settings are read from Supabase (the two read-only functions, anon key) at most once a
+   minute per instance; if Supabase can't be reached the last answer is used, or nothing changes. Only blog paths
+   trigger the read. With the Blog Manager settings unset this step does nothing.
    Matcher: page requests only. Static files (anything with an extension), Next's own assets, the API routes, the
    converted assets and the GHL stub never run it. */
 import { NextResponse, type NextRequest } from 'next/server';
 import { shopMiddleware } from '@snooze-mattress-wellness/shop/middleware';
 import { legacyRedirect } from './lib/legacy-redirects';
+import { blogRedirectFor, blogRequest, DEFAULT_SETTINGS, type BlogSettings, type Visibility } from './lib/blog-rules';
 
-export function middleware(request: NextRequest) {
+let memo: { at: number; vis: Visibility[]; settings: BlogSettings } | null = null;
+async function blogState() {
+  const base = (process.env.BLOG_SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = process.env.BLOG_SUPABASE_ANON_KEY || '';
+  const store = process.env.BLOG_STORE_KEY || '';
+  if (!base || !key || !store) return null;
+  if (memo && Date.now() - memo.at < 60_000) return memo;
+  const read = async <T,>(fn: string): Promise<T> => {
+    const res = await fetch(`${base}/rest/v1/rpc/${fn}?p_store_key=${encodeURIComponent(store)}`, { headers: { apikey: key, authorization: `Bearer ${key}` }, cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (!res.ok) throw new Error(`${fn}: HTTP ${res.status}`);
+    return (await res.json()) as T;
+  };
+  const [vis, settings] = await Promise.all([read<Visibility[]>('blog_public_visibility'), read<BlogSettings[]>('blog_public_store_settings')]);
+  const row = Array.isArray(settings) ? settings[0] : undefined;
+  memo = { at: Date.now(), vis: Array.isArray(vis) ? vis : [], settings: row ? { blog_enabled: row.blog_enabled !== false, nav_max_items: row.nav_max_items ?? null } : DEFAULT_SETTINGS };
+  return memo;
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname, search, origin } = request.nextUrl;
   const moved = legacyRedirect(pathname);
   if (moved) return NextResponse.redirect(new URL(`${moved}${search}`, origin), 308);
+  if (blogRequest(pathname)) {
+    const st = await blogState().catch(() => memo); // Supabase unreachable: the last answer, or change nothing
+    const to = st && blogRedirectFor(pathname, st.vis, st.settings);
+    if (to) {
+      const res = NextResponse.redirect(new URL(to, origin), 307);
+      res.headers.set('X-Robots-Tag', 'noindex');
+      return res;
+    }
+  }
   return shopMiddleware(request, {
     SHOP_ENABLED: process.env.SHOP_ENABLED,
     SHOP_STORE_ID: process.env.SHOP_STORE_ID,

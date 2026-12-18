@@ -30,7 +30,8 @@ const PhoneIcon = () => (
 
 const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 
-export function TopBar({ locale = 'en' }: { locale?: Locale }) {
+/* blogAlt: the language switch's targets for Blog Manager posts (lib/blog-list.ts blogAltPaths) */
+export function TopBar({ locale = 'en', blogAlt }: { locale?: Locale; blogAlt?: Record<string, string> }) {
   const rawPath = normalize(usePathname() || '/');
   const t = ui(locale);
   const L = LOCATION;
@@ -59,7 +60,7 @@ export function TopBar({ locale = 'en' }: { locale?: Locale }) {
           {(['en', 'es'] as const).map((l) => (
             <a
               key={l}
-              href={alternateHref(rawPath, l)}
+              href={alternateHref(rawPath, l, blogAlt)}
               hrefLang={l}
               lang={l}
               className={`${styles.langLink} ${l === locale ? styles.langOn : ''}`}

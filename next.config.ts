@@ -15,7 +15,20 @@ const nextConfig: NextConfig = {
   // The Shop tab's product images come straight from Shopify's CDN with Shopify's own size parameters (plain <img>
   // with a srcset, never Vercel image optimisation); cdn.shopify.com is allowed here as the brief asks, and there is
   // no Content Security Policy header on this site to extend.
-  images: { unoptimized: true, remotePatterns: [{ protocol: 'https', hostname: 'cdn.shopify.com' }] },
+  // Blog Manager post images (December 19, 2026; content contract §4): WebP files in its public blog-images bucket.
+  images: {
+    unoptimized: true,
+    remotePatterns: [
+      { protocol: 'https', hostname: 'cdn.shopify.com' },
+      { protocol: 'https', hostname: 'hkwireahkdnbnuhrwhhc.supabase.co', pathname: '/storage/v1/object/public/blog-images/**' },
+    ],
+  },
+  // The Blog Manager's real-design preview of a draft (app/(en)/blog-preview, app/es/blog-preview): never indexed, never
+  // cached (content contract §8); the pages say noindex in their metadata too.
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }];
+    return [{ source: '/blog-preview', headers: noindex }, { source: '/es/blog-preview', headers: noindex }];
+  },
   // The brand pages render from the package's files, read from disk on the server (lib/brand-pages/files.ts): each
   // brand's brand.json + template.html and the shared partials. Every route that may import the brand registry gets
   // them in its function bundle, so an ISR regeneration on Vercel can read them.

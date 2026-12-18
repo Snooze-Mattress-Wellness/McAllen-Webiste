@@ -1028,6 +1028,14 @@
   .header[data-site-header][data-locale][data-shop] .nav > .list {
     grid-template-columns: max-content repeat(5, minmax(6px, 22px) max-content) minmax(12px, 22px) max-content;
   }
+  /* the blog switched off in the Blog Manager (December 19, 2026): one item fewer, the same gaps, still centred */
+  .header[data-site-header][data-locale][data-noblog] .nav > .list {
+    grid-template-columns: max-content repeat(4, minmax(6px, 22px) max-content);
+  }
+  .header[data-site-header][data-locale][data-shop][data-noblog] .nav > .list {
+    grid-template-columns: max-content repeat(4, minmax(6px, 22px) max-content) minmax(12px, 22px) max-content;
+  }
+  .header[data-site-header][data-noblog] .list > .item:nth-child(6) { grid-column: 11; }
   .list > .item { grid-row: 1; }
   .list > .item:nth-child(1) { grid-column: 1; }
   .list > .item:nth-child(2) { grid-column: 3; }

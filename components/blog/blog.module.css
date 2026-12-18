@@ -275,3 +275,13 @@
 .group { margin-bottom: clamp(36px, 5vw, 56px); }
 .group .h2 { margin-top: 0; }
 .groupCards { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+
+/* Blog Manager posts (components/blog/Markdown.tsx, December 19, 2026): the elements the repo posts never use. h3 in
+   the h2's typeface one step down; a quote as an indented, orange-ruled paragraph; a simple Markdown table keeps the
+   table box but not the size guide's 720px minimum (it still scrolls sideways when it is wider than the column). */
+.h3 { margin: 1.6em 0 0.6em; font-family: var(--head); font-weight: 700; font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.3; color: var(--navy); }
+.quote { margin: 0 0 1.15em; padding: 4px 0 4px 18px; border-left: 4px solid var(--orange); color: var(--ink-soft); font-style: italic; }
+.quote .p:last-child, .quote p:last-child { margin-bottom: 0; }
+.tableMd { min-width: 0; }
+/* the preview's "not published" bar (components/blog/preview.tsx): full width, above the article, never on a live page */
+.previewBar { position: relative; z-index: 2; margin: 0; padding: 12px 20px; background: #b8520f; color: #fff; font: 700 0.95rem/1.4 var(--ui); letter-spacing: 0.02em; text-align: center; }

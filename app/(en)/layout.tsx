@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { TopBar } from '@/components/TopBar';
-import { SiteHeader } from '@/components/SiteHeader';
+import { BlogTopBar, BlogSiteHeader } from '@/components/blog/BlogChrome';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageLoader } from '@/components/PageLoader';
 import { TrackingHead, TrackingBody } from '@/components/Tracking';
@@ -64,8 +63,9 @@ export default function RootLayout({ children, bar }: { children: React.ReactNod
         <div id="snz-app" style={{ display: 'contents' }}>
         <PageLoader locale="en" />
         {/* slim NAP + language strip above the sticky header, on every page (components/TopBar.tsx) */}
-        <TopBar locale="en" />
-        <SiteHeader locale="en" shop={shop.enabled} />
+        <BlogTopBar locale="en" />
+        {/* the header's BLOG ▾ dropdown and the language switch read the Blog Manager's merged post list (components/blog/BlogChrome.tsx) */}
+        <BlogSiteHeader locale="en" shop={shop.enabled} />
         {/* announcement ticker directly under the sticky header, on every page (lib/announcements.ts, app/(en)/@bar/default.tsx);
             on the Shop tab's pages (/shop and under it, while SHOP_ENABLED is true) the online-offers bar takes its place
             (app/(en)/@bar/shop/*): the ticker's in-store offers never reach a Shop page, not even its payload */}

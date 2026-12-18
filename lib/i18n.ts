@@ -40,8 +40,11 @@ export function splitLocale(pathname: string): { locale: Locale; path: string } 
     (lib/blog-slugs.ts) are mapped to their counterpart. The brand pages (/tempur-pedic, /beautyrest, /serta, /sealy, /stearns-foster, /copper-by-spring-air, /king-koil, /snooze-o-pedic) are English only
     (/es/<brand> 308s back, next.config.ts), so their ES switch goes to the Spanish homepage. The giveaway rules page
     (/giveaway-rules) holds both languages, /es/giveaway-rules 308s to it: its ES switch jumps to the Spanish section. */
-export function alternateHref(pathname: string, target: Locale): string {
-  const { path } = splitLocale(pathname);
+export function alternateHref(pathname: string, target: Locale, blogAlt?: Record<string, string>): string {
+  const { locale, path } = splitLocale(pathname);
+  // a Blog Manager post (December 19, 2026): its real other-language page, or that language's blog index (lib/blog-list.ts blogAltPaths)
+  const cms = blogAlt && target !== locale ? blogAlt[pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname] : undefined;
+  if (cms) return cms;
   if (path === '/giveaway-rules') return target === 'es' ? '/giveaway-rules#es' : '/giveaway-rules';
   if (target === 'es' && EN_ONLY_PATHS.includes(path)) return localizeHref('/', 'es');
   const post = path.match(/^\/blog\/([^/]+)$/);
