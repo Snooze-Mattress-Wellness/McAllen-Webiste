@@ -8,7 +8,9 @@
  *    No offer text and no date is ever written into these files, so nothing can go stale in them.
  *  - every other page: no band section, and no band text left in the payload (records of removed sections).
  *  - all pages: removes the old home ticker section (the announcement ticker is components/AnnouncementTicker.tsx), the
- *    brown address/phone strip sections and the offer item the old ticker script put into the logo marquee.
+ *    brown address/phone strip sections and the offer item the old ticker script put into the logo marquee, and the old
+ *    ticker's custom code that removing its section left in the payload (it still said "King for a Queen Specials or
+ *    0% Financing!"; December 18, 2026).
  * Idempotent.   node scripts/ribbon-band.mjs   (npm run ribbon)   [--check]
  */
 import fs from 'node:fs';
@@ -28,6 +30,8 @@ const TICKER_SECTIONS = ['section-XXfgRYmP-7'];
 const OFFER_TICKER_ITEM = /<!--snz-offer-ticker-->[\s\S]*?<!--\/snz-offer-ticker-->\s*/g;
 /* the band's own HTML, in any of its versions: a custom-code string that starts with the band element */
 const BAND_HTML = /^\s*<(?:a|div)\b[^>]*\bclass="snz-cross"/;
+/* the old home ticker's custom code (its own marquee markup); the ticker is a React component now, never builder code */
+const OLD_TICKER_CODE = /class="snooze-ticker-(?:wrap|track|item|text)"/;
 const TEMPLATE = loadTemplate(path.join(ROOT, 'app/(en)/content.ts'), T);
 
 let changed = 0; const report = []; const files = listContentFiles(ROOT);
@@ -46,6 +50,9 @@ for (const file of files) {
   // 4. band HTML a previous run left in the payload (whoever still points at such a string wanted the band, so '' is right)
   let stale = 0; for (let i = 0; i < nodes.length; i++) if (typeof nodes[i] === 'string' && BAND_HTML.test(nodes[i])) { nodes[i] = ''; stale++; }
   if (stale) notes.push(`−${stale} stale band text`);
+  // 5. the old ticker's custom code left in the payload (no element shows it: its section is gone from the markup)
+  let oldTicker = 0; for (let i = 0; i < nodes.length; i++) if (typeof nodes[i] === 'string' && OLD_TICKER_CODE.test(nodes[i]) && !$.html().includes('snooze-ticker-')) { nodes[i] = ''; oldTicker++; }
+  if (oldTicker) notes.push(`−${oldTicker} old ticker code`);
   const res = writePage(page, { check: CHECK }); if (res.changed) changed++;
   report.push(`  ${rel.padEnd(44)} ${notes.join(' ') || '(nothing to do)'}${res.changed ? '' : ' (no change)'}`);
 }

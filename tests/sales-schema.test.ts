@@ -13,7 +13,7 @@ import Sales from '../lib/snooze/snooze-sales.js';
 import { BRAND_PAGE_LOCATION as LOC } from '../lib/location.ts';
 import { withLiveBrandLinks, withoutBareProducts } from '../lib/snooze/sales-site.ts';
 
-type Counts = { offers: number; itemOffered: number; products: number; defined: Set<string>; referenced: Set<string> };
+type Counts = { offers: number; itemOffered: number; products: number };
 const guard = (await import('../scripts/check-sales-schema.mjs')) as { SALES_PAGES: string[]; inspectJsonLd: (d: unknown) => Counts; inspectHtml: (h: string) => Counts & { problems: string[] }; checkBuild: (root: string) => { problems: string[]; notes: string[] } };
 const CLI = fileURLToPath(new URL('../scripts/check-sales-schema.mjs', import.meta.url));
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

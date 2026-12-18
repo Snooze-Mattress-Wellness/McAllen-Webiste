@@ -706,3 +706,20 @@ From Travis's "McAllen Blog SEO Updates + Social Kit" (Nov 10). What to know whe
 - **Guards** at the end of `npm run build`: `scripts/check-sales-schema.mjs` (no `itemOffered` or Product, every
   referenced `@id` defined on the page) and `scripts/check-expired-promos.mjs` (no finished promotion in the home or
   Sales HTML, EN + ES). Tests: `tests/sales-schema.test.ts`, `tests/promo-expiry.test.ts`.
+
+## Ticker offer, Spanish feed fields, @id guard (December 18, 2026)
+
+- **Ticker offer line** (`lib/announcements.ts` `TICKER_OFFER`, `lib/ticker-offer.ts`): "King for a Queen on Select
+  Mattresses · 0% Financing with Approved Credit", undated. It comes from the Offer Calendar feed when the titles of the
+  Always-On rows CTD-03 + CTD-06, joined by " · ", give exactly that English; otherwise the constant is shown. The
+  ticker reads the feed on the server (cached an hour), so every page with the ticker is rendered at most hourly. The
+  Spanish constant is pending Travis's approval; the feed's Spanish titles replace it once they exist.
+- **Spanish in the feed** (`lib/feed-es.ts`): optional `<key>_es` (or `<sheet column>_es`) fields, empty = null. Nothing
+  rendered uses them yet except the Spanish ticker line. `spanishAlwaysOn` / `spanishPromotion` / `spanishEvent` give
+  null when any shown text lacks Spanish, so a Spanish page hides that offer instead of mixing languages. The Apps Script
+  (`Packages/snooze-local-pages-v4/feed/apps-script/promo-feed.gs`) must export the new columns before they arrive.
+  `/es/mattress-sales` keeps redirecting to the English page until Talha says "BUILD ES SALES".
+- **Home schema**: `scripts/page-schema.mjs` adds `dreamMappingService(locale)` (lib/schema.ts) to the home pages' graph,
+  the same node as on /dream-mapping and /booking.
+- **@id guard, every page** (`scripts/check-jsonld-ids.mjs`, in `npm run build`): a pointer (a bare `{"@id"}` or a stub
+  with only `@type`/`name`) must be defined on the same page. Blog posts give `mainEntityOfPage` as a plain URL.

@@ -11,6 +11,7 @@ scripts/*
 !scripts/route-manifest.mjs
 !scripts/check-sitemap.mjs
 !scripts/check-sales-schema.mjs
+!scripts/check-jsonld-ids.mjs
 !scripts/check-expired-promos.mjs
 !scripts/built-pages.mjs
 !scripts/check-shop-wording.mjs
