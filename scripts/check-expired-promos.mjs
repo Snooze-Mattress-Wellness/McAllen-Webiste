@@ -10,6 +10,8 @@
  *   - dates in the text, English or Spanish: a range ("November 3 – December 1", "3 de noviembre – 1 de diciembre",
  *     "December 9 – 18") ends on its last date; "through / until / ends / hasta / termina …" + a date, also "Ends Fri,
  *     12/18". A date without a year is the one nearest to the day the page was built.
+ * The home pages (EN + ES) also fail on a finished sale named anywhere in their HTML: "Black Friday", "Viernes Negro"
+ * (Travis, December 18, 2026; the band said "Black Friday Sale · November 3 – December 1" after the sale).
  * "Today" is the moment the page's HTML was written, so a build that runs past midnight doesn't fail on itself.
  * Between builds the pages expire offers on their own: the server filters on every render (ISR, hourly).
  *
@@ -22,6 +24,14 @@ import { builtPages } from './built-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PROMO_PAGES = ['/', '/es', '/mattress-sales', '/es/mattress-sales'];
+export const HOME_PAGES = ['/', '/es'];
+/* sales that are over, by name: never on the home pages */
+const RETIRED = /Black Friday|Viernes Negro/gi;
+/** The finished sales a page names (case kept as written), with their counts. */
+export function retiredPromoNames(html) {
+  const n = new Map(); for (const m of html.matchAll(RETIRED)) n.set(m[0], (n.get(m[0]) || 0) + 1);
+  return [...n].map(([name, count]) => ({ name, count }));
+}
 
 /** YYYY-MM-DD in store time (lib/offer.ts storeToday, restated: this script runs without the TypeScript sources' loader) */
 export const storeDay = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
@@ -94,7 +104,9 @@ export function checkBuild(root = ROOT, now) {
     const at = now || p.builtAt;
     const found = expiredPromos(p.html, at);
     for (const f of found) problems.push(`${p.path}: ended ${f.end} (store date ${storeDay(at)}), ${f.where}: "${f.text}"`);
-    if (!found.length) notes.push(`${p.path} clean on ${storeDay(at)}`);
+    const named = HOME_PAGES.includes(p.path) ? retiredPromoNames(p.html) : [];
+    for (const r of named) problems.push(`${p.path}: names a finished sale: "${r.name}" ×${r.count}`);
+    if (!found.length && !named.length) notes.push(`${p.path} clean on ${storeDay(at)}`);
   }
   return { problems, notes };
 }

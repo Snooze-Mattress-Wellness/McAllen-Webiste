@@ -721,5 +721,8 @@ From Travis's "McAllen Blog SEO Updates + Social Kit" (Nov 10). What to know whe
   `/es/mattress-sales` keeps redirecting to the English page until Talha says "BUILD ES SALES".
 - **Home schema**: `scripts/page-schema.mjs` adds `dreamMappingService(locale)` (lib/schema.ts) to the home pages' graph,
   the same node as on /dream-mapping and /booking.
+- **Home band, always on** (December 18, 2026): `lib/offer.ts` `CURRENT_OFFER` = "Current mattress deals · See in store
+  for details" / "Ofertas actuales en colchones · Pregunte en tienda por los detalles", no dates, linking to the Sales
+  page. `check-expired-promos.mjs` also fails the build when the home HTML (EN + ES) names "Black Friday" or "Viernes Negro".
 - **@id guard, every page** (`scripts/check-jsonld-ids.mjs`, in `npm run build`): a pointer (a bare `{"@id"}` or a stub
   with only `@type`/`name`) must be defined on the same page. Blog posts give `mainEntityOfPage` as a plain URL.

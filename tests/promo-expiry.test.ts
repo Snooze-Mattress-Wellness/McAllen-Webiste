@@ -14,7 +14,7 @@ import { CURRENT_OFFER, isExpired, isOfferActive, storeToday, type OfferConfig }
 import { OFFER_BAND_SLOT, fillPlaceholder, offerBandHtml } from '../lib/offer-band.ts';
 
 type Found = { end: string; where: string; text: string }[];
-const guard = (await import('../scripts/check-expired-promos.mjs')) as { PROMO_PAGES: string[]; storeDay: (d: Date) => string; expiredPromos: (h: string, now: Date) => Found; checkBuild: (root: string, now?: Date) => { problems: string[]; notes: string[] } };
+const guard = (await import('../scripts/check-expired-promos.mjs')) as { PROMO_PAGES: string[]; retiredPromoNames: (h: string) => { name: string; count: number }[]; storeDay: (d: Date) => string; expiredPromos: (h: string, now: Date) => Found; checkBuild: (root: string, now?: Date) => { problems: string[]; notes: string[] } };
 const CLI = fileURLToPath(new URL('../scripts/check-expired-promos.mjs', import.meta.url));
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const at = (s: string) => new Date(s);
@@ -149,6 +149,33 @@ test('guard: the build passes with running offers, fails (exit 1) with a finishe
   assert.equal(run(build({ '/': fine, '/mattress-sales': fine })).status, 1, 'no /es page');
   // judged on the day the page was built, so the same page is fine in a build of November
   assert.equal(run(build({ '/': fine, '/es': band, '/mattress-sales': fine }, at('2026-11-20T18:00:00Z'))).status, 0);
+});
+
+test('guard: the home pages (EN + ES) fail on a finished sale named anywhere, dated or not; the Sales page is judged by dates only', () => {
+  const fine = '<p>Through January 5</p>';
+  assert.deepEqual(guard.retiredPromoNames('<p>Black Friday Sale</p><script>{"x":"venta de black friday","y":"Viernes Negro"}</script>'), [{ name: 'Black Friday', count: 1 }, { name: 'black friday', count: 1 }, { name: 'Viernes Negro', count: 1 }]);
+  for (const [p, html] of [['/', '<span>Black Friday Sale</span>'], ['/es', '<span>Venta de Black Friday</span>'], ['/es', '<span>Viernes Negro</span>']]) {
+    const r = run(build({ '/': fine, '/es': fine, '/mattress-sales': fine, [p]: html }));
+    assert.equal(r.status, 1, `${p} ${html}`);
+    assert.match(r.stderr, new RegExp(`- ${p.replace('/', '\\/')}: names a finished sale: "(Black Friday|Viernes Negro)" ×1`), r.stderr);
+  }
+  assert.equal(run(build({ '/': fine, '/es': fine, '/mattress-sales': '<p>Black Friday prices are back</p>' })).status, 0, 'not a home page');
+});
+
+test("today's band: Travis's always-on line (December 18, 2026), exactly, no dates, linking to the Sales page", () => {
+  const o = CURRENT_OFFER as OfferConfig;
+  assert.equal(`${o.headline.en} · ${o.details.en}`, 'Current mattress deals · See in store for details');
+  assert.equal(`${o.headline.es} · ${o.details.es}`, 'Ofertas actuales en colchones · Pregunte en tienda por los detalles');
+  assert.equal(o.startDate, ''); assert.equal(o.endDate, ''); assert.equal(o.cta.href, '/mattress-sales');
+  for (const day of ['2026-12-18T12:00:00-06:00', '2027-12-31T23:00:00-06:00']) {
+    for (const l of ['en', 'es'] as const) {
+      const html = offerBandHtml(o, l, at(day));
+      assert.match(html, new RegExp(`href="${l === 'es' ? '/es' : ''}/mattress-sales"`));
+      assert.ok(!html.includes('data-snz-offer-end'));
+      assert.deepEqual(guard.expiredPromos(html, at(day)), []);
+      assert.deepEqual(guard.retiredPromoNames(html), []);
+    }
+  }
 });
 
 test('guard: runs at the end of npm run build and is uploaded to Vercel', () => {
