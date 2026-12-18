@@ -3,8 +3,8 @@
 // CLAUDE.md says to: `location` is this site's location data through the brand-pages adapter (lib/brand-pages/site.ts;
 // lib/location.ts BRAND_PAGE_LOCATION), getClearanceItems() reads the same source as /clearance (lib/snooze/sales-site.ts),
 // brand cards link only brand pages that are live here (withLiveBrandLinks), and the fonts are the site's own next/font
-// Poppins (layouts) and Montserrat (the brand pages) instead of new instances. The page is English only: /es/mattress-sales
-// 308s here (next.config.ts) and its language switch goes to /es.
+// Poppins (layouts) and Montserrat (the brand pages) instead of new instances. Its Spanish twin is /es/mattress-sales
+// (app/es/mattress-sales, December 18, 2026): the two pages carry the hreflang pair below and switch to each other.
 // Everything comes from: the site's location settings + the shared promo feed + this store's clearance items.
 // Nobody edits this page month to month.
 import type { Metadata } from "next";
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: seo.title },                       // stays the same all year: "Mattress Sales in McAllen, TX | Snooze Mattress"
     description: seo.description,                         // changes with the live event, <= 158 characters
-    alternates: { canonical: seo.canonical },             // self-canonical on every site
+    alternates: { canonical: seo.canonical, languages: { "en-US": "/mattress-sales", "es-US": "/es/mattress-sales", "x-default": "/mattress-sales" } }, // self-canonical; hreflang pair with the Spanish page
     robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: { type: "website", title: seo.og_title, description: seo.og_description, url: seo.canonical, siteName: location.site_name,
       images: [{ url: "/brands/shared/img/sales-og.jpg", width: 1200, height: 630 }] },

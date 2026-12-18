@@ -713,12 +713,24 @@ From Travis's "McAllen Blog SEO Updates + Social Kit" (Nov 10). What to know whe
   Mattresses · 0% Financing with Approved Credit", undated. It comes from the Offer Calendar feed when the titles of the
   Always-On rows CTD-03 + CTD-06, joined by " · ", give exactly that English; otherwise the constant is shown. The
   ticker reads the feed on the server (cached an hour), so every page with the ticker is rendered at most hourly. The
-  Spanish constant is pending Travis's approval; the feed's Spanish titles replace it once they exist.
-- **Spanish in the feed** (`lib/feed-es.ts`): optional `<key>_es` (or `<sheet column>_es`) fields, empty = null. Nothing
-  rendered uses them yet except the Spanish ticker line. `spanishAlwaysOn` / `spanishPromotion` / `spanishEvent` give
-  null when any shown text lacks Spanish, so a Spanish page hides that offer instead of mixing languages. The Apps Script
-  (`Packages/snooze-local-pages-v4/feed/apps-script/promo-feed.gs`) must export the new columns before they arrive.
-  `/es/mattress-sales` keeps redirecting to the English page until Talha says "BUILD ES SALES".
+  Spanish line is Travis's exact wording (December 18, 2026): "King al precio de Queen en colchones seleccionados ·
+  Financiamiento al 0% con crédito aprobado"; the feed's Spanish titles are used only when they give exactly it.
+- **Spanish in the feed** (`lib/feed-es.ts`, December 18, 2026, "Spanish offers go live"): the feed's own names
+  (promotions `event_es` `headline_es` `amount_es` `fine_print_es`; items `text_es` `amount_es` `fine_print_es`; events
+  `name_es` `headline_es`; always-on `title_es` `body_es` `fine_print_es`, `faq.q_es` / `faq.a_es`), the older
+  `web_*_es` spellings only when those are blank. Travis's rule: a blank Spanish field shows its English, per field, and
+  every offer shows. `spanishFeed(feed)` gives a copy whose English keys hold that text, so the shared renderers draw
+  Spanish unchanged.
+- **Spanish Sales page** (`app/es/mattress-sales`, `lib/snooze/sales-es.ts`): the English page's renderer
+  (`lib/snooze/snooze-sales.js`, unchanged) on the Spanish feed copy; its own English words are swapped for Spanish
+  (usted) by exact match, its offer detail lines cut the Spanish way, and SEO, FAQ, breadcrumb and JSON-LD are Spanish
+  (no `itemOffered`, no Product, same @ids). Analytics attributes stay English like the English page. Self-canonical,
+  hreflang pair with `/mattress-sales` (both pages), in the sitemap, ISR hourly. The redirect to the English page is
+  gone (next.config.ts, lib/legacy-redirects.ts); the language switch pairs the two pages; the header's "Ofertas
+  actuales" links it (Clearance stays English only). `scripts/check-es-sales.mjs` (in `npm run build`) fails the build
+  when the Spanish page shows any of the renderer's English, isn't lang es / self-canonical / paired, has English
+  JSON-LD, or lists a different number of offers than the English page. A new renderer version with new English words
+  needs their Spanish in `sales-es.ts` before it can build.
 - **Home schema**: `scripts/page-schema.mjs` adds `dreamMappingService(locale)` (lib/schema.ts) to the home pages' graph,
   the same node as on /dream-mapping and /booking.
 - **Home band, always on** (December 18, 2026): `lib/offer.ts` `CURRENT_OFFER` = "Current mattress deals · See in store

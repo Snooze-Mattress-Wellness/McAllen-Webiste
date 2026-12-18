@@ -179,6 +179,6 @@ test("today's band: Travis's always-on line (December 18, 2026), exactly, no dat
 });
 
 test('guard: runs at the end of npm run build and is uploaded to Vercel', () => {
-  assert.match(JSON.parse(read('package.json')).scripts.build, /node scripts\/check-sitemap\.mjs && node scripts\/check-sales-schema\.mjs && node scripts\/check-jsonld-ids\.mjs && node scripts\/check-expired-promos\.mjs$/);
+  assert.match(JSON.parse(read('package.json')).scripts.build, /node scripts\/check-sitemap\.mjs && node scripts\/check-sales-schema\.mjs && node scripts\/check-jsonld-ids\.mjs && node scripts\/check-expired-promos\.mjs && node scripts\/check-es-sales\.mjs$/);
   for (const f of ['check-expired-promos', 'built-pages']) assert.match(read('.vercelignore'), new RegExp(`^!scripts/${f}\\.mjs\\r?$`, 'm'));
 });

@@ -8,10 +8,11 @@ import type { Locale } from '@/lib/i18n';
 /* The always-on offer line (Travis, December 18, 2026): King for a Queen (Offer Calendar row CTD-03) and 0% financing
    (CTD-06), with their fine print. It has no end date. lib/ticker-offer.ts takes it from the feed when the titles of
    those two rows, joined by " · ", give exactly the English below; until then this wording is shown. The Spanish is
-   ours, pending Travis's approval, until the feed carries Spanish titles. */
+   Travis's exact wording (December 18, 2026, "Spanish offers go live"); the feed's Spanish titles are used only when
+   they give exactly it. */
 export const TICKER_OFFER: Record<Locale, string> = {
   en: 'King for a Queen on Select Mattresses · 0% Financing with Approved Credit',
-  es: 'King for a Queen en colchones seleccionados · Financiamiento al 0% con crédito aprobado',
+  es: 'King al precio de Queen en colchones seleccionados · Financiamiento al 0% con crédito aprobado',
 };
 export const TICKER_OFFER_ROWS = ['CTD-03', 'CTD-06'] as const;
 

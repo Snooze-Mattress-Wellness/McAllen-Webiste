@@ -5,8 +5,9 @@
 import { blogSlugFor } from './blog-slugs.ts';
 import { BRAND_PAGE_PATHS } from './brand-pages/brand-list.ts';
 
-/** English-only pages (no Spanish version; their /es URL 308s to them, next.config.ts): the brand pages and the Sales page. */
-const EN_ONLY_PATHS: readonly string[] = [...BRAND_PAGE_PATHS, '/mattress-sales'];
+/** English-only pages (no Spanish version; their /es URL 308s to them, next.config.ts): the brand pages. The Sales page
+    has its Spanish twin since December 18, 2026 (/es/mattress-sales). */
+const EN_ONLY_PATHS: readonly string[] = [...BRAND_PAGE_PATHS];
 
 /* Products menu (desktop dropdown + mobile menu): the size/type pages (menu.sizeLinks) in two groups, "Mattress Info by
    Size" and "Mattress Info by Type" (client request, November 24, 2026; Back Pain is a Type, the client's call). Every

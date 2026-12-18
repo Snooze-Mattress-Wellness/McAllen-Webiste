@@ -1,6 +1,7 @@
-// Spanish fields in the Offer Calendar feed (Travis, December 18, 2026): lib/feed-es.ts reads the optional "_es" fields
-// (empty or missing = null), and a feed that carries them renders exactly what the same feed without them renders:
-// the Sales page (HTML, JSON-LD, SEO), every brand page's offers, tiles, FAQ and JSON-LD, and the ticker. `npm test`.
+// Spanish fields in the Offer Calendar feed (Travis, December 18, 2026): lib/feed-es.ts reads the feed's "_es" fields by
+// their exact names (older web_*_es spellings only as a fallback), and Travis's rule: a blank Spanish field falls back to
+// the English field, per field, and every offer shows on the Spanish pages. The English pages render exactly what the
+// same feed without Spanish renders. `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,75 +13,108 @@ import { Promo, brandOffers } from '../lib/brand-pages/offers.ts';
 import { brandFaq } from '../lib/brand-pages/faq.ts';
 import { brandPageJsonLd } from '../lib/brand-pages/jsonld.ts';
 import { withLiveBrandLinks, withoutBareProducts } from '../lib/snooze/sales-site.ts';
-import { SPANISH_COLUMNS, alwaysOnEs, esText, eventEs, promotionEs, spanishAlwaysOn, spanishEvent, spanishPromotion } from '../lib/feed-es.ts';
+import { SPANISH_FIELDS, alwaysOnEs, esOr, esText, eventEs, fallbacks, promotionEs, spanishAlwaysOn, spanishEvent, spanishFeed, spanishPromotion } from '../lib/feed-es.ts';
 import { tickerOffer } from '../lib/ticker-offer.ts';
 
 const FEED: PromoFeed = JSON.parse(readFileSync(new URL('./fixtures/promo-feed.v2-example.fixture.json', import.meta.url), 'utf8'));
+const LIVE = JSON.parse(readFileSync(new URL('./fixtures/promo-feed.v2-es-2026-12-18.fixture.json', import.meta.url), 'utf8'));
 const SITE = BRAND_PAGE_LOCATION.site_url;
 const LOC: BrandLocation = { ...BRAND_PAGE_LOCATION, schema_ids: { organization: `${SITE}/#organization`, website: `${SITE}/#website`, store: `${SITE}/#store` } };
 
-/* the same feed with Spanish next to every English text, in both spellings the reader accepts */
+/* the example feed with Spanish next to every English text, under the feed's exact names */
 const es = (s: unknown) => (typeof s === 'string' && s ? `ES ${s}` : s);
 function withSpanish(feed: PromoFeed): PromoFeed {
   const f = structuredClone(feed) as any;
   for (const p of f.promotions) {
     Object.assign(p, { headline_es: es(p.headline), amount_es: es(p.amount), fine_print_es: es(p.fine_print), event_es: es(p.event) });
-    for (const i of p.items || []) Object.assign(i, { web_text_es: es(i.text), web_amount_es: es(i.amount), web_fine_print_es: es(i.fine_print) });
+    for (const i of p.items || []) Object.assign(i, { text_es: es(i.text), amount_es: es(i.amount), fine_print_es: es(i.fine_print) });
   }
   for (const o of f.always_on) {
-    Object.assign(o, { title_es: es(o.title), web_body_es: es(o.body), fine_print_es: es(o.fine_print) });
-    if (o.faq) o.faq_es = { q: es(o.faq.q), a: es(o.faq.a) };
+    Object.assign(o, { title_es: es(o.title), body_es: es(o.body), fine_print_es: es(o.fine_print) });
+    if (o.faq) Object.assign(o.faq, { q_es: es(o.faq.q), a_es: es(o.faq.a) });
   }
   for (const e of f.events || []) Object.assign(e, { name_es: es(e.name), headline_es: es(e.headline) });
   return f;
 }
 const SPANISH = withSpanish(FEED);
 
-test('a row without "_es" fields parses: every Spanish field is null', () => {
-  for (const o of FEED.always_on) assert.deepEqual(alwaysOnEs(o), { title: null, body: null, fine_print: null, faq_q: null, faq_a: null });
-  for (const p of FEED.promotions) {
-    const r = promotionEs(p);
-    assert.deepEqual({ ...r, items: [] }, { headline: null, amount: null, fine_print: null, event: null, items: [] });
-    assert.ok(r.items.every((i) => i.text === null && i.amount === null && i.fine_print === null));
-    assert.equal(spanishPromotion(p), null, 'no Spanish: hidden, never English in a Spanish page');
-  }
-  for (const e of FEED.events || []) assert.deepEqual(eventEs(e), { name: null, headline: null });
-  for (const o of FEED.always_on) assert.equal(spanishAlwaysOn(o), null);
+test("the feed's Spanish field names (Travis, December 18, 2026), all present in the live feed of that day", () => {
+  assert.deepEqual(SPANISH_FIELDS, {
+    promotions: ['event_es', 'headline_es', 'amount_es', 'fine_print_es'],
+    items: ['text_es', 'amount_es', 'fine_print_es'],
+    events: ['name_es', 'headline_es'],
+    always_on: ['title_es', 'body_es', 'fine_print_es', 'faq.q_es', 'faq.a_es'],
+  });
+  const has = (rows: any[], f: string) => rows.some((r) => (f.startsWith('faq.') ? r.faq && f.slice(4) in r.faq : f in r));
+  for (const f of SPANISH_FIELDS.promotions) assert.ok(has(LIVE.promotions, f), f);
+  for (const f of SPANISH_FIELDS.items) assert.ok(has(LIVE.promotions.flatMap((p: any) => p.items), f), f);
+  for (const f of SPANISH_FIELDS.events) assert.ok(has(LIVE.events, f), f);
+  for (const f of SPANISH_FIELDS.always_on) assert.ok(has(LIVE.always_on, f), f);
 });
 
-test('a row with "_es" fields parses: either spelling, trimmed; empty, blank or missing is null', () => {
-  const o = SPANISH.always_on.find((x) => x.id === 'CTD-06')!;
+test('reading: the exact name first, then the older spellings; trimmed; empty, blank or missing is null', () => {
+  const o = SPANISH.always_on.find((x) => x.id === 'CTD-06')! as any;
   assert.deepEqual(alwaysOnEs(o), { title: `ES ${o.title}`, body: `ES ${o.body}`, fine_print: `ES ${o.fine_print}`, faq_q: `ES ${o.faq.q}`, faq_a: `ES ${o.faq.a}` });
   assert.equal(esText({ title_es: '  Financiamiento  ' }, 'title'), 'Financiamiento');
-  assert.equal(esText({ web_title_es: 'Financiamiento' }, 'title', 'web_title'), 'Financiamiento');
-  assert.equal(esText({ title_es: 'A', web_title_es: 'B' }, 'title', 'web_title'), 'A', 'the feed key wins');
+  assert.equal(esText({ web_title_es: 'Financiamiento' }, 'title', 'web_title'), 'Financiamiento', 'older spelling');
+  assert.equal(esText({ title_es: 'A', web_title_es: 'B' }, 'title', 'web_title'), 'A', 'the exact name wins');
+  assert.equal(esText({ title_es: ' ', web_title_es: 'B' }, 'title', 'web_title'), 'B', 'blank exact name: the older spelling');
   for (const v of ['', '   ', null, undefined, {}, []]) assert.equal(esText({ title_es: v }, 'title', 'web_title'), null, JSON.stringify(v));
   assert.equal(esText(null, 'title'), null);
-  assert.deepEqual(alwaysOnEs({ id: 'X', title: 'T', web_faq_q_es: 'P', web_faq_a_es: 'R' }), { title: null, body: null, fine_print: null, faq_q: 'P', faq_a: 'R' });
+  assert.deepEqual(alwaysOnEs({ id: 'X', title: 'T', faq: { q: 'Q', a: 'A' }, faq_es: { q: 'P' }, web_faq_a_es: 'R' }), { title: null, body: null, fine_print: null, faq_q: 'P', faq_a: 'R' }, 'older FAQ spellings');
+  assert.deepEqual(alwaysOnEs({ id: 'X', faq: { q: 'Q', q_es: 'P1' }, faq_es: { q: 'P2' } }).faq_q, 'P1', 'faq.q_es wins');
+  for (const p of FEED.promotions) {
+    const r = promotionEs(p);
+    assert.deepEqual({ ...r, items: [] }, { event: null, headline: null, amount: null, fine_print: null, items: [] });
+  }
+  for (const e of FEED.events || []) assert.deepEqual(eventEs(e), { name: null, headline: null });
+  assert.equal(esOr({ text: 'English', text_es: '' }, 'text'), 'English');
+  assert.equal(esOr({ text: 'English', text_es: 'Español' }, 'text'), 'Español');
 });
 
-test('Spanish is all or nothing: an offer whose shown text lacks Spanish is hidden, never mixed', () => {
-  const o = SPANISH.always_on.find((x) => x.id === 'CTD-06')!;
-  assert.deepEqual(spanishAlwaysOn(o), { id: 'CTD-06', title: `ES ${o.title}`, body: `ES ${o.body}`, fine_print: `ES ${o.fine_print}`, faq: { q: `ES ${o.faq.q}`, a: `ES ${o.faq.a}` } });
-  assert.equal(spanishAlwaysOn({ ...o, fine_print_es: '' }), null, 'English fine print with no Spanish');
-  assert.deepEqual(spanishAlwaysOn({ id: 'A', title: 'T', body: '', fine_print: '', title_es: 'T es' }), { id: 'A', title: 'T es', body: '', fine_print: '', faq: null }, 'an empty English field needs no Spanish');
-  const block = SPANISH.promotions.find((p) => (p.items || []).length > 1)!;
-  const full = spanishPromotion(block)!;
-  assert.equal(full.items.length, block.items.length);
-  assert.ok(full.items.every((i: any) => i.text.startsWith('ES ')));
-  const oneMissing = structuredClone(block) as any; oneMissing.items[0].web_text_es = '';
-  assert.equal(spanishPromotion(oneMissing)!.items.length, block.items.length - 1, 'the untranslated item is dropped, the rest stay');
-  assert.equal(spanishPromotion({ ...block, fine_print_es: null }), block.fine_print ? null : spanishPromotion(block) && spanishPromotion({ ...block, fine_print_es: null }));
-  const ev = SPANISH.events![0];
-  assert.deepEqual(spanishEvent(ev), { ...ev, name: `ES ${ev.name}`, headline: ev.headline ? `ES ${ev.headline}` : '' });
-  assert.equal(spanishEvent({ ...ev, name_es: '' }), null);
+test('per field, every offer kept: a blank Spanish field shows its English; the other fields stay Spanish', () => {
+  const o = SPANISH.always_on.find((x) => x.id === 'CTD-06')! as any;
+  const t = spanishAlwaysOn({ ...o, fine_print_es: '', faq: { ...o.faq, a_es: '' } }) as any;
+  assert.deepEqual([t.title, t.body, t.fine_print, t.faq.q, t.faq.a], [`ES ${o.title}`, `ES ${o.body}`, o.fine_print, `ES ${o.faq.q}`, o.faq.a]);
+  assert.equal(t.id, 'CTD-06'); assert.deepEqual(t.stores, o.stores);
+  const block = SPANISH.promotions.find((p) => (p.items || []).length > 1)! as any;
+  const b = structuredClone(block); b.items[0].text_es = ''; b.headline_es = '';
+  const s = spanishPromotion(b) as any;
+  assert.equal(s.items.length, block.items.length, 'no item dropped');
+  assert.equal(s.items[0].text, block.items[0].text, 'its English');
+  assert.equal(s.items[0].amount, block.items[0].amount ? `ES ${block.items[0].amount}` : block.items[0].amount, 'the next field still Spanish');
+  assert.equal(s.headline, block.headline);
+  assert.equal(s.block, block.block); assert.equal(s.start, block.start); assert.equal(s.end, block.end);
+  const ev = SPANISH.events![0] as any;
+  assert.deepEqual(spanishEvent({ ...ev, name_es: '' }), { ...ev, name_es: '', name: ev.name, headline: ev.headline ? `ES ${ev.headline}` : ev.headline || '' });
+  // a feed with no Spanish at all: every Spanish view is the English
+  for (const p of FEED.promotions) { const x = spanishPromotion(p as any) as any; assert.equal(x.headline, (p as any).headline || ''); assert.equal(x.items.length, ((p as any).items || []).length); }
+  for (const a of FEED.always_on) assert.equal((spanishAlwaysOn(a as any) as any).title, (a as any).title);
 });
 
-test('the Spanish column names for Travis: the shopper-visible English columns + "_es"', () => {
-  assert.deepEqual(SPANISH_COLUMNS, {
-    'Always-On Offers': ['web_title_es', 'web_body_es', 'web_fine_print_es', 'web_faq_q_es', 'web_faq_a_es'],
-    'Vendor Promotions': ['web_text_es', 'web_amount_es', 'web_fine_print_es', 'event_es'],
-  });
+test('spanishFeed: a copy (the input untouched), stores and brands as they are', () => {
+  const before = JSON.stringify(LIVE);
+  const f = spanishFeed(LIVE) as any;
+  assert.equal(JSON.stringify(LIVE), before);
+  assert.deepEqual(f.stores, LIVE.stores); assert.deepEqual(f.brands, LIVE.brands);
+  assert.equal(f.events[0].name, LIVE.events[0].name_es);
+  assert.equal(f.always_on.find((o: any) => o.id === 'CTD-06').faq.q, '¿Ofrecen financiamiento en colchones {brand}?');
+  assert.deepEqual(spanishFeed({}), {});
+});
+
+test("December 18, 2026: every shown field of McAllen's live offers has its Spanish (no fallback)", () => {
+  const today = '2026-12-18';
+  const live = (r: any) => r.start && r.end && r.start <= today && today <= r.end;
+  const blocks = LIVE.promotions.filter((b: any) => live(b) && (b.stores?.length ? b.stores.includes('mcallen') : LIVE.stores.mcallen.brands.includes(b.vendor)));
+  assert.equal(blocks.length, 9);
+  const missing = [
+    ...blocks.flatMap((b: any) => fallbacks('promotion', b).map((f) => `${b.block} ${f}`)),
+    ...blocks.flatMap((b: any) => b.items.filter(live).flatMap((i: any) => fallbacks('item', i).map((f) => `${i.id} ${f}`))),
+    ...LIVE.events.filter(live).flatMap((e: any) => fallbacks('event', e)),
+    ...LIVE.always_on.flatMap((o: any) => fallbacks('always_on', o).map((f) => `${o.id} ${f}`)),
+  ];
+  assert.deepEqual(missing, []);
+  assert.deepEqual(fallbacks('item', { text: 'T', text_es: '', amount: '$1', amount_es: '$1', fine_print: '' }), ['text_es']);
 });
 
 test('rendered output is unchanged by "_es" fields: Sales page, every brand page, ticker', () => {

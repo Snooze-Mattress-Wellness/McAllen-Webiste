@@ -16,7 +16,7 @@ export type OfferConfig = {
 };
 
 /* Travis, December 18, 2026: an always-on line in place of the finished Black Friday Sale (November 3 – December 1),
-   no dates, linking to the Sales page (the Spanish band links /es/mattress-sales, which leads there). */
+   no dates, linking to the Sales page (the Spanish band links the Spanish Sales page, /es/mattress-sales). */
 export const CURRENT_OFFER: OfferConfig | null = {
   startDate: '',
   endDate: '',
