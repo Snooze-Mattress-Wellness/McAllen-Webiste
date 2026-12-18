@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
-import { PostPage, postMetadata } from '@/components/blog/pages';
-import { POSTS } from '@/lib/blog-posts';
+import { PostPage, blogStaticParams, postMetadata } from '@/components/blog/pages';
 
-export const dynamicParams = false;
+/* Repo posts and Blog Manager posts (components/blog/pages.tsx). Slugs not built at deploy time (a post published
+   later) render on their first request; an unknown one answers 404, a moved or unpublished one its Blog Manager
+   redirect (308). Refreshed hourly and by the Blog Manager's webhook (app/api/blog-revalidate). */
+export const revalidate = 3600;
+export const dynamicParams = true;
 export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+  return blogStaticParams('en');
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

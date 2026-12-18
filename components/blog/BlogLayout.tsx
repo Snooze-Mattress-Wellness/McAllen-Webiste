@@ -2,7 +2,8 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { SITE } from '@/components/site-config';
 import { BLOG_BYLINE_NAME } from '@/lib/blog-author';
-import type { BlogPost, BlogTable } from '@/lib/blog-posts';
+import type { BlogImage, BlogPost, BlogTable } from '@/lib/blog-posts';
+import type { BlogCard } from '@/lib/blog-list';
 import { localizeHref, ui, type Locale } from '@/lib/i18n';
 import { Faq } from './Faq';
 import { Rich } from './Rich';
@@ -50,7 +51,8 @@ function PostTable({ table }: { table: BlogTable }) {
   );
 }
 
-function Meta({ post, byline }: { post: BlogPost; byline: string }) {
+type MetaPost = { datePublished: string; dateDisplay: string; readTime: string };
+function Meta({ post, byline }: { post: MetaPost; byline: string }) {
   return (
     <div className={styles.meta}>
       <span className={styles.byline}>{byline}</span>
@@ -68,17 +70,20 @@ function Meta({ post, byline }: { post: BlogPost; byline: string }) {
   );
 }
 
-export function PostCard({ post, headingLevel = 'h3', locale = 'en' }: { post: BlogPost; headingLevel?: 'h2' | 'h3'; locale?: Locale }) {
+/* a post's card (blog index, related posts): a repo post or a Blog Manager post (lib/blog-list.ts BlogCard) */
+export function PostCard({ post, headingLevel = 'h3', locale = 'en' }: { post: BlogCard; headingLevel?: 'h2' | 'h3'; locale?: Locale }) {
   const H = headingLevel;
   const t = ui(locale).blog;
-  const href = localizeHref(`/blog/${post.slug}`, locale);
+  const href = post.path;
   return (
     <article className={styles.card}>
-      <a href={href} className={styles.cardImg} tabIndex={-1} aria-hidden="true">
-        <Image src={post.featured.src} alt={post.featured.alt} width={post.featured.width} height={post.featured.height} sizes="(max-width: 720px) 100vw, 33vw" />
-      </a>
+      {post.image && (
+        <a href={href} className={styles.cardImg} tabIndex={-1} aria-hidden="true">
+          <Image src={post.image.src} alt={post.image.alt} width={post.image.width} height={post.image.height} sizes="(max-width: 720px) 100vw, 33vw" />
+        </a>
+      )}
       <div className={styles.cardBody}>
-        <Meta post={post} byline={`${t.by} ${BLOG_BYLINE_NAME[locale]}`} />
+        <Meta post={post} byline={`${t.by} ${post.byline}`} />
         <H className={styles.cardTitle}>
           <a href={href}>{post.title}</a>
         </H>
@@ -119,7 +124,14 @@ export function QuizCta({ locale = 'en' }: { locale?: Locale }) {
   );
 }
 
-export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; related: BlogPost[]; locale?: Locale }) {
+/* the article's data: a repo post, or a Blog Manager post in the same shape (pages.tsx) whose featured image may be
+   missing */
+export type ArticlePost = Omit<BlogPost, 'featured'> & { featured: BlogImage | null };
+
+/* body: a Blog Manager post's Markdown (components/blog/Markdown.tsx) in place of the sections; byline: the author's
+   name after "By" / "Por" (default: the site's, lib/blog-author.ts); faqPlain: FAQ answers are plain text (no inline
+   links). The repo posts' element tree is unchanged (same child slots), so their markup and React ids stay as they were. */
+export function BlogArticle({ post, related, locale = 'en', body, byline, faqPlain }: { post: ArticlePost; related: BlogCard[]; locale?: Locale; body?: ReactNode; byline?: string; faqPlain?: boolean }) {
   const t = ui(locale).blog;
   return (
     <BlogShell>
@@ -133,19 +145,21 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
           <p className={styles.eyebrow}>{t.eyebrow}</p>
           <h1 className={post.lead?.table ? `${styles.title} ${styles.titleLead}` : styles.title}>{post.title}</h1>
           {post.lead?.table && <div className={styles.lead}><PostTable table={post.lead.table} /></div>}
-          <Meta post={post} byline={`${t.by} ${BLOG_BYLINE_NAME[locale]}`} />
+          <Meta post={post} byline={`${t.by} ${byline ?? BLOG_BYLINE_NAME[locale]}`} />
           {post.dateModified && <p className={styles.updated}><time dateTime={post.dateModified}>{t.updated(longDate(post.dateModified, locale))}</time></p>}
           <Divider />
           {post.lead?.answer && <p className={styles.answer}>{post.lead.answer}</p>}
         </div>
       </header>
 
-      <figure className={post.featuredFit === 'contain' ? `${styles.featured} ${styles.featuredContain}` : styles.featured}>
-        <Image src={post.featured.src} alt={post.featured.alt} width={post.featured.width} height={post.featured.height} sizes="(max-width: 1100px) 100vw, 1040px" priority />
-      </figure>
+      {post.featured && (
+        <figure className={post.featuredFit === 'contain' ? `${styles.featured} ${styles.featuredContain}` : styles.featured}>
+          <Image src={post.featured.src} alt={post.featured.alt} width={post.featured.width} height={post.featured.height} sizes="(max-width: 1100px) 100vw, 1040px" priority />
+        </figure>
+      )}
 
       <main className={styles.article} id="article">
-        {post.sections.map((s, i) => (
+        {body ? <section className={styles.section}>{body}</section> : post.sections.map((s, i) => (
           <section key={i} className={styles.section}>
             {s.heading && <h2 className={styles.h2}>{s.heading}</h2>}
             {s.paragraphs.map((p, j) => (
@@ -168,11 +182,13 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
           </section>
         ))}
 
-        <section className={styles.faq} aria-labelledby="faq-title">
-          <h2 id="faq-title" className={styles.h2}>{t.faq}</h2>
-          <Faq items={post.faqs} />
-          {post.disclaimer && <p className={styles.fine}>{post.disclaimer}</p>}
-        </section>
+        {post.faqs.length > 0 && (
+          <section className={styles.faq} aria-labelledby="faq-title">
+            <h2 id="faq-title" className={styles.h2}>{t.faq}</h2>
+            <Faq items={post.faqs} plain={faqPlain} />
+            {post.disclaimer && <p className={styles.fine}>{post.disclaimer}</p>}
+          </section>
+        )}
 
         {post.visit && (
           <section className={styles.visit} aria-labelledby="visit-title">
@@ -203,7 +219,7 @@ export function BlogArticle({ post, related, locale = 'en' }: { post: BlogPost; 
           <h2 id="related-title" className={styles.h2Center}>{t.related}</h2>
           <div className={styles.cards}>
             {related.map((r) => (
-              <PostCard key={r.slug} post={r} locale={locale} />
+              <PostCard key={r.path} post={r} locale={locale} />
             ))}
           </div>
         </section>

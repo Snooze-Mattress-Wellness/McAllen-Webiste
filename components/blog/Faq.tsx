@@ -7,7 +7,9 @@ import styles from './blog.module.css';
 
 /* Accessible accordion: one <h3> per question, button with aria-expanded/aria-controls, the panel
    animates open through grid-template-rows and the chevron rotates. */
-export function Faq({ items }: { items: BlogFaq[] }) {
+/* plain: the answers are plain text (Blog Manager posts, content contract §3): escaped by React, a blank line starts a
+   new paragraph, no inline links */
+export function Faq({ items, plain }: { items: BlogFaq[]; plain?: boolean }) {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
   return (
@@ -28,7 +30,7 @@ export function Faq({ items }: { items: BlogFaq[] }) {
             </h3>
             <div id={panelId} role="region" aria-labelledby={btnId} className={styles.faqPanel}>
               <div className={styles.faqPanelInner}>
-                <p><Rich text={f.answer} /></p>
+                {plain ? f.answer.split(/\n\s*\n/).map((para, k) => <p key={k}>{para}</p>) : <p><Rich text={f.answer} /></p>}
               </div>
             </div>
           </div>

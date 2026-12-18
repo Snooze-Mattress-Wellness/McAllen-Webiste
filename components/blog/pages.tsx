@@ -1,12 +1,21 @@
-/* Blog route bodies shared by the English (/blog) and Spanish (/es/blog) routes. */
+/* Blog route bodies shared by the English (/blog) and Spanish (/es/blog) routes.
+   Since December 19, 2026 the blog shows the site's own posts (lib/blog-posts.ts) AND the posts published in the Snooze
+   Blog Manager (lib/blog-cms.ts, content contract), merged into one list (lib/blog-list.ts) with the Blog Manager's
+   hide / blog on-off settings applied. A Blog Manager post renders in the same design: title, byline, date, read time,
+   featured image, its Markdown body (components/blog/Markdown.tsx), the FAQ accordion, the CTAs and related posts. */
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { BlogArticle, BlogCta, BlogShell, Divider, PostCard } from '@/components/blog/BlogLayout';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { BlogArticle, BlogCta, BlogShell, Divider, PostCard, type ArticlePost } from '@/components/blog/BlogLayout';
+import { Markdown, wordCount } from '@/components/blog/Markdown';
 import { plain } from '@/components/blog/Rich';
-import { PageSchema } from '@/components/PageSchema';
+import { PageSchema, type JsonLd } from '@/components/PageSchema';
 import { BLOG_AUTHOR } from '@/lib/blog-author';
 import styles from '@/components/blog/blog.module.css';
-import { altBlogPath, getPost, postsFor, relatedPosts, type BlogCategory, type BlogPost } from '@/lib/blog-posts';
+import { getBlogState, getCmsPost, getCmsRedirects, type BlogState, type CmsPost } from '@/lib/blog-cms';
+import { blogPosts, blogPostsInOrder, cmsCard, postLanguages, relatedCards, type BlogCard } from '@/lib/blog-list';
+import { isHidden } from '@/lib/blog-rules';
+import { altBlogPath, getPost, type BlogCategory, type BlogPost } from '@/lib/blog-posts';
 import { localizeHref, ui, type Locale } from '@/lib/i18n';
 import { ORG_ID } from '@/lib/schema';
 
@@ -27,22 +36,44 @@ const postAlternates = (post: BlogPost, locale: Locale) => {
   return { canonical: localizeHref(own, locale), languages: { 'en-US': en, 'es-US': es, 'x-default': en } };
 };
 
-export function blogIndexMetadata(locale: Locale): Metadata {
+/** The [slug] routes' static params: the live posts of that language (repo + Blog Manager) at build time; any other
+    slug is rendered on its first request (dynamicParams), so a post published later needs no deploy. */
+export async function blogStaticParams(locale: Locale): Promise<{ slug: string }[]> {
+  const state = await getBlogState();
+  return blogPostsInOrder(locale, state).map((c) => ({ slug: c.slug }));
+}
+
+export async function blogIndexMetadata(locale: Locale): Promise<Metadata> {
   const t = ui(locale).blog;
-  const posts = postsFor(locale);
+  const state = await getBlogState();
+  const first = blogPostsInOrder(locale, state)[0];
+  const image = first?.image?.src;
   return {
     title: t.indexMetaTitle,
     description: t.indexMetaDesc,
     alternates: alternates('/blog', locale),
-    openGraph: { type: 'website', title: t.indexMetaTitle, description: t.ogDesc, url: localizeHref('/blog', locale), locale: OG_LOCALE[locale], images: [posts[0].featured.src] },
-    twitter: { card: 'summary_large_image', images: [posts[0].featured.src] },
+    // the blog switched off in the Blog Manager: the middleware sends /blog home (307); never indexed meanwhile
+    ...(state.settings.blog_enabled ? {} : { robots: { index: false, follow: true } }),
+    openGraph: { type: 'website', title: t.indexMetaTitle, description: t.ogDesc, url: localizeHref('/blog', locale), locale: OG_LOCALE[locale], ...(image ? { images: [image] } : {}) },
+    twitter: { card: 'summary_large_image', ...(image ? { images: [image] } : {}) },
     icons: { icon: FAVICON },
   };
 }
 
-export function BlogIndexPage({ locale }: { locale: Locale }) {
+export async function BlogIndexPage({ locale }: { locale: Locale }) {
   const t = ui(locale).blog;
-  const posts = [...postsFor(locale)].sort((a, b) => (a.datePublished < b.datePublished ? 1 : -1));
+  const state = await getBlogState();
+  const posts = [...blogPostsInOrder(locale, state)].sort((a, b) => (a.datePublished < b.datePublished ? 1 : -1));
+  // Blog Manager posts have no category: they lead the index under "Latest articles" (the menu's own heading)
+  const latest = posts.filter((p) => !p.category);
+  const group = (key: string, title: string, items: BlogCard[]) => (
+    <section key={key} className={styles.group} aria-labelledby={`blog-cat-${key}`}>
+      <h2 id={`blog-cat-${key}`} className={styles.h2}>{title}</h2>
+      <div className={`${styles.cards} ${styles.groupCards}`}>
+        {items.map((p) => <PostCard key={p.path} post={p} headingLevel="h3" locale={locale} />)}
+      </div>
+    </section>
+  );
   return (
     <BlogShell>
       <PageSchema items={[]} locale={locale} />
@@ -55,16 +86,10 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
         </div>
       </header>
       <main className={`${styles.container} ${styles.indexGrid}`}>
+        {latest.length ? group('latest', ui(locale).menu.latest, latest) : null}
         {(Object.keys(t.categories) as BlogCategory[]).map((c) => {
-          const group = posts.filter((p) => p.category === c);
-          return group.length ? (
-            <section key={c} className={styles.group} aria-labelledby={`blog-cat-${c}`}>
-              <h2 id={`blog-cat-${c}`} className={styles.h2}>{t.categories[c]}</h2>
-              <div className={`${styles.cards} ${styles.groupCards}`}>
-                {group.map((p) => <PostCard key={p.slug} post={p} headingLevel="h3" locale={locale} />)}
-              </div>
-            </section>
-          ) : null;
+          const items = posts.filter((p) => p.category === c);
+          return items.length ? group(c, t.categories[c], items) : null;
         })}
         <BlogCta locale={locale} />
         <div style={{ height: 'clamp(48px, 6vw, 80px)' }} />
@@ -73,10 +98,139 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
   );
 }
 
-export function postMetadata(slug: string, locale: Locale): Metadata {
+/* What a post URL is right now. */
+type Resolved =
+  | { kind: 'repo'; post: BlogPost; state: BlogState }
+  | { kind: 'cms'; row: CmsPost; card: BlogCard; state: BlogState }
+  | { kind: 'off'; state: BlogState }
+  | { kind: 'hidden'; state: BlogState }
+  | { kind: 'none'; state: BlogState }
+  | { kind: 'moved'; to: string; state: BlogState };
+
+async function resolvePost(slug: string, locale: Locale): Promise<Resolved> {
+  const state = await getBlogState();
+  if (!state.settings.blog_enabled) return { kind: 'off', state };
+  // the Blog Manager's post wins on the same slug
+  const row = state.cms[locale].find((r) => r.slug === slug) ?? (state.connected ? await getCmsPost(locale, slug) : null);
+  if (row) return { kind: 'cms', row, card: cmsCard(row, getPost(slug, locale)?.category), state };
+  // hidden, repo or Blog Manager post alike (the database already leaves a hidden Blog Manager post out of the rows)
+  if (isHidden(state.vis, { lang: locale, slug })) return { kind: 'hidden', state };
   const post = getPost(slug, locale);
-  if (!post) return {};
+  if (post) return { kind: 'repo', post, state };
+  if (state.connected) {
+    const path = localizeHref(`/blog/${slug}`, locale);
+    const moved = (await getCmsRedirects()).find((r) => r.from_path.replace(/\/+$/, '') === path);
+    if (moved && moved.to_path && moved.to_path !== path) return { kind: 'moved', to: moved.to_path, state };
+  }
+  return { kind: 'none', state };
+}
+
+/** A Blog Manager post (or a preview draft) in the article's shape. */
+export function cmsArticle(card: BlogCard, row: CmsPost): ArticlePost {
+  return {
+    slug: card.slug,
+    ...(row.alt_slug ? { altSlug: row.alt_slug } : {}),
+    category: card.category ?? 'choosing',
+    title: row.title,
+    metaTitle: row.meta_title || row.title,
+    metaDescription: row.meta_description || row.excerpt || '',
+    keywords: [],
+    datePublished: card.datePublished,
+    ...(card.dateModified ? { dateModified: card.dateModified } : {}),
+    dateDisplay: card.dateDisplay,
+    readTime: card.readTime,
+    featured: card.image,
+    excerpt: card.excerpt,
+    sections: [],
+    faqs: (Array.isArray(row.faq) ? row.faq : []).filter((f) => f && f.q && f.a).map((f) => ({ question: String(f.q), answer: String(f.a) })),
+  };
+}
+
+/** The structured data of a Blog Manager post (content contract §6): BlogPosting + FAQPage (when it has a FAQ) +
+    BreadcrumbList, every @id the page's own URL + a fragment; author the Organization named in the post, publisher the
+    site's #organization node (in the same graph, lib/schema.ts). mainEntityOfPage is the page's plain URL, as on the
+    repo posts: an {"@id": url} would point at a WebPage this page doesn't define (scripts/check-jsonld-ids.mjs). */
+export function cmsJsonLd(card: BlogCard, row: CmsPost, locale: Locale): JsonLd[] {
   const t = ui(locale).blog;
+  const url = `${SITE_URL}${card.path}`;
+  const home = `${SITE_URL}${localizeHref('/', locale)}`;
+  const faqs = Array.isArray(row.faq) ? row.faq.filter((f) => f && f.q && f.a) : [];
+  return [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#post`,
+      mainEntityOfPage: url,
+      url,
+      headline: row.title,
+      description: row.meta_description || row.excerpt || '',
+      ...(card.image ? { image: { '@type': 'ImageObject', url: card.image.src, width: card.image.width, height: card.image.height } } : {}),
+      datePublished: card.datePublished,
+      dateModified: card.dateModified || card.datePublished,
+      inLanguage: LANG[locale],
+      wordCount: wordCount(row.body_md),
+      author: { '@type': 'Organization', name: card.byline || BLOG_AUTHOR.name, url: BLOG_AUTHOR.url },
+      publisher: { '@id': ORG_ID },
+    },
+    ...(faqs.length
+      ? [{
+          '@type': 'FAQPage',
+          '@id': `${url}#faq`,
+          inLanguage: LANG[locale],
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: String(f.q), acceptedAnswer: { '@type': 'Answer', text: String(f.a) } })),
+        }]
+      : []),
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.home, item: home },
+        { '@type': 'ListItem', position: 2, name: t.blogCrumb, item: `${SITE_URL}${localizeHref('/blog', locale)}` },
+        { '@type': 'ListItem', position: 3, name: row.title, item: url },
+      ],
+    },
+  ];
+}
+
+/** A Blog Manager post's page body (published post or preview draft). */
+export function CmsPostView({ card, row, locale, related, notice, schema = true }: { card: BlogCard; row: CmsPost; locale: Locale; related: BlogCard[]; notice?: ReactNode; schema?: boolean }) {
+  return (
+    <>
+      {/* a preview carries no structured data at all (not even the site's base graph) */}
+      {schema && <PageSchema items={cmsJsonLd(card, row, locale)} locale={locale} />}
+      {notice}
+      <BlogArticle post={cmsArticle(card, row)} related={related} locale={locale} body={<Markdown text={row.body_md} />} byline={card.byline} faqPlain />
+    </>
+  );
+}
+
+export async function postMetadata(slug: string, locale: Locale): Promise<Metadata> {
+  const r = await resolvePost(slug, locale);
+  if (r.kind === 'cms') {
+    const { card, row } = r;
+    const title = row.meta_title || row.title;
+    const description = row.meta_description || row.excerpt || '';
+    return {
+      title,
+      description,
+      alternates: { canonical: card.path, languages: postLanguages(card) },
+      openGraph: {
+        type: 'article',
+        title,
+        description,
+        url: card.path,
+        locale: OG_LOCALE[locale],
+        siteName: 'Snooze Mattress + Wellness',
+        publishedTime: card.datePublished,
+        modifiedTime: card.dateModified || card.datePublished,
+        authors: [card.byline],
+        ...(card.image ? { images: [{ url: card.image.src, width: card.image.width, height: card.image.height, alt: card.image.alt }] } : {}),
+      },
+      twitter: { card: 'summary_large_image', title, description, ...(card.image ? { images: [card.image.src] } : {}) },
+      icons: { icon: FAVICON },
+    };
+  }
+  if (r.kind !== 'repo') return r.kind === 'none' ? {} : { robots: { index: false, follow: true } };
+  const post = r.post;
   const path = `/blog/${post.slug}`;
   const url = localizeHref(path, locale);
   return {
@@ -101,11 +255,19 @@ export function postMetadata(slug: string, locale: Locale): Metadata {
   };
 }
 
-export function PostPage({ slug, locale }: { slug: string; locale: Locale }) {
-  const post = getPost(slug, locale);
-  if (!post) notFound();
+export async function PostPage({ slug, locale }: { slug: string; locale: Locale }) {
+  const r = await resolvePost(slug, locale);
+  // the middleware answers these first (307 + noindex); kept here too for a request it let through
+  if (r.kind === 'off') return redirect(localizeHref('/', locale));
+  if (r.kind === 'hidden') return redirect(localizeHref('/blog', locale));
+  if (r.kind === 'moved') return permanentRedirect(r.to);
+  if (r.kind === 'none') return notFound();
+  const all = blogPosts(locale, r.state);
+  if (r.kind === 'cms') return <CmsPostView card={r.card} row={r.row} locale={locale} related={relatedCards(all, r.card.slug)} />;
+
+  const post = r.post;
   const t = ui(locale).blog;
-  const related = relatedPosts(post.slug, locale);
+  const related = relatedCards(all, post.slug);
   const url = `${SITE_URL}${localizeHref(`/blog/${post.slug}`, locale)}`;
   const home = `${SITE_URL}${localizeHref('/', locale)}`;
   const wordCount = post.sections.flatMap((s) => s.paragraphs).map(plain).join(' ').split(/\s+/).length;
@@ -158,3 +320,4 @@ export function PostPage({ slug, locale }: { slug: string; locale: Locale }) {
     </>
   );
 }
+
