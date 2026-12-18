@@ -98,7 +98,7 @@ test("Spanish detail lines, dates, hours", () => {
   assert.equal(shortDateEs('2027-09-15'), '15 sept.');
   assert.equal(endLabelEs('2026-12-18', '2026-12-18'), 'Termina hoy');
   assert.equal(endLabelEs('2026-12-19', '2026-12-18'), 'Termina mañana');
-  assert.equal(endLabelEs('2027-01-05', '2026-12-18'), 'Termina el martes 5 de enero');
+  assert.equal(endLabelEs('2027-01-05', '2026-12-18'), 'Termina el 5 de enero');
   assert.equal(hoursSentenceEs(LOCATION.openingHours), 'de lunes a sábado de 10 AM a 7 PM y el domingo de 12 a 6 PM');
 });
 
@@ -175,7 +175,7 @@ test('the FAQ: the renderer\'s questions in Spanish; the feed\'s "{brand}" fille
 /* the build guard against a finished build's two pages */
 const head = (over: Partial<Record<'lang' | 'canonical' | 'en' | 'es' | 'x', string>> = {}) => {
   const v = { lang: 'es', canonical: `${SITE}/es/mattress-sales`, en: `${SITE}/mattress-sales`, es: `${SITE}/es/mattress-sales`, x: `${SITE}/mattress-sales`, ...over };
-  return `<html lang="${v.lang}"><head><link rel="canonical" href="${v.canonical}"/><link rel="alternate" hrefLang="en-US" href="${v.en}"/><link rel="alternate" hrefLang="es-US" href="${v.es}"/><link rel="alternate" hrefLang="x-default" href="${v.x}"/></head><body>`;
+  return `<html lang="${v.lang}"><head><link rel="icon" href="/x.png"/><link rel="canonical" href="${v.canonical}"/><link rel="alternate" hrefLang="en-US" href="${v.en}"/><link rel="alternate" hrefLang="es-US" href="${v.es}"/><link rel="alternate" hrefLang="x-default" href="${v.x}"/></head><body>`;
 };
 const ldScript = (ld: unknown) => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
 
@@ -186,6 +186,8 @@ test('check-es-sales: passes the real pages; fails English, a wrong head, wrong 
   assert.deepEqual(inspectEs(good, enPage), []);
   assert.ok(inspectEs(good.replace('>Ver todas las ofertas<', '>See all deals<'), enPage).some((x) => x.includes('See all deals')));
   assert.ok(inspectEs(head({ lang: 'en' }) + p.html, enPage).some((x) => x.includes('lang="es"')));
+  assert.ok(inspectEs(head().replace('<link rel="icon" href="/x.png"/>', '') + p.html, enPage).some((x) => x.includes('rel="icon"')));
+  assert.match(read('app/es/mattress-sales/page.tsx'), /icons: \{ icon: location\.site_icon \}/);
   assert.ok(inspectEs(head({ canonical: `${SITE}/mattress-sales` }) + p.html, enPage).some((x) => x.startsWith('canonical')));
   assert.ok(inspectEs(head({ x: `${SITE}/es/mattress-sales` }) + p.html, enPage).some((x) => x.startsWith('hreflang x-default')));
   assert.ok(inspectEs(head() + p.html + ldScript(withoutBareProducts(Sales.salesJsonLd(p.model))), enPage).some((x) => x.includes('inLanguage')));

@@ -23,7 +23,6 @@ export const EN_SALES_PATH = '/mattress-sales';
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_CORTOS = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'];
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const DAY_ES: Record<string, string> = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado', Sunday: 'domingo' };
 
 const parts = (ymd: string) => ymd.split('-').map(Number);
@@ -36,12 +35,13 @@ const shortDateEn = (ymd: string) => `${MONTHS_EN[parts(ymd)[1] - 1].slice(0, 3)
 export const longDateEs = (ymd: string) => `${parts(ymd)[2]} de ${MESES[parts(ymd)[1] - 1]}`;
 /** "2027-01-05" → "5 ene." */
 export const shortDateEs = (ymd: string) => `${parts(ymd)[2]} ${MESES_CORTOS[parts(ymd)[1] - 1]}`;
-/** "Termina hoy" / "Termina mañana" / "Termina el martes 5 de enero" (the renderer: "Ends today" / "Ends tomorrow" / "Ends Tue, 1/5") */
+/** "Termina hoy" / "Termina mañana" / "Termina el 5 de enero" (the renderer: "Ends today" / "Ends tomorrow" / "Ends Tue,
+    1/5"; no weekday, so the line stays on one line in a phone's offer row) */
 export function endLabelEs(end: string, today: string): string {
   const n = daysBetween(today, end);
   if (n <= 0) return 'Termina hoy';
   if (n === 1) return 'Termina mañana';
-  return `Termina el ${DIAS[new Date(toUTC(end)).getUTCDay()]} ${longDateEs(end)}`;
+  return `Termina el ${longDateEs(end)}`;
 }
 
 /* ---------------- text helpers ---------------- */

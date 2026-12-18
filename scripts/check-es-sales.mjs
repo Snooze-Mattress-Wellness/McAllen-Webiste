@@ -6,7 +6,8 @@
  *     Spanish page. Only the renderer's words, in their markup, are looked for: offer text is the feed's (Spanish, or
  *     English where a Spanish field is blank, Travis's per-field rule) and never fails the build. Analytics attributes
  *     (data-snz-*) are English on purpose and are skipped.
- *   - is not <html lang="es">, not self-canonical, or lacks the hreflang pair (en-US, es-US, x-default → English);
+ *   - is not <html lang="es">, not self-canonical, lacks the hreflang pair (en-US, es-US, x-default → English) or the
+ *     site's tab icon (without one the browser asks for /favicon.ico, a 404);
  *   - has JSON-LD whose WebPage isn't Spanish (inLanguage es-US) or whose breadcrumb / FAQ is the renderer's English;
  *   - lists a different number of offers than /mattress-sales (every offer shows in Spanish).
  *
@@ -66,6 +67,7 @@ export function inspectEs(es, en) {
   if (!canonical || absolute(canonical.href) !== SITE + ES_PAGE) problems.push(`canonical is ${canonical ? canonical.href : 'missing'}, not ${SITE + ES_PAGE}`);
   const alt = Object.fromEntries(links.filter((l) => l.rel === 'alternate' && l.hreflang).map((l) => [l.hreflang, absolute(l.href)]));
   for (const [lang, want] of [['en-US', EN_PAGE], ['es-US', ES_PAGE], ['x-default', EN_PAGE]]) if (alt[lang] !== SITE + want) problems.push(`hreflang ${lang} is ${alt[lang] || 'missing'}, not ${SITE + want}`);
+  if (!links.some((l) => /(^|\s)icon$/.test(l.rel || '') && l.href)) problems.push('no <link rel="icon"> (the browser would ask for /favicon.ico, a 404)');
   const nodes = [];
   for (const m of es.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { const d = JSON.parse(m[1]); nodes.push(...(Array.isArray(d['@graph']) ? d['@graph'] : [d])); } catch { problems.push('a JSON-LD block is not valid JSON'); }

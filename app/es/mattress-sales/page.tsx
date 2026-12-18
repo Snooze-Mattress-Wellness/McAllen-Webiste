@@ -33,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", title: seo.og_title, description: seo.og_description, url: seo.canonical, siteName: location.site_name, locale: "es_US",
       images: [{ url: "/brands/shared/img/sales-og.jpg", width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image" },
+    icons: { icon: location.site_icon },                  // the site's tab icon (the English page's layout.tsx sets it there): no /favicon.ico 404
   };
 }
 
