@@ -115,7 +115,9 @@ export function PostPage({ slug, locale }: { slug: string; locale: Locale }) {
       {
         '@type': 'BlogPosting',
         '@id': `${url}#post`,
-        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        /* the page's URL (a plain URL, December 18, 2026): a {"@type":"WebPage","@id":url} node pointed at a WebPage that
+           this page's JSON-LD doesn't define (scripts/check-jsonld-ids.mjs) */
+        mainEntityOfPage: url,
         url,
         headline: post.title,
         description: post.metaDescription,

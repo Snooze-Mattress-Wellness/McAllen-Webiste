@@ -10,7 +10,7 @@ import { findBannedWording } from '@snooze-mattress-wellness/shop/wording';
 import { checkShopWording } from '../scripts/check-shop-wording.mjs';
 import { contentGroup } from '../lib/google-tag.ts';
 import { ui } from '../lib/i18n.ts';
-import { TICKER_ITEMS } from '../lib/announcements.ts';
+import { TICKER_ITEMS, TICKER_OFFER } from '../lib/announcements.ts';
 
 const pkg = (p: string) => new URL(`../node_modules/@snooze-mattress-wellness/shop/${p}`, import.meta.url).href;
 const cookies = (await import(pkg('dist/cart/cookies.js'))) as { locationCookie: (id: string, domain: string) => string; LOCATION_COOKIE: string; LOCATION_COOKIE_MAX_AGE: number };
@@ -57,7 +57,7 @@ test('banned in-store wording: the scan covers the shop routes + the installed p
   assert.ok(files >= 12, `scanned ${files} files`);
   assert.deepEqual(problems, []);
   // the promo ticker carries the in-store offers: that is why Shop pages swap it for the online-offers bar
-  const tickerHits = [...TICKER_ITEMS.en, ...TICKER_ITEMS.es].flatMap((s) => findBannedWording(s));
+  const tickerHits = [...TICKER_ITEMS.en, ...TICKER_ITEMS.es, TICKER_OFFER.en, TICKER_OFFER.es].flatMap((s) => findBannedWording(s));
   assert.ok(tickerHits.includes('0%'), JSON.stringify(tickerHits));
 });
 

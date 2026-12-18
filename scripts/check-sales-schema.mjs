@@ -19,22 +19,22 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { builtPages } from './built-pages.mjs';
+import { jsonLdIds } from './check-jsonld-ids.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SALES_PAGES = ['/mattress-sales', '/es/mattress-sales'];
 
 const isType = (node, name) => [node['@type']].flat().some((t) => typeof t === 'string' && t.replace(/^(?:https?:\/\/schema\.org\/|schema:)/, '') === name);
 
-/** Counts of one JSON-LD document (an object, an array or an @graph): the sale's dated Offers, itemOffered, Products; and
-    the @ids it defines (a node with anything besides its @id) and references (a node that is only an @id). */
+/** Counts of one JSON-LD document (an object, an array or an @graph): the sale's dated Offers, itemOffered, Products.
+    Which @ids are defined or only pointed at is decided by check-jsonld-ids.mjs, the guard for every page. */
 export function inspectJsonLd(jsonld) {
-  const found = { offers: 0, itemOffered: 0, products: 0, defined: new Set(), referenced: new Set() };
+  const found = { offers: 0, itemOffered: 0, products: 0 };
   const walk = (v) => {
     if (Array.isArray(v)) { v.forEach(walk); return; }
     if (!v || typeof v !== 'object') return;
     if (isType(v, 'Offer') && v.validThrough) found.offers++;
     if (isType(v, 'Product')) found.products++;
-    if (typeof v['@id'] === 'string') (Object.keys(v).length > 1 ? found.defined : found.referenced).add(v['@id']);
     for (const [k, x] of Object.entries(v)) { if (/^(?:https?:\/\/schema\.org\/|schema:)?itemOffered$/.test(k)) found.itemOffered++; walk(x); }
   };
   walk(jsonld);
@@ -45,22 +45,21 @@ export function inspectJsonLd(jsonld) {
 export function inspectHtml(html) {
   const problems = [];
   const total = { offers: 0, itemOffered: 0, products: 0 };
-  const defined = new Set();
-  const referenced = new Set();
+  const docs = [];
   const blocks = [...html.matchAll(/<script\b[^>]*\btype=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
   if (!blocks.length) problems.push('no JSON-LD on the page');
   for (const b of blocks) {
     let doc;
     try { doc = JSON.parse(b); } catch (err) { problems.push(`JSON-LD that does not parse: ${err.message}`); continue; }
+    docs.push(doc);
     const f = inspectJsonLd(doc);
     for (const k of Object.keys(total)) total[k] += f[k];
-    f.defined.forEach((id) => defined.add(id));
-    f.referenced.forEach((id) => referenced.add(id));
   }
+  const ids = jsonLdIds(docs);
   if (total.itemOffered) problems.push(`"itemOffered" ${total.itemOffered} time(s) in the JSON-LD`);
   if (total.products) problems.push(`"@type":"Product" ${total.products} time(s) in the JSON-LD`);
-  for (const id of referenced) if (!defined.has(id)) problems.push(`"@id" referenced but not defined on the page: ${id}`);
-  return { ...total, references: referenced.size, problems };
+  for (const id of ids.missing) problems.push(`"@id" referenced but not defined on the page: ${id}`);
+  return { ...total, references: ids.pointers.size, problems };
 }
 
 /** Checks the sales pages of a finished build: { problems, notes }. */
