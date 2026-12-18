@@ -83,8 +83,11 @@ export function checkBuild(root = ROOT) {
   const notes = [`${withLd} built pages with JSON-LD, ${pointers} @id references, all defined on their own page`, `${without} built pages without JSON-LD`];
   const manifest = path.join(root, '.next', 'prerender-manifest.json');
   if (fs.existsSync(manifest)) {
-    const dyn = Object.keys(JSON.parse(fs.readFileSync(manifest, 'utf8')).dynamicRoutes || {});
-    if (dyn.length) notes.push(`not in the build (made on request): ${dyn.join(', ')}`);
+    // a dynamic route with no page built ahead (Shop products and filtered views); /blog/[slug] has all its pages built
+    const m = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    const built = new Set(Object.values(m.routes || {}).map((r) => r.srcRoute).filter(Boolean));
+    const dyn = Object.keys(m.dynamicRoutes || {}).filter((r) => !built.has(r));
+    if (dyn.length) notes.push(`not in the build (made on request, so not checked here): ${dyn.join(', ')}`);
   }
   return { problems, notes };
 }
