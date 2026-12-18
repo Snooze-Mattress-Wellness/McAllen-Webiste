@@ -4,8 +4,8 @@
    (ISR, `revalidate = 3600`), in store time, so an offer appears on its start date and leaves the HTML after its end
    date without a deploy, and no script hides anything in the browser. An offer that is over is not in the HTML at all;
    scripts/check-expired-promos.mjs fails a build that still has one.
-   There is no such offer now: the Black Friday Sale ended December 1, 2026. The feed's own sales (lib/snooze/feed.ts)
-   are dated by the shared renderers, also on the server: /mattress-sales and the brand pages. */
+   The feed's own sales (lib/snooze/feed.ts) are dated by the shared renderers, also on the server: /mattress-sales and
+   the brand pages. */
 export type OfferCopy = { en: string; es: string };
 export type OfferConfig = {
   startDate: string; // 'YYYY-MM-DD' in store time (America/Chicago); '' = no start limit (the band announces the sale ahead of it)
@@ -15,7 +15,15 @@ export type OfferConfig = {
   cta: { href: string; label: OfferCopy }; // the band is one link: its accessible name is the label + the headline
 };
 
-export const CURRENT_OFFER: OfferConfig | null = null;
+/* Travis, December 18, 2026: an always-on line in place of the finished Black Friday Sale (November 3 – December 1),
+   no dates, linking to the Sales page (the Spanish band links /es/mattress-sales, which leads there). */
+export const CURRENT_OFFER: OfferConfig | null = {
+  startDate: '',
+  endDate: '',
+  headline: { en: 'Current mattress deals', es: 'Ofertas actuales en colchones' },
+  details: { en: 'See in store for details', es: 'Pregunte en tienda por los detalles' },
+  cta: { href: '/mattress-sales', label: { en: 'See the sale', es: 'Ver las ofertas' } },
+};
 
 const STORE_TZ = 'America/Chicago';
 /** today's date (YYYY-MM-DD) in the store's time zone */
