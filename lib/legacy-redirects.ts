@@ -13,8 +13,6 @@ const EXACT: Record<string, string> = {
   '/main-page-sp': '/es', '/home-page-sp': '/es',
   '/myblog': '/blog', '/es/myblog': '/es/blog',
   '/terms-conditions': '/terms-conditions-page', '/es/terms-conditions': '/es/terms-conditions-page',
-  // English-only page: its Spanish URL already redirects there (next.config.ts)
-  '/es/mattress-sales': '/mattress-sales',
 };
 /** addresses that were opt-in / thank-you steps: no page here and none wanted, so they stay plain 404s (never indexed) */
 const GONE = new Set(['/optin', '/optin-141009', '/thank/you-1469']);

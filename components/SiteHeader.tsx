@@ -49,20 +49,22 @@ const PRODUCT_HREFS: Record<(typeof PRODUCT_KEYS)[number], { href: string; icon:
      and everything under it.
    No "Home" item since December 9, 2026 (client request): the logo (desktop bar and drawer head) is the home link. */
 const ABOUT_ITEMS = [['dreamMapping', '/dream-mapping', 'map'], ['howToChoose', '/how-to-choose-a-mattress', 'bed'], ['faq', '/faq', 'help'], ['contact', '/contact-us', 'mail']] as const;
-const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag'], ['clearance', '/clearance', 'percent']] as const; // English pages only (their /es twins 308 to them): one URL for both languages
+// Current Sales has its Spanish page (/es/mattress-sales, December 18, 2026); Clearance is English only (/es/clearance 308s
+// to it): one URL for both languages (noLocale)
+const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag', false], ['clearance', '/clearance', 'percent', true]] as const;
 function navTables(locale: Locale, shop: boolean) {
   const t = ui(locale);
   const PRIMARY: NavItem[] = [
     { label: t.nav.about, href: '/about-us', menu: 'about' },
     { label: t.nav.products, href: '/mattresses', menu: 'products' }, // not a link any more (client request, November 25, 2026): the desktop button and the mobile toggle only open the menu; href kept for the active-state fallback
     { label: t.nav.financing, href: '/mattress-financing' },
-    { label: t.nav.sales, href: '/mattress-sales', menu: 'sales', noLocale: true }, // a button since December 10, 2026 (no page of its own); href kept for the active-state fallback
+    { label: t.nav.sales, href: '/mattress-sales', menu: 'sales' }, // a button since December 10, 2026 (no page of its own); href kept for the active-state fallback
     { label: t.nav.blog, href: BLOG_INDEX.href, menu: 'blog' },
     { label: t.nav.quiz, href: '/sleep-quiz' },
     ...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop', pill: true }] : []), // the Shop tab (December 2026; EN + ES routes)
   ];
   const ABOUT_LINKS: MenuLink[] = ABOUT_ITEMS.map(([k, href, icon]) => ({ label: t.nav[k], href, icon }));
-  const SALES_LINKS: MenuLink[] = SALES_ITEMS.map(([k, href, icon]) => ({ label: t.nav[k], href, icon, noLocale: true }));
+  const SALES_LINKS: MenuLink[] = SALES_ITEMS.map(([k, href, icon, noLocale]) => ({ label: t.nav[k], href, icon, noLocale }));
   const item = (key: (typeof PRODUCT_KEYS)[number]): MenuLink => ({ label: t.products[key].label, desc: t.products[key].desc, href: PRODUCT_HREFS[key].href, icon: PRODUCT_HREFS[key].icon });
   /* the mobile menu keeps its two untitled runs of product links; the desktop column lists all eight under "Products" */
   const PRODUCT_GROUPS: { title: string; items: MenuLink[] }[] = [

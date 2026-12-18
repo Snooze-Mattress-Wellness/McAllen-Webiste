@@ -1,0 +1,1273 @@
+{
+  "version": 2,
+  "generated_at": "2026-12-18T11:24:51-06:00",
+  "source": "Snooze Offer Calendar",
+  "stores": {
+    "albuquerque": {
+      "city": "Albuquerque",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "auburn": {
+      "city": "Auburn",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "foley": {
+      "city": "Foley",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "gadsden": {
+      "city": "Gadsden",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "jasper-clearance-center": {
+      "city": "Jasper",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "madison": {
+      "city": "Madison",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "oxford": {
+      "city": "Oxford",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "prattville": {
+      "city": "Prattville",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "tuscaloosa": {
+      "city": "Tuscaloosa",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "guntersville": {
+      "city": "Guntersville",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "castle-rock": {
+      "city": "Castle Rock",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "colorado-springs-dublin": {
+      "city": "Colorado Springs (Dublin Blvd)",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "colorado-springs-austin-bluffs": {
+      "city": "Colorado Springs (Austin Bluffs)",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "fort-collins": {
+      "city": "Fort Collins",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "parker": {
+      "city": "Parker",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "pueblo-west": {
+      "city": "Pueblo West",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "woodland-park": {
+      "city": "Woodland Park",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "millville": {
+      "city": "Millville",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "rome": {
+      "city": "Rome",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "indianapolis": {
+      "city": "Indianapolis",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "troy": {
+      "city": "Troy",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "chesterfield": {
+      "city": "Chesterfield",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "cornelius": {
+      "city": "Cornelius",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "omaha-whispering-ridge": {
+      "city": "Omaha (Whispering Ridge)",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "omaha-wright-plaza": {
+      "city": "Omaha (Wright Plaza)",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "myrtlebeach": {
+      "city": "Murrells Inlet",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "brownsville": {
+      "city": "Brownsville",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "el-paso": {
+      "city": "El Paso",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "mcallen": {
+      "city": "McAllen",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "rockwall": {
+      "city": "Rockwall",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "san-antonio": {
+      "city": "San Antonio",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    },
+    "pleasant-grove": {
+      "city": "Pleasant Grove",
+      "brands": [
+        "Helix",
+        "Beautyrest",
+        "Serta",
+        "King Koil",
+        "Tempur-Pedic",
+        "Sealy",
+        "Stearns & Foster",
+        "Spring Air",
+        "Brooklyn Bedding",
+        "Puffy",
+        "BedTech",
+        "Snooze-o-Pedic",
+        "Bedgear"
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "NY26-00",
+      "name": "Holiday & Year-End Sale",
+      "headline": "",
+      "name_es": "Venta de Fiestas y Fin de Año",
+      "headline_es": "",
+      "start": "2026-12-09",
+      "end": "2027-01-05"
+    },
+    {
+      "id": "PD27-00",
+      "name": "Presidents Day Sale",
+      "headline": "",
+      "name_es": "Venta del Día de los Presidentes",
+      "headline_es": "",
+      "start": "2027-01-26",
+      "end": "2027-03-02"
+    }
+  ],
+  "promotions": [
+    {
+      "block": "NY26-TEMPUR",
+      "vendor": "Tempur-Pedic",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save Up to $500 on Select Tempur-Pedic Adjustable Sets",
+      "amount": "Up to $500",
+      "fine_print": "Offers valid December 15, 2026 – January 5, 2027 on the models named. Sets and smart bases sold as set where noted. See store for details.",
+      "headline_es": "Ahorra hasta $500 en juegos ajustables Tempur-Pedic seleccionados",
+      "amount_es": "Hasta $500",
+      "fine_print_es": "Ofertas válidas del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Los juegos y las bases inteligentes se venden como juego donde se indique. Pregunta en tienda por los detalles.",
+      "image": "base",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-02",
+          "text": "$300 off Tempur-LuxeAdapt, ProBreeze, LuxeBreeze and ActiveBreeze sets",
+          "amount": "$300 off",
+          "fine_print": "",
+          "text_es": "$300 de descuento en juegos Tempur-LuxeAdapt, ProBreeze, LuxeBreeze y ActiveBreeze",
+          "amount_es": "$300 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-03",
+          "text": "$600 off Tempur-LuxeBreeze Split Head King",
+          "amount": "$600 off",
+          "fine_print": "",
+          "text_es": "$600 de descuento en Tempur-LuxeBreeze Split Head King",
+          "amount_es": "$600 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-04",
+          "text": "$200 off Tempur-Adapt and ProAdapt",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en Tempur-Adapt y ProAdapt",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-05",
+          "text": "$200 off TEMPUR-Ergo Smart bases (Ergo Smart, Ergo ProSmart and ProSmart Air)",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en bases TEMPUR-Ergo Smart (Ergo Smart, Ergo ProSmart y ProSmart Air)",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-06",
+          "text": "$100 off TEMPUR-Ergo",
+          "amount": "$100 off",
+          "fine_print": "",
+          "text_es": "$100 de descuento en TEMPUR-Ergo",
+          "amount_es": "$100 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 0
+    },
+    {
+      "block": "NY26-STEARNS",
+      "vendor": "Stearns & Foster",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save Up to $1,000 on Select Stearns & Foster Adjustable Sets",
+      "amount": "Up to $1,000",
+      "fine_print": "Offers valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+      "headline_es": "Ahorra hasta $1,000 en juegos ajustables Stearns & Foster seleccionados",
+      "amount_es": "Hasta $1,000",
+      "fine_print_es": "Ofertas válidas del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+      "image": "base",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-08",
+          "text": "$200 off Stearns & Foster Studio and Estate",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en Stearns & Foster Studio y Estate",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-09",
+          "text": "$400 off Stearns & Foster Lux Estate",
+          "amount": "$400 off",
+          "fine_print": "",
+          "text_es": "$400 de descuento en Stearns & Foster Lux Estate",
+          "amount_es": "$400 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-10",
+          "text": "$600 off Stearns & Foster Lux Hybrid Elite and Legacy",
+          "amount": "$600 off",
+          "fine_print": "",
+          "text_es": "$600 de descuento en Stearns & Foster Lux Hybrid Elite y Legacy",
+          "amount_es": "$600 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-11",
+          "text": "$800 off Stearns & Foster Reserve",
+          "amount": "$800 off",
+          "fine_print": "",
+          "text_es": "$800 de descuento en Stearns & Foster Reserve",
+          "amount_es": "$800 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-12",
+          "text": "$200 off TEMPUR-Ergo Smart and ProSmart bases",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en bases TEMPUR-Ergo Smart y ProSmart",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-13",
+          "text": "$100 off TEMPUR-Ergo base",
+          "amount": "$100 off",
+          "fine_print": "",
+          "text_es": "$100 de descuento en la base TEMPUR-Ergo",
+          "amount_es": "$100 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 1
+    },
+    {
+      "block": "NY26-SEALY",
+      "vendor": "Sealy",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save Up to $400 on Select Sealy Adjustable Sets",
+      "amount": "Up to $400",
+      "fine_print": "Offers valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+      "headline_es": "Ahorra hasta $400 en juegos ajustables Sealy seleccionados",
+      "amount_es": "Hasta $400",
+      "fine_print_es": "Ofertas válidas del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+      "image": "base",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-15",
+          "text": "$100 off Sealy Albany II",
+          "amount": "$100 off",
+          "fine_print": "",
+          "text_es": "$100 de descuento en Sealy Albany II",
+          "amount_es": "$100 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-16",
+          "text": "$100 off Sealy Brenham II",
+          "amount": "$100 off",
+          "fine_print": "",
+          "text_es": "$100 de descuento en Sealy Brenham II",
+          "amount_es": "$100 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-17",
+          "text": "$200 off Sealy High Point II",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en Sealy High Point II",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-18",
+          "text": "$200 off TEMPUR-Ergo Smart and ProSmart bases",
+          "amount": "$200 off",
+          "fine_print": "",
+          "text_es": "$200 de descuento en bases TEMPUR-Ergo Smart y ProSmart",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-19",
+          "text": "$100 off TEMPUR-Ergo base",
+          "amount": "$100 off",
+          "fine_print": "",
+          "text_es": "$100 de descuento en la base TEMPUR-Ergo",
+          "amount_es": "$100 de descuento",
+          "fine_print_es": "",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 2
+    },
+    {
+      "block": "NY26-SERTA",
+      "vendor": "Serta",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "",
+      "amount": "",
+      "fine_print": "",
+      "headline_es": "",
+      "amount_es": "",
+      "fine_print_es": "",
+      "image": "",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-20",
+          "text": "Save up to $900 on Serta iComfortPro and iComfort mattress + Baselogic Platinum base sets (up to $600 off the mattress + $300 off the base)",
+          "amount": "Up to $900",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "Ahorra hasta $900 en juegos de colchón Serta iComfortPro e iComfort con base Baselogic Platinum (hasta $600 de descuento en el colchón + $300 de descuento en la base)",
+          "amount_es": "Hasta $900",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-21",
+          "text": "Save up to $700 on Serta Perfect SleeperPro mattress + Baselogic Platinum base sets (up to $400 off the mattress + $300 off the base)",
+          "amount": "Up to $700",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "Ahorra hasta $700 en juegos de colchón Serta Perfect SleeperPro con base Baselogic Platinum (hasta $400 de descuento en el colchón + $300 de descuento en la base)",
+          "amount_es": "Hasta $700",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-22",
+          "text": "Save up to $800 on Serta Perfect Sleeper X mattress + Baselogic Platinum base sets (up to $500 off the mattress + $300 off the base)",
+          "amount": "Up to $800",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. $400 savings on Level 1 King size mattresses only; $500 savings on Level 2 King size mattresses only. See store for details.",
+          "text_es": "Ahorra hasta $800 en juegos de colchón Serta Perfect Sleeper X con base Baselogic Platinum (hasta $500 de descuento en el colchón + $300 de descuento en la base)",
+          "amount_es": "Hasta $800",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Ahorro de $400 solo en colchones Level 1 tamaño King; ahorro de $500 solo en colchones Level 2 tamaño King. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-23",
+          "text": "Save up to $700 on Serta iSeries NXG mattress + Baselogic Platinum base sets (up to $400 off the mattress + $300 off the base)",
+          "amount": "Up to $700",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "Ahorra hasta $700 en juegos de colchón Serta iSeries NXG con base Baselogic Platinum (hasta $400 de descuento en el colchón + $300 de descuento en la base)",
+          "amount_es": "Hasta $700",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 3
+    },
+    {
+      "block": "NY26-KINGKOIL",
+      "vendor": "King Koil",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save up to $300 on FLOWT and Handcrafted by King Koil mattresses",
+      "amount": "Up to $300",
+      "fine_print": "Offer valid December 15, 2026 – January 5, 2027. See store for details.",
+      "headline_es": "Ahorra hasta $300 en colchones FLOWT y Handcrafted by King Koil",
+      "amount_es": "Hasta $300",
+      "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 4
+    },
+    {
+      "block": "NY26-BEAUTYREST-BLACK",
+      "vendor": "Beautyrest",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save up to $1,100 on Beautyrest Black",
+      "amount": "Up to $1,100",
+      "fine_print": "Offer valid December 15, 2026 – January 5, 2027. Up to $800 off a Series Four mattress plus $300 off a Beautyrest Black Luxury or Baselogic Platinum base. Series Five not included. See store for details.",
+      "headline_es": "Ahorra hasta $1,100 en Beautyrest Black",
+      "amount_es": "Hasta $1,100",
+      "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027. Hasta $800 de descuento en un colchón Series Four más $300 de descuento en una base Beautyrest Black Luxury o Baselogic Platinum. No incluye Series Five. Pregunta en tienda por los detalles.",
+      "image": "black",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-26",
+          "text": "$200 off Beautyrest Black Series One",
+          "amount": "$200 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$200 de descuento en Beautyrest Black Series One",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-27",
+          "text": "$400 off Beautyrest Black Series Two",
+          "amount": "$400 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$400 de descuento en Beautyrest Black Series Two",
+          "amount_es": "$400 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-28",
+          "text": "$600 off Beautyrest Black Series Three",
+          "amount": "$600 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$600 de descuento en Beautyrest Black Series Three",
+          "amount_es": "$600 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-29",
+          "text": "$800 off Beautyrest Black Series Four",
+          "amount": "$800 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$800 de descuento en Beautyrest Black Series Four",
+          "amount_es": "$800 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-31",
+          "text": "$300 off Beautyrest Black Luxury and Baselogic Platinum bases",
+          "amount": "$300 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$300 de descuento en bases Beautyrest Black Luxury y Baselogic Platinum",
+          "amount_es": "$300 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 5
+    },
+    {
+      "block": "NY26-BEAUTYREST-WC",
+      "vendor": "Beautyrest",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-15",
+      "end": "2027-01-05",
+      "headline": "Save up to $500 on Beautyrest World Class",
+      "amount": "Up to $500",
+      "fine_print": "Offer valid December 15, 2026 – January 5, 2027. $200 off the mattress plus $300 off an adjustable base. See store for details.",
+      "headline_es": "Ahorra hasta $500 en Beautyrest World Class",
+      "amount_es": "Hasta $500",
+      "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027. $200 de descuento en el colchón más $300 de descuento en una base ajustable. Pregunta en tienda por los detalles.",
+      "image": "world-class",
+      "stores": [],
+      "items": [
+        {
+          "id": "NY26-33",
+          "text": "$200 off Beautyrest World Class Level 3",
+          "amount": "$200 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$200 de descuento en Beautyrest World Class Level 3",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        },
+        {
+          "id": "NY26-34",
+          "text": "$200 off Beautyrest World Class Level 4",
+          "amount": "$200 off",
+          "fine_print": "Offer valid December 15, 2026 – January 5, 2027 on the models named. See store for details.",
+          "text_es": "$200 de descuento en Beautyrest World Class Level 4",
+          "amount_es": "$200 de descuento",
+          "fine_print_es": "Oferta válida del 15 de diciembre de 2026 al 5 de enero de 2027 en los modelos indicados. Pregunta en tienda por los detalles.",
+          "start": "2026-12-15",
+          "end": "2027-01-05"
+        }
+      ],
+      "order": 6
+    },
+    {
+      "block": "NY26-BROOKLYN-35",
+      "vendor": "Brooklyn Bedding",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-09",
+      "end": "2026-12-18",
+      "headline": "25% off Brooklyn Bedding",
+      "amount": "25% off",
+      "fine_print": "Offer valid December 9 – December 18, 2026 on Brooklyn Bedding products. See store for details.",
+      "headline_es": "25% de descuento en Brooklyn Bedding",
+      "amount_es": "25% de descuento",
+      "fine_print_es": "Oferta válida del 9 al 18 de diciembre de 2026 en productos Brooklyn Bedding. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 7
+    },
+    {
+      "block": "NY26-BROOKLYN-36",
+      "vendor": "Brooklyn Bedding",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-19",
+      "end": "2026-12-25",
+      "headline": "25% off Brooklyn Bedding",
+      "amount": "25% off",
+      "fine_print": "Offer valid December 19 – December 25, 2026 on Brooklyn Bedding products. See store for details.",
+      "headline_es": "25% de descuento en Brooklyn Bedding",
+      "amount_es": "25% de descuento",
+      "fine_print_es": "Oferta válida del 19 al 25 de diciembre de 2026 en productos Brooklyn Bedding. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 8
+    },
+    {
+      "block": "NY26-BROOKLYN-37",
+      "vendor": "Brooklyn Bedding",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-26",
+      "end": "2027-01-04",
+      "headline": "30% off Brooklyn Bedding",
+      "amount": "30% off",
+      "fine_print": "Offer valid December 26, 2026 – January 4, 2027 on Brooklyn Bedding products. See store for details.",
+      "headline_es": "30% de descuento en Brooklyn Bedding",
+      "amount_es": "30% de descuento",
+      "fine_print_es": "Oferta válida del 26 de diciembre de 2026 al 4 de enero de 2027 en productos Brooklyn Bedding. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 9
+    },
+    {
+      "block": "NY26-HELIX-39",
+      "vendor": "Helix",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-14",
+      "end": "2026-12-23",
+      "headline": "20% off all Helix mattresses",
+      "amount": "20% off",
+      "fine_print": "Offer valid December 14 – December 23, 2026. See store for details.",
+      "headline_es": "20% de descuento en todos los colchones Helix",
+      "amount_es": "20% de descuento",
+      "fine_print_es": "Oferta válida del 14 al 23 de diciembre de 2026. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 10
+    },
+    {
+      "block": "NY26-HELIX-40",
+      "vendor": "Helix",
+      "event": "Holiday & Year-End Sale",
+      "event_es": "Venta de Fiestas y Fin de Año",
+      "start": "2026-12-24",
+      "end": "2026-12-31",
+      "headline": "25% off all Helix mattresses",
+      "amount": "25% off",
+      "fine_print": "Offer valid December 24 – December 31, 2026. See store for details.",
+      "headline_es": "25% de descuento en todos los colchones Helix",
+      "amount_es": "25% de descuento",
+      "fine_print_es": "Oferta válida del 24 al 31 de diciembre de 2026. Pregunta en tienda por los detalles.",
+      "image": "",
+      "stores": [],
+      "items": [],
+      "order": 11
+    }
+  ],
+  "always_on": [
+    {
+      "id": "EVG-07",
+      "title": "Free Dream Mapping",
+      "body": "Always free, no purchase needed. See where your body needs support before you choose.",
+      "fine_print": "",
+      "title_es": "Dream Mapping gratis",
+      "body_es": "Siempre gratis, sin necesidad de compra. Descubre dónde necesita soporte tu cuerpo antes de elegir.",
+      "fine_print_es": "",
+      "stores": [],
+      "faq": null
+    },
+    {
+      "id": "EVG-01",
+      "title": "365-Night Sleep Guarantee",
+      "body": "Sleep on it at home with our 365-Night Sleep Guarantee.",
+      "fine_print": "See store for details.",
+      "title_es": "Garantía de Sueño de 365 Noches",
+      "body_es": "Pruébalo en casa con nuestra Garantía de Sueño de 365 Noches.",
+      "fine_print_es": "Pregunta en tienda por los detalles.",
+      "stores": [],
+      "faq": null
+    },
+    {
+      "id": "CTD-06",
+      "title": "Special Financing",
+      "body": "0% interest for up to 60 months, no down payment.\nNo credit check options available.",
+      "fine_print": "0% interest with approved credit. No credit check options are offered separately. See store for details.",
+      "title_es": "Financiamiento especial",
+      "body_es": "0% de interés hasta por 60 meses, sin pago inicial.\nOpciones sin verificación de crédito disponibles.",
+      "fine_print_es": "0% de interés con crédito aprobado. Las opciones sin verificación de crédito se ofrecen por separado. Pregunta en tienda por los detalles.",
+      "stores": [],
+      "faq": {
+        "q": "Do you offer financing on {brand} mattresses?",
+        "a": "Yes. Special financing is available: 0% interest for up to 60 months with no down payment, with approved credit. No credit check options are also available. See store for details.",
+        "q_es": "¿Ofrecen financiamiento en colchones {brand}?",
+        "a_es": "Sí. Hay financiamiento especial disponible: 0% de interés hasta por 60 meses sin pago inicial, con crédito aprobado. También hay opciones sin verificación de crédito. Pregunta en tienda por los detalles."
+      }
+    },
+    {
+      "id": "EVG-05",
+      "title": "HSA/FSA Accepted",
+      "body": "Put your HSA or FSA dollars toward better sleep on eligible purchases.",
+      "fine_print": "Eligibility depends on your plan.",
+      "title_es": "Aceptamos HSA/FSA",
+      "body_es": "Usa tus fondos de HSA o FSA para dormir mejor en compras elegibles.",
+      "fine_print_es": "La elegibilidad depende de tu plan.",
+      "stores": [],
+      "faq": {
+        "q": "Can I use my HSA or FSA?",
+        "a": "Snooze Mattress accepts HSA and FSA payments on eligible purchases. Eligibility depends on your plan.",
+        "q_es": "¿Puedo usar mi HSA o FSA?",
+        "a_es": "Snooze Mattress acepta pagos con HSA y FSA en compras elegibles. La elegibilidad depende de tu plan."
+      }
+    }
+  ],
+  "brands": [
+    {
+      "brand": "Tempur-Pedic",
+      "display_name": "Tempur-Pedic",
+      "logo_file": "/brands/logos/tempur-pedic.svg",
+      "brand_color": "",
+      "brand_page_url": "/tempur-pedic"
+    },
+    {
+      "brand": "Stearns & Foster",
+      "display_name": "Stearns & Foster",
+      "logo_file": "/brands/logos/stearns-foster.svg",
+      "brand_color": "",
+      "brand_page_url": "/stearns-foster"
+    },
+    {
+      "brand": "Sealy",
+      "display_name": "Sealy",
+      "logo_file": "/brands/logos/sealy.svg",
+      "brand_color": "",
+      "brand_page_url": "/sealy"
+    },
+    {
+      "brand": "Serta",
+      "display_name": "Serta",
+      "logo_file": "/brands/logos/serta.svg",
+      "brand_color": "#20374D",
+      "brand_page_url": "/serta"
+    },
+    {
+      "brand": "Beautyrest",
+      "display_name": "Beautyrest",
+      "logo_file": "/brands/logos/beautyrest.svg",
+      "brand_color": "#181D27",
+      "brand_page_url": "/beautyrest"
+    },
+    {
+      "brand": "King Koil",
+      "display_name": "King Koil",
+      "logo_file": "/brands/logos/king-koil.svg",
+      "brand_color": "#231F20",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Spring Air",
+      "display_name": "Copper by Spring Air",
+      "logo_file": "/brands/logos/copper-by-spring-air.png",
+      "brand_color": "",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Brooklyn Bedding",
+      "display_name": "Brooklyn Bedding",
+      "logo_file": "/brands/logos/brooklyn-bedding.svg",
+      "brand_color": "#123556",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Helix",
+      "display_name": "Helix",
+      "logo_file": "/brands/logos/helix.svg",
+      "brand_color": "#002E66",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Puffy",
+      "display_name": "Puffy",
+      "logo_file": "/brands/logos/puffy.svg",
+      "brand_color": "#2B2F44",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "BedTech",
+      "display_name": "BedTech",
+      "logo_file": "/brands/logos/bedtech.svg",
+      "brand_color": "",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Snooze-o-Pedic",
+      "display_name": "Snooze-o-Pedic",
+      "logo_file": "/brands/logos/snooze-o-pedic.png",
+      "brand_color": "#13113C",
+      "brand_page_url": ""
+    },
+    {
+      "brand": "Bedgear",
+      "display_name": "Bedgear",
+      "logo_file": "/brands/logos/bedgear.png",
+      "brand_color": "#00B5E4",
+      "brand_page_url": ""
+    }
+  ]
+}

@@ -6,8 +6,9 @@ import { esText, ALWAYS_ON_COLUMNS } from './feed-es.ts';
    Always-On rows CTD-03 (King for a Queen) and CTD-06 (financing), joined by " · ". It comes from the feed only when
    both rows are published for this store and that English gives exactly Travis's wording (lib/announcements.ts
    TICKER_OFFER), so its fine print ("Select Mattresses", "with Approved Credit") can't drop out; otherwise the site's
-   wording is shown. Spanish: the rows' Spanish titles (lib/feed-es.ts) once both exist and the English matches,
-   else the site's Spanish. Undated, like every always-on row: no expiry applies. */
+   wording is shown. Spanish, the same rule: the rows' Spanish titles (lib/feed-es.ts) only when the English matches
+   and they give exactly Travis's Spanish (TICKER_OFFER.es), else that wording from the site. Either way the line reads
+   exactly Travis's text in both languages. Undated, like every always-on row: no expiry applies. */
 
 export type TickerOffer = { text: string; source: 'feed' | 'site' };
 
@@ -23,5 +24,5 @@ export function tickerOffer(feed: { always_on?: unknown } | null | undefined, lo
   if (en !== TICKER_OFFER.en) return site;
   if (locale === 'en') return { text: en, source: 'feed' };
   const es = rows.map((r) => esText(r, 'title', ALWAYS_ON_COLUMNS.title));
-  return es.every(Boolean) ? { text: es.join(' · '), source: 'feed' } : site;
+  return es.every(Boolean) && es.join(' · ') === TICKER_OFFER.es ? { text: TICKER_OFFER.es, source: 'feed' } : site;
 }

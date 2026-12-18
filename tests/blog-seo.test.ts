@@ -34,7 +34,7 @@ const TABLE: [string, string][] = [
   ['/massage-chairs-402809', '/massage-chairs'], ['/adjustable-mattress-bases-8159', '/adjustable-mattress-bases'],
   ['/mattress-protectors-4252', '/mattress-protectors'], ['/mattress-sales-7479', '/mattress-sales'],
   ['/terms-conditions-7514', '/terms-conditions-page'], ['/terms-conditions', '/terms-conditions-page'],
-  ['/es/mattress-sales-7479', '/mattress-sales'], ['/es/massage-chairs-402809', '/es/massage-chairs'], ['/pillows-sp', '/es/pillows'],
+  ['/es/mattress-sales-7479', '/es/mattress-sales'], ['/es/massage-chairs-402809', '/es/massage-chairs'], ['/pillows-sp', '/es/pillows'],
 ];
 test('every old URL goes straight to its final page, in any letter case, with or without a trailing slash', () => {
   for (const [from, to] of TABLE) {
@@ -46,7 +46,6 @@ test('every old URL goes straight to its final page, in any letter case, with or
 
 test('live pages never redirect; the old opt-in addresses stay 404s', () => {
   const pages = JSON.parse(readFileSync(new URL('../lib/lastmod.json', import.meta.url), 'utf8')) as Record<string, string>;
-  const skip = new Set(['/es/mattress-sales']);
-  for (const p of [...Object.keys(pages).filter((p) => !skip.has(p)), ...CURRENT_BLOG_PATHS, '/blog', '/es/blog', '/shop', '/es/shop/cart', '/shop/products/summit-king-pillow', '/shop/collections/bedroom-beds', '/thank/you', '/dream/map/thank/you', '/clearance', '/giveaway-rules']) assert.equal(legacyRedirect(p), null, p);
+  for (const p of [...Object.keys(pages), ...CURRENT_BLOG_PATHS, '/blog', '/es/blog', '/shop', '/es/shop/cart', '/shop/products/summit-king-pillow', '/shop/collections/bedroom-beds', '/thank/you', '/dream/map/thank/you', '/clearance', '/giveaway-rules']) assert.equal(legacyRedirect(p), null, p);
   for (const p of ['/optin', '/optin-141009', '/thank/you-1469']) assert.equal(legacyRedirect(p), null, p);
 });

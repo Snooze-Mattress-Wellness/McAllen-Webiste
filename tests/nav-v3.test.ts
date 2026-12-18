@@ -18,7 +18,7 @@ test('desktop order: About, Products & Brands, Financing, Sales, Blog, Sleep Qui
   const order = primary.split('label: t.nav.').slice(1).map((s) => s.slice(0, s.indexOf(',')));
   assert.deepEqual(order, ['about', 'products', 'financing', 'sales', 'blog', 'quiz', 'shop']);
   assert.ok(primary.includes("{ label: t.nav.about, href: '/about-us', menu: 'about' }"), 'About: link to /about-us + dropdown');
-  assert.ok(primary.includes("{ label: t.nav.sales, href: '/mattress-sales', menu: 'sales', noLocale: true }"), 'Sales: dropdown');
+  assert.ok(primary.includes("{ label: t.nav.sales, href: '/mattress-sales', menu: 'sales' }"), 'Sales: dropdown');
   assert.ok(primary.includes("...(shop ? [{ label: t.nav.shop, href: '/shop', prefix: '/shop', pill: true }] : [])"), 'Shop only with SHOP_ENABLED, as a pill');
   for (const gone of ["menu: 'locations'", 't.nav.clearance, href', 't.nav.home']) assert.ok(!primary.includes(gone), `no top-level ${gone}`);
 });
@@ -37,8 +37,11 @@ test('About ▾: Locations group, Dream Mapping, How to Choose a Mattress, FAQ, 
   assert.ok(panel.indexOf('{t.nav.locations}') < panel.indexOf('{storeRows()}') && panel.indexOf('{storeRows()}') < panel.indexOf('ABOUT_LINKS'), 'stores first, then the four pages');
 });
 
-test('Sales ▾: a button (aria-expanded, no href) with Current Sales → /mattress-sales and Clearance → /clearance', () => {
-  assert.ok(src.includes("const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag'], ['clearance', '/clearance', 'percent']] as const;"));
+test('Sales ▾: a button (aria-expanded, no href) with Current Sales → /mattress-sales (ES /es/mattress-sales) and Clearance → /clearance (both languages)', () => {
+  assert.ok(src.includes("const SALES_ITEMS = [['currentSales', '/mattress-sales', 'tag', false], ['clearance', '/clearance', 'percent', true]] as const;"));
+  assert.ok(src.includes('const SALES_LINKS: MenuLink[] = SALES_ITEMS.map(([k, href, icon, noLocale]) => ({ label: t.nav[k], href, icon, noLocale }));'));
+  assert.equal(localizeHref('/mattress-sales', 'es'), '/es/mattress-sales');
+  assert.ok(existsSync(new URL('../app/es/mattress-sales/page.tsx', import.meta.url)), 'the Spanish Sales page');
   assert.ok(src.includes("{item.menu === 'products' || item.menu === 'sales' ? ("), 'rendered with the Products & Brands button');
   const button = block("{item.menu === 'products' || item.menu === 'sales' ? (", '</button>');
   assert.ok(button.includes('<button') && button.includes('aria-expanded={openMenu === item.menu}') && button.includes('aria-controls={panelIds[item.menu]}'));

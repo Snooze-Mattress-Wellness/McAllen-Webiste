@@ -13,6 +13,7 @@ scripts/*
 !scripts/check-sales-schema.mjs
 !scripts/check-jsonld-ids.mjs
 !scripts/check-expired-promos.mjs
+!scripts/check-es-sales.mjs
 !scripts/built-pages.mjs
 !scripts/check-shop-wording.mjs
 !scripts/check-shop-store.mjs

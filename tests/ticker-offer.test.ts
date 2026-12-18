@@ -1,6 +1,7 @@
 // The ticker's always-on offer line (Travis, December 18, 2026): Travis's exact wording from one site constant until
-// the Offer Calendar rows CTD-03 + CTD-06 give exactly that wording, then from the feed; Spanish from the feed's Spanish
-// titles when they exist. Undated, so no expiry filter can take it out; the old wording is gone. `npm test`.
+// the Offer Calendar rows CTD-03 + CTD-06 give exactly that wording, then from the feed; the Spanish is Travis's exact
+// wording too (December 18, 2026), from the feed's Spanish titles only when they give exactly it. Undated, so no expiry
+// filter can take it out; the old wordings are gone. `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { tickerOffer } from '../lib/ticker-offer.ts';
 import { expiredPromos } from '../scripts/check-expired-promos.mjs';
 
 const EN = 'King for a Queen on Select Mattresses · 0% Financing with Approved Credit';
+const ES = 'King al precio de Queen en colchones seleccionados · Financiamiento al 0% con crédito aprobado';
 const STORE = 'mcallen';
 /* the Always-On rows of the live feed on December 18, 2026: CTD-03 is not published, CTD-06 is titled "Special Financing" */
 const LIVE_DEC18 = { always_on: [
@@ -20,11 +22,9 @@ const aligned = (over: Record<string, unknown> = {}, over6: Record<string, unkno
   { id: 'CTD-03', title: 'King for a Queen on Select Mattresses', stores: [], ...over },
 ] });
 
-test("the site's wording is Travis's, exactly; the Spanish keeps the offer name and the fine print", () => {
+test("the site's wording is Travis's, exactly, in both languages", () => {
   assert.equal(TICKER_OFFER.en, EN);
-  assert.match(TICKER_OFFER.es, /^King for a Queen /);
-  assert.match(TICKER_OFFER.es, /colchones seleccionados/);
-  assert.match(TICKER_OFFER.es, /con crédito aprobado/);
+  assert.equal(TICKER_OFFER.es, ES);
   assert.deepEqual([...TICKER_OFFER_ROWS], ['CTD-03', 'CTD-06']);
   for (const l of ['en', 'es'] as const) assert.equal(TICKER_ITEMS[l].filter((t) => t === TICKER_OFFER_SLOT).length, 1, l);
 });
@@ -45,11 +45,14 @@ test('the feed takes over once CTD-03 + CTD-06 give exactly the wording (in that
   assert.equal(tickerOffer(aligned({ stores: ['brownsville', STORE] }), 'en', STORE).source, 'feed');
 });
 
-test('Spanish: the feed\'s Spanish titles once both exist and the English matches; otherwise the site\'s Spanish', () => {
-  const es3 = { title_es: 'King for a Queen en colchones seleccionados' }, es6 = { web_title_es: 'Financiamiento al 0% con crédito aprobado' };
-  assert.deepEqual(tickerOffer(aligned(es3, es6), 'es', STORE), { text: 'King for a Queen en colchones seleccionados · Financiamiento al 0% con crédito aprobado', source: 'feed' });
-  assert.deepEqual(tickerOffer(aligned(es3), 'es', STORE), { text: TICKER_OFFER.es, source: 'site' }, 'one Spanish title missing: never mixed');
-  assert.deepEqual(tickerOffer(aligned({ ...es3, title: 'Other' }, es6), 'es', STORE), { text: TICKER_OFFER.es, source: 'site' }, 'English not aligned');
+test('Spanish: the feed\'s Spanish titles only when the English matches and they give exactly Travis\'s Spanish', () => {
+  const es3 = { title_es: 'King al precio de Queen en colchones seleccionados' }, es6 = { title_es: 'Financiamiento al 0% con crédito aprobado' };
+  assert.deepEqual(tickerOffer(aligned(es3, es6), 'es', STORE), { text: ES, source: 'feed' });
+  assert.deepEqual(tickerOffer(aligned(es3, { web_title_es: es6.title_es }), 'es', STORE), { text: ES, source: 'feed' }, 'older spelling');
+  assert.deepEqual(tickerOffer(aligned(es3), 'es', STORE), { text: ES, source: 'site' }, 'one Spanish title missing: never mixed');
+  assert.deepEqual(tickerOffer(aligned({ ...es3, title: 'Other' }, es6), 'es', STORE), { text: ES, source: 'site' }, 'English not aligned');
+  assert.deepEqual(tickerOffer(aligned({ title_es: 'King for a Queen en colchones seleccionados' }, es6), 'es', STORE), { text: ES, source: 'site' }, 'other Spanish wording: Travis\'s');
+  assert.deepEqual(tickerOffer(LIVE_DEC18, 'es', STORE), { text: ES, source: 'site' });
 });
 
 test('undated: the expired-promo guard keeps the line, in both languages, on any day', () => {
@@ -58,9 +61,9 @@ test('undated: the expired-promo guard keeps the line, in both languages, on any
   }
 });
 
-test('the old wording is gone from the ticker and the home pages', () => {
-  for (const f of ['../lib/announcements.ts', '../app/(en)/content.ts', '../app/es/content.ts', '../components/AnnouncementTicker.tsx']) {
+test('the old wordings are gone from the ticker, the home pages and the README (the earlier Spanish line included)', () => {
+  for (const f of ['../lib/announcements.ts', '../lib/ticker-offer.ts', '../app/(en)/content.ts', '../app/es/content.ts', '../components/AnnouncementTicker.tsx', '../README.md']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
-    assert.ok(!/King for a Queen Specials|King al Precio de Queen/.test(src), f);
+    assert.ok(!/King for a Queen Specials|King al Precio de Queen|King for a Queen en colchones/.test(src), f);
   }
 });
