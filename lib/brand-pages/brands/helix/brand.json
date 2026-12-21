@@ -1,0 +1,41 @@
+{
+  "slug": "helix",
+  "name": "Helix",
+  "vendor": "Helix",
+  "page_path": "/helix",
+  "title": "Helix Mattresses in {city}, {state} | Snooze Mattress",
+  "h1": "Helix Mattresses in {city}, {state}",
+  "description": "Try the Helix Midnight Luxe, Twilight Luxe and Midnight Elite hybrid mattresses at Snooze Mattress in {city}. Start with a free Dream Mapping fitting.",
+  "og_description": "Try Helix hybrid mattresses at Snooze Mattress in {city} and get a free Dream Mapping fitting to find the right fit for your body.",
+  "carries": "the Helix Midnight Luxe, Twilight Luxe and Midnight Elite hybrid mattresses",
+  "visit_intro": "Helix builds hybrids for different sleep styles, and the right one depends on your body and how you sleep.",
+  "try_items": "the Helix Midnight Luxe, Twilight Luxe and Midnight Elite side by side",
+  "fit_tail": ", from the Luxe models to the Midnight Elite",
+  "faq_right_for_me": "It depends on your body and how you sleep. Dream Mapping, our pressure mapping technology, shows where your body needs support. Then your Sleep Coach helps you compare the Helix Midnight Luxe, Twilight Luxe and Midnight Elite.",
+  "font_url": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@1&family=Nunito+Sans:wght@400;600;700;800&display=swap",
+  "styles": [
+    "{brand}css/helix.css",
+    "{shared}css/snooze-brand-local.css"
+  ],
+  "scripts": [
+    "{shared}js/snooze-promo.js"
+  ],
+  "preload_images": [
+    {
+      "href": "{brand}img/hero.webp",
+      "media": "(min-width: 768px)"
+    },
+    {
+      "href": "{brand}img/hero-mobile.webp",
+      "media": "(max-width: 767px)"
+    }
+  ],
+  "promo_images": {
+    "default": {
+      "file": "model-midnight-luxe.webp",
+      "w": 440,
+      "h": 270,
+      "alt": "Helix Midnight Luxe mattress on a wood bed frame"
+    }
+  }
+}

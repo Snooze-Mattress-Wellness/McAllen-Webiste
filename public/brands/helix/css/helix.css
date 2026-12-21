@@ -1,0 +1,181 @@
+/* =====================================================================
+   Snooze Mattress – Helix brand page
+   Built by Snooze from Helix's landing-page kit (live text, kit photos).
+   Everything is scoped to .helix-wrapper so it can't touch the site.
+   Shared local sections (visit, promo, why, FAQ) are styled by
+   shared/css/snooze-brand-local.css.
+   Colors sampled from the kit: Helix navy #002E66 (buttons, logo),
+   sky-to-slate band gradient #7BA3CF -> #2C3E55, card text #444,
+   panel gray #F1F2F4.
+   Fonts: Nunito Sans (body, headings) + Libre Baskerville italic for
+   the accent word in each heading, as in the kit.
+   ===================================================================== */
+
+.helix-wrapper {
+  --hx-navy: #002E66;
+  --hx-navy-dark: #001F47;
+  --hx-sky: #7BA3CF;
+  --hx-slate: #2C3E55;
+  --hx-ink: #3A3A3A;
+  --hx-muted: #5A5F66;
+  --hx-line: #E3E5E8;
+  --hx-sans: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+  --hx-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --hx-band: linear-gradient(120deg, var(--hx-sky) 0%, #56769B 45%, var(--hx-slate) 100%);
+  color: var(--hx-ink);
+  font-family: var(--hx-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  background: #fff;
+}
+.helix-wrapper *, .helix-wrapper *::before, .helix-wrapper *::after { box-sizing: border-box; }
+.helix-wrapper img { max-width: 100%; height: auto; display: block; }
+.helix-wrapper .hx-inner { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.helix-wrapper em { font-family: var(--hx-serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+
+.helix-wrapper .hx-h2 { font: 700 clamp(1.7rem, 3vw, 2.3rem)/1.2 var(--hx-sans); color: #3F3F3F; text-align: center; margin: 0 0 14px; }
+.helix-wrapper .hx-h2--light { color: #fff; }
+.helix-wrapper .hx-h2--left { text-align: left; }
+.helix-wrapper .hx-sub { text-align: center; max-width: 800px; margin: 0 auto 32px; font-size: 1.08rem; }
+.helix-wrapper .hx-sub--light { color: rgba(255,255,255,.94); }
+
+/* ---------- Buttons (Helix navy, rounded rectangle, as in the kit) ---------- */
+.helix-wrapper .hx-btn {
+  display: inline-block; border-radius: 6px; padding: 14px 24px; text-decoration: none;
+  font: 700 1rem/1 var(--hx-sans); background: var(--hx-navy); color: #fff; border: 2px solid var(--hx-navy);
+  transition: transform 100ms ease-in-out, background .15s;
+}
+.helix-wrapper .hx-btn:hover, .helix-wrapper .hx-btn:focus-visible { transform: scale(1.04); background: var(--hx-navy-dark); color: #fff; }
+.helix-wrapper .hx-btn--ghost { background: transparent; border-color: #fff; }
+.helix-wrapper .hx-btn--ghost:hover, .helix-wrapper .hx-btn--ghost:focus-visible { background: rgba(255,255,255,.14); }
+.helix-wrapper .hx-btn--sm { padding: 13px 22px; font-size: .95rem; }
+.helix-wrapper .hx-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+/* ---------- Hero (photo with a dark left fade built in; live text on top) ---------- */
+.helix-wrapper .hx-hero { position: relative; background: #1d1813; color: #fff; overflow: hidden; }
+.helix-wrapper .hx-hero__img img { width: 100%; height: clamp(440px, 38.2vw, 600px); object-fit: cover; object-position: right center; }
+.helix-wrapper .hx-hero__text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(20px, 5.2vw, 76px); max-width: 860px; }
+.helix-wrapper .hx-hero__logo { width: clamp(96px, 8vw, 124px); margin-bottom: 18px; }
+.helix-wrapper .hx-hero h1.snz-h1 { font: 700 .95rem/1.3 var(--hx-sans); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.9); margin: 0 0 6px; }
+.helix-wrapper .hx-hero__tag { font: 700 clamp(2.2rem, 4.2vw, 3.5rem)/1.08 var(--hx-sans); margin: 0; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.helix-wrapper .hx-hero__sub { font-size: clamp(1.05rem, 1.6vw, 1.35rem); margin: 12px 0 0; text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+@media (max-width: 767px) {
+  .helix-wrapper .hx-hero__img img { height: auto; aspect-ratio: 1 / 1; object-position: center; }
+  .helix-wrapper .hx-hero__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,15,10,.82) 0%, rgba(20,15,10,.55) 55%, rgba(20,15,10,.15) 100%); }
+  .helix-wrapper .hx-hero__text { z-index: 1; padding: 24px 20px; }
+  .helix-wrapper .hx-btn--ghost { display: none; }
+}
+
+/* ---------- Blue gradient bands (models + proven, certifications) ---------- */
+.helix-wrapper .hx-band { background: var(--hx-band); padding: clamp(48px, 6vw, 72px) 0; }
+
+/* ---------- Model cards ---------- */
+.helix-wrapper .hx-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+.helix-wrapper .hx-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(10,25,45,.22); display: flex; flex-direction: column; }
+.helix-wrapper .hx-card__img { position: relative; aspect-ratio: 440 / 270; background: #e8e4de; }
+.helix-wrapper .hx-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.helix-wrapper .hx-tag { position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,.88); color: #333; font: 700 .8rem/1 var(--hx-sans); padding: 7px 10px; border-radius: 6px; }
+.helix-wrapper .hx-card__body { padding: 24px 28px 30px; display: flex; flex-direction: column; flex: 1; }
+.helix-wrapper .hx-card h3 { font: 700 1.25rem/1.25 var(--hx-sans); color: #3F3F3F; margin: 0 0 8px; }
+.helix-wrapper .hx-card p { color: var(--hx-muted); margin: 0 0 18px; }
+.helix-wrapper .hx-card p strong { color: #3F3F3F; }
+.helix-wrapper .hx-stats { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--hx-line); border-radius: 8px; }
+.helix-wrapper .hx-stats li { text-align: center; padding: 14px 6px; font-size: .85rem; line-height: 1.3; color: var(--hx-muted); }
+.helix-wrapper .hx-stats li + li { border-left: 1px solid var(--hx-line); }
+.helix-wrapper .hx-stats b { display: block; font-size: 1.25rem; color: #333; margin-bottom: 2px; }
+.helix-wrapper .hx-shield { display: block; width: 22px; height: 22px; margin: 0 auto 4px; color: #333; }
+.helix-wrapper .hx-spec { margin: 0 0 24px; }
+.helix-wrapper .hx-spec dt { font-weight: 700; color: #3F3F3F; margin-top: 14px; }
+.helix-wrapper .hx-spec dt:first-child { margin-top: 0; }
+.helix-wrapper .hx-spec dd { margin: 2px 0 0; color: var(--hx-muted); }
+.helix-wrapper .hx-spec ul { list-style: none; margin: 0; padding: 0; }
+.helix-wrapper .hx-spec li::before { content: "\2022\00a0"; }
+.helix-wrapper .hx-card .hx-btn { margin: auto auto 0; }
+@media (max-width: 960px) {
+  .helix-wrapper .hx-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin: 24px -20px 0; padding: 0 20px 12px; -webkit-overflow-scrolling: touch; }
+  .helix-wrapper .hx-card { flex: 0 0 min(84%, 380px); scroll-snap-align: start; }
+}
+
+/* ---------- Proven better sleep ---------- */
+.helix-wrapper .hx-proven { margin-top: clamp(56px, 7vw, 84px); }
+.helix-wrapper .hx-stats-panel { background: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgba(10,25,45,.22); display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; padding: 40px 32px 36px; }
+.helix-wrapper .hx-stat { text-align: center; }
+.helix-wrapper .hx-stat h3 { font: 700 1.2rem/1.3 var(--hx-sans); color: #444; margin: 0 0 18px; }
+.helix-wrapper .hx-stat p { color: var(--hx-muted); font-size: 1.02rem; max-width: 440px; margin: 18px auto 0; }
+.helix-wrapper .hx-stat strong { color: #333; }
+.helix-wrapper .hx-gauge { position: relative; width: min(260px, 100%); margin: 0 auto; }
+.helix-wrapper .hx-gauge svg { width: 100%; height: auto; display: block; }
+.helix-wrapper .hx-gauge__num { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 800 2.6rem/1 var(--hx-sans); color: #4F6E93; }
+.helix-wrapper .hx-rings { display: flex; justify-content: center; gap: clamp(20px, 5vw, 64px); }
+.helix-wrapper .hx-ring { position: relative; width: clamp(120px, 15vw, 190px); margin: 0 auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,.12)); }
+.helix-wrapper .hx-ring svg { width: 100%; height: auto; display: block; }
+.helix-wrapper .hx-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 clamp(1.8rem, 3vw, 2.6rem)/1 var(--hx-sans); color: #3B5272; }
+.helix-wrapper .hx-note { color: rgba(255,255,255,.8); font-size: .8rem; text-align: center; margin: 14px 0 0; }
+@media (max-width: 767px) {
+  .helix-wrapper .hx-stats-panel { grid-template-columns: 1fr; padding: 32px 20px; gap: 36px; }
+}
+
+/* ---------- GlacioTex cooling ---------- */
+.helix-wrapper .hx-cooling { background: #eef0f3 url("../img/cooling-fabric.webp") center / cover no-repeat; padding: clamp(90px, 12vw, 180px) 20px; display: flex; justify-content: center; }
+.helix-wrapper .hx-cooling__card { background: rgba(255,255,255,.94); border-radius: 10px; box-shadow: 0 8px 26px rgba(30,40,60,.12); max-width: 760px; display: flex; gap: 26px; align-items: center; padding: 30px 32px; }
+.helix-wrapper .hx-cooling__icon { flex: 0 0 auto; width: 126px; height: 126px; }
+.helix-wrapper .hx-cooling h2 { font: 700 clamp(1.4rem, 2.4vw, 1.75rem)/1.2 var(--hx-sans); color: #3F3F3F; margin: 0 0 10px; }
+.helix-wrapper .hx-cooling p { margin: 0; color: var(--hx-muted); font-size: 1.05rem; }
+@media (max-width: 767px) {
+  .helix-wrapper .hx-cooling { padding: 32px 20px; }
+  .helix-wrapper .hx-cooling__card { flex-direction: column; text-align: left; align-items: flex-start; }
+  .helix-wrapper .hx-cooling__icon { width: 100px; height: 100px; align-self: center; }
+}
+
+/* ---------- Detail + certification cards ---------- */
+.helix-wrapper .hx-details { background: linear-gradient(160deg, #F6F7F9 0%, #E3E9F1 60%, #C9D6E6 100%); padding: clamp(48px, 6vw, 72px) 0; }
+.helix-wrapper .hx-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+.helix-wrapper .hx-feature { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(20,35,60,.14); }
+.helix-wrapper .hx-feature img { width: 100%; aspect-ratio: 434 / 297; object-fit: cover; }
+.helix-wrapper .hx-certs .hx-feature img { aspect-ratio: 437 / 197; }
+.helix-wrapper .hx-feature h3 { font: 700 1.2rem/1.3 var(--hx-sans); color: #3F3F3F; margin: 26px 30px 8px; }
+.helix-wrapper .hx-feature p { color: var(--hx-muted); margin: 0 30px 30px; }
+@media (max-width: 860px) { .helix-wrapper .hx-grid3 { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
+
+/* ---------- Sleep professionals ---------- */
+.helix-wrapper .hx-pros { position: relative; overflow: hidden; background: #3B332D; color: #fff; padding: clamp(48px, 6vw, 72px) 0; }
+.helix-wrapper .hx-pros__bg { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: none; object-fit: cover; }
+.helix-wrapper .hx-pros::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #3B332D 0%, #3B332D 52%, rgba(59,51,45,.55) 68%, rgba(59,51,45,0) 86%); }
+.helix-wrapper .hx-pros .hx-inner { position: relative; z-index: 2; }
+.helix-wrapper .hx-pros .hx-inner > * { max-width: 760px; }
+.helix-wrapper .hx-pros__lead { font-size: 1.1rem; margin: 0 0 28px; color: rgba(255,255,255,.94); }
+.helix-wrapper .hx-quote { display: flex; gap: 24px; align-items: flex-start; background: rgba(245,245,245,.95); color: var(--hx-ink); border-radius: 10px; padding: 30px; margin: 0 0 22px; }
+.helix-wrapper .hx-quote img { flex: 0 0 auto; width: 90px; height: 90px; border-radius: 50%; }
+.helix-wrapper .hx-quote blockquote { margin: 0; }
+.helix-wrapper .hx-quote blockquote p { font-size: 1.12rem; margin: 0 0 14px; color: #555; }
+.helix-wrapper .hx-quote figcaption b { display: block; font-size: 1.1rem; color: #444; }
+.helix-wrapper .hx-quote figcaption span { font-size: .9rem; color: #555; }
+.helix-wrapper .hx-pros__note { font-size: .78rem; color: rgba(255,255,255,.85); margin: 6px 0 0; }
+@media (max-width: 900px) {
+  .helix-wrapper .hx-pros__bg { opacity: .35; }
+  .helix-wrapper .hx-pros::before { background: rgba(59,51,45,.6); }
+}
+@media (max-width: 600px) {
+  .helix-wrapper .hx-quote { flex-direction: column; gap: 14px; padding: 24px; }
+}
+
+/* ---------- Certifications band ---------- */
+.helix-wrapper .hx-certs { background: linear-gradient(135deg, var(--hx-sky) 0%, #4B6587 50%, #10151C 100%); }
+
+/* ---------- Factory ---------- */
+.helix-wrapper .hx-factory { background: linear-gradient(160deg, #F6F7F9 0%, #E3E9F1 100%); padding: clamp(40px, 5vw, 64px) 0; }
+.helix-wrapper .hx-factory__fig { position: relative; margin: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,35,60,.18); }
+.helix-wrapper .hx-factory__fig img { width: 100%; }
+.helix-wrapper .hx-factory__fig figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 32px 26px; background: linear-gradient(0deg, rgba(0,20,48,.85), rgba(0,20,48,0)); color: #fff; }
+.helix-wrapper .hx-factory h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.2 var(--hx-sans); margin: 0 0 6px; color: #fff; }
+.helix-wrapper .hx-factory p { margin: 0; max-width: 720px; }
+@media (max-width: 767px) {
+  .helix-wrapper .hx-factory__fig figcaption { position: static; background: var(--hx-navy); padding: 20px; }
+}
+
+/* ---------- Disclaimers ---------- */
+.helix-wrapper .hx-disclaimers { padding: 18px 0 36px; }
+.helix-wrapper .hx-disclaimers p { font-size: .78rem; color: #6B7078; margin: 0; }
+
+/* in-page anchors clear the sticky site header */
+.helix-wrapper #models, .helix-wrapper #visit { scroll-margin-top: 90px; }

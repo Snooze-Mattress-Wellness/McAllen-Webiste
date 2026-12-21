@@ -127,6 +127,7 @@ export const BRAND_PAGE_LOCATION = {
     'king-koil': { page_path: '/king-koil', asset_base: '/brands/king-koil/' },
     'snooze-o-pedic': { page_path: '/snooze-o-pedic', asset_base: '/brands/snooze-o-pedic/' },
     bedgear: { page_path: '/bedgear', asset_base: '/brands/bedgear/' },
+    helix: { page_path: '/helix', asset_base: '/brands/helix/' },
   },
 } satisfies Omit<BrandLocation, 'schema_ids' | 'site_icon'>;
 

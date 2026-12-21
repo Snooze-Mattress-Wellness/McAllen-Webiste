@@ -98,6 +98,16 @@ const SITE: Readonly<Record<BrandKey, BrandSite>> = {
       cta_sections: [['hero', '.bg-hero'], ['visit', '.snz-visit'], ['promo', '.snz-promo'], ['product', '.bg-essentials'], ['product', '.bg-pillowid'], ['why', '.snz-why'], ['faq', '.snz-faq']],
     },
   },
+  helix: {
+    wrapper_class: 'helix-wrapper',
+    promo_slot: 'helix_promo',
+    tracking: {
+      // the brand's buttons (.hx-btn: the hero pair and the three model cards' "Try It in McAllen"), the local and offer
+      // buttons (.snz-btn) and the links inside the FAQ answers
+      cta_selector: 'a.hx-btn, a.snz-btn, .snz-faq details a',
+      cta_sections: [['hero', '.hx-hero'], ['visit', '.snz-visit'], ['promo', '.snz-promo'], ['product', '.hx-models'], ['why', '.snz-why'], ['faq', '.snz-faq']],
+    },
+  },
 };
 
 const brand = (key: BrandKey): BrandConfig => ({ key, json: brandJson<BrandJson>(key), template: brandTemplate(key), site: SITE[key] });
@@ -112,6 +122,7 @@ export const BRANDS: Readonly<Record<BrandKey, BrandConfig>> = {
   'king-koil': brand('king-koil'),
   'snooze-o-pedic': brand('snooze-o-pedic'),
   bedgear: brand('bedgear'),
+  helix: brand('helix'),
 };
 
 export { BRAND_KEYS, BRAND_PAGE_PATHS, LIVE_BRANDS } from './brand-list.ts';
