@@ -1,0 +1,20 @@
+/* helix.css (copied unchanged) names its fonts in two variables on the wrapper:
+     --hx-sans: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+     --hx-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+   next/font/local serves both under their own family names (components/brand-pages/helix/font.ts, --font-helix-sans
+   and --font-helix-serif), so the variables point at those, with the same fallbacks. The outer div carries this class;
+   the selector is more specific than the vendor's ".helix-wrapper" rule, whatever the load order. */
+.fonts :global(.helix-wrapper) {
+  --hx-sans: var(--font-helix-sans), "Helvetica Neue", Arial, sans-serif;
+  --hx-serif: var(--font-helix-serif), Georgia, "Times New Roman", serif;
+}
+
+/* In-page links: the hero buttons and the model cards jump to #models and #visit. McAllen's sticky header is 84px tall
+   when scrolled (69px at 1024px and below; measured), and html scroll-padding-top in overrides/global.css (96px / 80px)
+   already clears it. A section's scroll-margin-top adds to that padding: helix.css gives both 90px (HELIX.md step 5,
+   written for a site without scroll padding), which would land them 102px below the header. 0 lands each one 12px (11px)
+   below the header, like the rest of the site's anchors and the Bedgear page. */
+.fonts :global(.helix-wrapper) :global(#models),
+.fonts :global(.helix-wrapper) :global(#visit) {
+  scroll-margin-top: 0;
+}

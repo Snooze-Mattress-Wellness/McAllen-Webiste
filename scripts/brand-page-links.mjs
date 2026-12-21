@@ -3,7 +3,8 @@
  * /tempur-pedic (brand-page v2 brief, November 20, 2026 — item 6), /beautyrest (Beautyrest brief, November 23, 2026 —
  * step 4), /serta (Serta brief, November 24, 2026 — step 3), /sealy and /stearns-foster (Stearns & Foster + Sealy
  * brief, November 24, 2026 — step 3), /copper-by-spring-air and /king-koil (Copper + King Koil brief, November 24,
- * 2026 — step 11), /snooze-o-pedic (Snooze-o-Pedic brief, November 25, 2026 — step 7). For every brand in BRANDS below:
+ * 2026 — step 11), /snooze-o-pedic (Snooze-o-Pedic brief, November 25, 2026 — step 7), /helix (Helix brief, December 21,
+ * 2026 — step 7). For every brand in BRANDS below:
  *  - /mattresses (English): every heading link to the brand's own site (desktop + mobile copies), which
  *    scripts/brand-links.mjs made new-tab links, now goes to the brand page in the same tab: "<Brand>® Mattresses";
  *    springair.com: "Copper Collection by Spring Air® Mattresses"; kingkoil.com: "SmartLife® by King Koil Mattresses"
@@ -17,7 +18,8 @@
  * And /bedgear (Bedgear brief, December 8, 2026 — linking), which is not a mattress brand: no /mattresses heading and
  * no marquee logo, but one added line on /pillows and /es/pillows (PILLOW_LINES below; the only copy change here).
  * In the static markup and the hydration payload; a payload string is only changed if exactly one node refers to it
- * (the payload shares equal strings). Idempotent; run after scripts/brand-links.mjs and
+ * (the payload shares equal strings), except a /mattresses heading: the desktop and mobile copies of a heading share one
+ * string, and every copy of a brand's heading link must change (Helix, December 22, 2026; Sealy's was the same). Idempotent; run after scripts/brand-links.mjs and
  * scripts/logo-marquee-patch.mjs.  node scripts/brand-page-links.mjs  [--check]
  */
 import fs from 'node:fs';
@@ -40,6 +42,7 @@ const BRANDS = [
   { name: 'Copper by Spring Air', page: '/copper-by-spring-air', site: 'https://www.springair.com/', logos: ['Copper by Spring Air logo'] },
   { name: 'King Koil', page: '/king-koil', site: 'https://www.kingkoil.com/', logos: ['FLOWT by King Koil logo', 'Snooze Handcrafted by King Koil logo'] },
   { name: 'Snooze-o-Pedic', page: '/snooze-o-pedic', site: null, heading: 'Snooze-o-Pedic® Mattresses', logos: ['Snooze-O-Pedic logo'] },
+  { name: 'Helix', page: '/helix', site: 'https://helixsleep.com/', logos: ['Helix logo'] },
 ];
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, (c) => BS + c);
 
@@ -71,7 +74,7 @@ const marquee = (b, logo) => {
 };
 
 const JOBS = BRANDS.flatMap((b) => [
-  ...(b.site ? [{ file: 'app/(en)/mattresses/content.ts', fix: headings(b), what: `${b.name} heading links`, page: b.page }] : []),
+  ...(b.site ? [{ file: 'app/(en)/mattresses/content.ts', fix: headings(b), what: `${b.name} heading links`, page: b.page, shared: true }] : []),
   ...(b.heading ? [{ file: 'app/(en)/mattresses/content.ts', fix: headingPlain(b), what: `${b.name} plain headings`, page: b.page }] : []),
   ...b.logos.map((logo) => ({ file: 'app/(en)/content.ts', fix: marquee(b, logo), what: `${b.name} marquee logos (${logo})`, page: b.page })),
 ]);
@@ -96,7 +99,7 @@ JOBS.push(...PILLOW_LINES.map((l) => ({ file: l.file, fix: pillowLine(l), what: 
 const refCount = (nodes, i) => nodes.reduce((c, n) => c + (Array.isArray(n) ? n.filter((v) => v === i).length : n && typeof n === 'object' ? Object.values(n).filter((v) => v === i).length : 0), 0);
 
 let changed = 0;
-for (const { file: f, fix, what, page } of JOBS) {
+for (const { file: f, fix, what, page, shared } of JOBS) {
   const file = path.join(ROOT, f); const s = fs.readFileSync(file, 'utf8');
   const bodyM = s.match(/export const BODY_HTML = ("[\s\S]*");\s*$/); if (!bodyM) { console.log(`${f}: no BODY_HTML`); continue; }
   const body = JSON.parse(bodyM[1]);
@@ -110,7 +113,8 @@ for (const { file: f, fix, what, page } of JOBS) {
       const v = fix(nodes[i], inPayload);
       if (v === nodes[i]) continue;
       const refs = refCount(nodes, i);
-      if (refs !== 1) throw new Error(`${f}: ${what}: payload node ${i} is referred to ${refs} times; not changed`);
+      if (refs !== 1 && !shared) throw new Error(`${f}: ${what}: payload node ${i} is referred to ${refs} times; not changed`);
+      if (refs !== 1) console.log(`${f}: ${what}: payload node ${i} is shared by ${refs} nodes (the desktop and mobile copies of the heading): changed for both`);
       nodes[i] = v; touched = true;
     }
     if (touched) payload = pm[1] + escapeJsonForScript(JSON.stringify(nodes)) + pm[3];
