@@ -1033,3 +1033,24 @@ test('Helix on /mattresses and the home marquee: the heading links (desktop + mo
   const es = page('app/es/mattresses/content.ts');
   assert.ok(!es.includes('href="/helix"'), 'the Spanish page keeps its vendor link');
 });
+
+test('Helix "Proven Better Sleep" motion: the counts end on the template\'s exact texts, the arcs on their delivered dash values; opacity/transform/dash only, reduced motion respected, template untouched', async () => {
+  const { parseStat, statAt, dashValue, easeOut } = await import('../components/brand-pages/helix/motion-text.ts');
+  const texts = [...HX.template.matchAll(/<span class="hx-gauge__num">([^<]*)<\/span>|<div class="hx-ring">.*?<span>([^<]*)<\/span>/g)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(texts, ['82%', '+39', '+25']);
+  for (const t of texts) { const s = parseStat(t)!; assert.ok(s, t); assert.equal(statAt(s, 1), t); assert.equal(statAt(s, 0), t.replace(/\d+/, '0')); assert.equal(statAt(s, 0.5), t.replace(/\d+/, String(Math.round(s.value / 2)))); }
+  assert.equal(parseStat('Improved Sleep Quality'), null);
+  assert.deepEqual([...HX.template.matchAll(/stroke-dasharray="([^"]+)"/g)].map((m) => dashValue(m[1])), [82, 65, 42]);
+  assert.equal((HX.template.match(/pathLength="100"[^>]*stroke-dasharray="/g) || []).length, 3, 'every filled arc has pathLength 100 (the offset runs in the same units)');
+  assert.equal(easeOut(0), 0); assert.equal(easeOut(1), 1); assert.ok(easeOut(0.5) > 0.5);
+  const src = readFileSync(new URL('../components/brand-pages/helix/Motion.tsx', import.meta.url), 'utf8');
+  assert.match(src, /^'use client';/);
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  assert.match(src, /IntersectionObserver/);
+  assert.match(src, /n\.el\.textContent = n\.text/, 'the original text comes back');
+  assert.doesNotMatch(src.replace(/\/\*[\s\S]*?\*\//g, ''), /\b(width|height|margin|padding|top|left)\s*[:=]/, 'nothing that moves the layout');
+  const parts = readFileSync(new URL('../components/brand-pages/helix/index.tsx', import.meta.url), 'utf8');
+  assert.match(parts, /Scripts: \(\{ brand \}\) => <HelixMotion wrapperClass=\{brand\.site\.wrapper_class\} \/>/);
+  // the delivered files stay as delivered
+  assert.equal(createHash('sha1').update(lf(HX.template)).digest('hex'), createHash('sha1').update(lf(readFileSync('D:/Snooze Site/Brand-Pages/Helix/package/snooze-local-pages/brands/helix/template.html', 'utf8'))).digest('hex'));
+});
