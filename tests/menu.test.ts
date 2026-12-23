@@ -46,7 +46,7 @@ test('Brands column: every live brand has a logo file in public/brands/logos/, t
     // the example feed predates the Snooze-o-Pedic and Bedgear Brands rows (added to the Offer Calendar 2026-11-24 and
     // 2026-12-08: logo_file /brands/logos/snooze-o-pedic.png and /brands/logos/bedgear.png, the files shipped in the packages)
     if (feedLogo.has(b.name)) assert.equal(b.logo, feedLogo.get(b.name), `${b.key}: the feed's logo file`);
-    else assert.ok(['snooze-o-pedic', 'bedgear'].includes(b.key), b.key);
+    else assert.ok(['snooze-o-pedic', 'bedgear', 'orion-sleep-system'].includes(b.key), b.key); // Orion's Brands row was added 2026-12-22 (logo /brands/logos/orion.svg)
   }
   // registry order = menu order
   assert.deepEqual(LIVE_BRANDS.map((b) => b.key), BRAND_LIST.filter((b) => b.live).sort((a, b) => a.order - b.order).map((b) => b.key));

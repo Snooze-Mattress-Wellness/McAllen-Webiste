@@ -25,6 +25,8 @@ export const PAGE: ContentPage = {
           { h3: 'Tempur-Pedic', paragraphs: ['Tempur-Pedic’s cooling models bring the brand’s all-night cooling technology to its contouring foam, for sleepers who want the Tempur feel without the warmth.'] },
           { h3: 'Spring Air Copper Collection', paragraphs: ['The Copper Collection by Spring Air pairs copper-infused comfort layers with a supportive core; copper is used in bedding for its ability to conduct heat away from the body.'] },
           { h3: 'Hybrids and innersprings', paragraphs: ['Hybrids from Sealy, Stearns & Foster, Beautyrest, Helix and King Koil put comfort layers over pocketed coils, so air circulates through the core instead of being trapped under you.'] },
+          // the Orion Sleep System (December 23, 2026): Orion's own product wording (brand.json carries / visit_intro); the first mention links /orion-sleep-system (components/ContentPage.tsx)
+          { h3: 'Orion Sleep System', paragraphs: ['Keep the mattress you love and add the Orion Sleep System: a Smart Cover and Control Tower that cool or warm each side of the bed, from 50°F to 113°F. The Orion Sleep System is on the floor so you can feel it before you decide.'] },
         ] },
         { h2: 'Cooling is only half the fitting', paragraphs: [
           'A cool mattress that does not support you is still the wrong mattress. The Dream Mapping bed records your pressure points in about five minutes, and the Sleep Coach shows you the cooling models that also match your map, in the comfort level the map calls for. Pair the mattress with breathable sheets and a pillow chosen for your sleep position, both on the McAllen floor, and the whole bed sleeps cooler.',

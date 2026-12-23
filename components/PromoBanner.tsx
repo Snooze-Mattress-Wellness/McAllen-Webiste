@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { bannerClickEvent } from '@/lib/banner-events';
 import styles from './PromoBanner.module.css';
 
 /* Promo banners from the banner manager (November 11, 2026): a separate dashboard decides which banners each store
@@ -17,7 +18,10 @@ import styles from './PromoBanner.module.css';
    second time would clear the slot and refetch) and only loads + mounts the embed itself when the deferred script
    never arrived; destroy() runs on unmount either way, and a load that finishes after unmount is ignored. The API
    base is passed explicitly: the script would otherwise take it from the <script> tag it was loaded by. Mounted on
-   the home pages only (/ and /es), full-bleed directly under the announcement ticker. */
+   the home pages only (/ and /es), full-bleed directly under the announcement ticker.
+   Clicks (December 23, 2026): the embed pushes no event, so a click on a slide's link (the <a> inside its Shadow DOM:
+   click events are composed, so they reach the host) pushes select_promotion to the dataLayer (lib/banner-events.ts;
+   the Orion banner reports promotion_id "orion-banner" and brand "Orion Sleep System"). */
 const EMBED_ORIGIN = 'https://snooze-banner-self.vercel.app';
 const EMBED_SRC = `${EMBED_ORIGIN}/embed.js`;
 const IMAGE_ORIGIN = 'https://gfpw6bkqb3wzayp0.public.blob.vercel-storage.com'; // the banner app's image store (Vercel Blob)
@@ -74,7 +78,14 @@ export function PromoBanner({ site = 'mcallen' }: { site?: string }) {
         })
         .catch(() => { /* the script did not load: the slot stays empty, nothing else on the page is affected */ });
     }
-    return () => { cancelled = true; handle?.destroy(); delete host.__snzBanner; };
+    const onClick = (e: MouseEvent) => {
+      const a = e.composedPath().find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement);
+      if (!a || !host.contains(a.getRootNode() instanceof ShadowRoot ? (a.getRootNode() as ShadowRoot).host : a)) return;
+      const ev = bannerClickEvent(a.getAttribute('href'), a.querySelector('img')?.getAttribute('alt'));
+      if (ev) ((window as Window & { dataLayer?: unknown[] }).dataLayer ||= []).push(ev);
+    };
+    host.addEventListener('click', onClick);
+    return () => { cancelled = true; host.removeEventListener('click', onClick); handle?.destroy(); delete host.__snzBanner; };
   }, [site]);
 
   return (

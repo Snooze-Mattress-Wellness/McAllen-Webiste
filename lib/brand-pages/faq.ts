@@ -4,7 +4,9 @@
    The questions and their order are the package's (tools/build-page.mjs): where to try the brand (the store's address,
    hours and phone), which model is right (brand.json faq_right_for_me), whether Dream Mapping is free, the offers' own
    questions (always_on[].faq, "{brand}" replaced by the brand name, in feed order), and which nearby towns the store
-   serves; then any questions the store adds (location config brand_pages.<key>.extra_faq). */
+   serves; then any questions the store adds (location config brand_pages.<key>.extra_faq). A brand's own questions
+   (brand.json extra_faq; the Orion package, December 22, 2026) sit after the two brand questions ("after_brand") or
+   after the offers' questions ("after_offers"), as tools/build-page.mjs places them. */
 import type { AlwaysOnOffer, BrandJson, BrandLocation, FaqEntry, Segment } from './types.ts';
 
 /** "{brand}" in a feed FAQ (the Offer Calendar writes "Do you offer financing on {brand} mattresses?") → the brand name. */
@@ -25,6 +27,10 @@ const fillPlace = (text: string, l: BrandLocation) => text.replace(/\{city\}/g, 
 /** A feed FAQ's "{brand} mattresses" → "{brand} <product_plural>" for a brand that isn't a mattress (Bedgear: "products") */
 export const pluralize = (text: string, productPlural?: string) => (productPlural ? text.replace(/\{brand\} mattresses/g, `{brand} ${productPlural}`) : text);
 
+/** brand.json extra_faq at a position, {brand} and {city}/{state} filled (tools/build-page.mjs extraFaq) */
+const extraFaq = (brand: BrandJson, l: BrandLocation, position: 'after_brand' | 'after_offers'): FaqEntry[] =>
+  (brand.extra_faq || []).filter((f) => (f.position || 'after_brand') === position).map((f) => ({ question: fillPlace(fillBrand(f.q, brand.name), l), answer: fillPlace(fillBrand(f.a, brand.name), l) }));
+
 /** The page's FAQ for a brand at this store, given the store's always-on offers (Promo.selectAlwaysOn, already without
     the brand's hide_always_on offers). */
 export function brandFaq(brand: BrandJson, l: BrandLocation, offers: readonly AlwaysOnOffer[]): FaqEntry[] {
@@ -42,8 +48,10 @@ export function brandFaq(brand: BrandJson, l: BrandLocation, offers: readonly Al
       answer: brand.faq_right_for_me,
       ...(brand.faq_right_for_me.includes('Dream Mapping,') ? { links: [{ text: 'Dream Mapping', href: l.links.dream_mapping }] } : {}),
     },
+    ...extraFaq(brand, l, 'after_brand'),
     { question: 'Is Dream Mapping free?', answer: 'Yes. Dream Mapping is always free and no purchase is needed. Every guest gets the same fitting, whatever they plan to spend.' },
     ...offers.flatMap((o) => (o.faq ? [{ question: fillBrand(pluralize(o.faq.q, brand.product_plural), brand.name), answer: fillBrand(pluralize(o.faq.a, brand.product_plural), brand.name) }] : [])),
+    ...extraFaq(brand, l, 'after_offers'),
     ...(towns.length
       ? [{ question: `Do you serve ${listAnd(towns)}?`, answer: `Yes. Our ${l.city} store also serves shoppers from ${listAnd(towns)}.`, links: l.nearby.map((n) => ({ text: n.name, href: n.path })) }]
       : []),

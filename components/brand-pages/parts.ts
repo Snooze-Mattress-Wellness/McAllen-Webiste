@@ -11,6 +11,7 @@ import { KING_KOIL_PARTS } from './king-koil';
 import { SNOOZE_O_PEDIC_PARTS } from './snooze-o-pedic';
 import { BEDGEAR_PARTS } from './bedgear';
 import { HELIX_PARTS } from './helix';
+import { ORION_PARTS } from './orion-sleep-system';
 
 export const BRAND_PARTS: Readonly<Record<BrandKey, BrandParts>> = {
   'tempur-pedic': TEMPUR_PEDIC_PARTS,
@@ -23,4 +24,5 @@ export const BRAND_PARTS: Readonly<Record<BrandKey, BrandParts>> = {
   'snooze-o-pedic': SNOOZE_O_PEDIC_PARTS,
   bedgear: BEDGEAR_PARTS,
   helix: HELIX_PARTS,
+  'orion-sleep-system': ORION_PARTS,
 };

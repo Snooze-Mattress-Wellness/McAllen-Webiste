@@ -108,6 +108,20 @@ const SITE: Readonly<Record<BrandKey, BrandSite>> = {
       cta_sections: [['hero', '.hx-hero'], ['visit', '.snz-visit'], ['promo', '.snz-promo'], ['product', '.hx-models'], ['why', '.snz-why'], ['faq', '.snz-faq']],
     },
   },
+  'orion-sleep-system': {
+    wrapper_class: 'orion-wrapper',
+    promo_slot: 'orion_promo',
+    // js/orion.js attaches one click listener to the document and guards a second run: loaded once per document
+    scripts_once: true,
+    tracking: {
+      // the brand's buttons (.or-btn: the hero pair, the visit section's, "Ask a Sleep Coach" under the sleep test, the
+      // why-buy section's), the offer buttons (.snz-btn) and the links inside the FAQ answers (ORION.md step 9:
+      // cta_section hero / visit / sleep_test / why)
+      cta_selector: 'a.or-btn, a.snz-btn, .snz-faq details a',
+      cta_sections: [['hero', '.or-hero'], ['visit', '.or-visit'], ['promo', '.snz-promo'], ['sleep_test', '[aria-labelledby="or-test-h"]'], ['why', '.or-why'], ['faq', '.snz-faq']],
+      brand: 'Orion Sleep System',
+    },
+  },
 };
 
 const brand = (key: BrandKey): BrandConfig => ({ key, json: brandJson<BrandJson>(key), template: brandTemplate(key), site: SITE[key] });
@@ -123,6 +137,7 @@ export const BRANDS: Readonly<Record<BrandKey, BrandConfig>> = {
   'snooze-o-pedic': brand('snooze-o-pedic'),
   bedgear: brand('bedgear'),
   helix: brand('helix'),
+  'orion-sleep-system': brand('orion-sleep-system'),
 };
 
 export { BRAND_KEYS, BRAND_PAGE_PATHS, LIVE_BRANDS } from './brand-list.ts';

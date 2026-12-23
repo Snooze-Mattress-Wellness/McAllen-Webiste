@@ -43,7 +43,12 @@ const BRANDS = [
   { name: 'King Koil', page: '/king-koil', site: 'https://www.kingkoil.com/', logos: ['FLOWT by King Koil logo', 'Snooze Handcrafted by King Koil logo'] },
   { name: 'Snooze-o-Pedic', page: '/snooze-o-pedic', site: null, heading: 'Snooze-o-Pedic® Mattresses', logos: ['Snooze-O-Pedic logo'] },
   { name: 'Helix', page: '/helix', site: 'https://helixsleep.com/', logos: ['Helix logo'] },
+  // not a mattress: no /mattresses heading; the marquee logo (scripts/logo-marquee-patch.mjs EXTRA); seven stores only
+  { name: 'Orion Sleep System', page: '/orion-sleep-system', site: null, logos: ['Orion Sleep System logo'], only_stores: JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand-pages/brands/orion-sleep-system/brand.json'), 'utf8')).only_stores },
 ];
+/* a brand sold at some stores only (brand.json only_stores) gets its links on this site only when the site's store is listed */
+const STORE_ID = (fs.readFileSync(path.join(ROOT, 'lib/location.ts'), 'utf8').match(/store_id: '([\w-]+)'/) || [])[1];
+const SOLD = BRANDS.filter((b) => !b.only_stores || b.only_stores.includes(STORE_ID));
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, (c) => BS + c);
 
 /* /mattresses: the heading link to the brand's site -> the brand page, same tab */
@@ -73,7 +78,7 @@ const marquee = (b, logo) => {
   };
 };
 
-const JOBS = BRANDS.flatMap((b) => [
+const JOBS = SOLD.flatMap((b) => [
   ...(b.site ? [{ file: 'app/(en)/mattresses/content.ts', fix: headings(b), what: `${b.name} heading links`, page: b.page, shared: true }] : []),
   ...(b.heading ? [{ file: 'app/(en)/mattresses/content.ts', fix: headingPlain(b), what: `${b.name} plain headings`, page: b.page }] : []),
   ...b.logos.map((logo) => ({ file: 'app/(en)/content.ts', fix: marquee(b, logo), what: `${b.name} marquee logos (${logo})`, page: b.page })),

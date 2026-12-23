@@ -4,6 +4,7 @@ import type { BlogLocale } from '@/lib/blog-posts';
 import { getBlogState, type BlogState } from '@/lib/blog-cms';
 import { blogPostsInOrder, postLanguages } from '@/lib/blog-list';
 import LASTMOD from '@/lib/lastmod.json';
+import { ALL_BRAND_PATHS, BRAND_PAGE_PATHS } from '@/lib/brand-pages/brand-list';
 import { SITE_URL } from '@/lib/schema';
 
 /* sitemap.xml: the site's only sitemap, built automatically. There is no list of pages to keep up to date.
@@ -63,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!r.sitemap) continue;
     if (isShop(r.path) && !SHOP_ENABLED) continue;
     if (isBlogIndex(r.path) && !state.settings.blog_enabled) continue;
+    if (ALL_BRAND_PATHS.includes(r.path) && !BRAND_PAGE_PATHS.includes(r.path)) continue; // a brand this store doesn't sell (brand.json only_stores): its route answers 404
     if (!r.dynamic) {
       const lastModified = (LASTMOD as Record<string, string>)[r.path];
       entries.push({ path: r.path, ...(lastModified ? { lastModified } : {}), twin: twinOf(r.path) });

@@ -148,6 +148,15 @@ export type BrandJson = {
   /** always-on offer ids this brand page leaves out: the Why Buy tiles, their FAQs and the tiles div's
       data-snz-exclude (default [] = every always-on offer) */
   hide_always_on?: string[];
+  /* Optional options (the Orion package, December 22, 2026: tools/build-page.mjs "only_stores" and "extraFaq", ORION.md
+     "Shared change"). Both optional; a brand that sets neither renders exactly as before. */
+  /** the store_ids that sell this brand (default: every store). A site whose store isn't listed answers 404 for the
+      route and leaves the brand out of its menu, footer, home brand carousel, sitemap and llms.txt */
+  only_stores?: string[];
+  /** the brand's own FAQ entries: "after_brand" (default) right after the two brand questions, "after_offers" after the
+      feed's offer questions and before the nearby-towns question; {brand} and {city} are filled; in the visible FAQ and
+      the FAQPage JSON-LD like every other question */
+  extra_faq?: { q: string; a: string; position?: 'after_brand' | 'after_offers' }[];
 };
 
 /** How this site renders a brand: what brand.json doesn't say. */
@@ -156,9 +165,18 @@ export type BrandSite = {
   wrapper_class: string;
   /** GA4 creative_slot of the promo block */
   promo_slot: string;
+  /** load the brand's own browser scripts once per document (a script that attaches to the document and guards a
+      second run, the Orion Sleep System's js/orion.js) instead of running them again on every mount */
+  scripts_once?: boolean;
   /** dataLayer events (components/brand-pages/BrandTracking.tsx): what counts as a CTA, and the section each CTA
       reports (the first entry whose selector contains the CTA wins) */
-  tracking: { cta_selector: string; cta_sections: readonly (readonly [section: string, selector: string])[] };
+  tracking: {
+    cta_selector: string;
+    cta_sections: readonly (readonly [section: string, selector: string])[];
+    /** the events' brand value (default: brand.json vendor, the feed's spelling; the Orion Sleep System reports its full
+        name, ORION.md step 9) */
+    brand?: string;
+  };
   /** a brand.json styles entry -> the file this site serves instead (e.g. our scoped Swiper CSS) */
   style_paths?: Readonly<Record<string, string>>;
   /** this site's own stylesheets for the brand, loaded right after brand.json's styles on that route only: containment

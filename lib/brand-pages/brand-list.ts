@@ -10,7 +10,11 @@
    logo: the brand's logo file under public/brands/logos/ (the Sales package's logo set, the same files the Offer
    Calendar feed names in brands[].logo_file), shown as a tile in the desktop Products menu's Brands column
    (components/SiteHeader.tsx; mega-menu brief, November 24, 2026). A live brand without one is shown as its name. */
-export type BrandListEntry = { key: string; name: string; path: string; order: number; live: boolean; logo?: string };
+import { BRAND_PAGE_LOCATION } from '../location.ts';
+
+/** only_stores: brand.json's list for a brand sold at some stores only (the Orion Sleep System, December 23, 2026); no
+    list = every store. Kept equal to the brand.json copy by a test. */
+export type BrandListEntry = { key: string; name: string; path: string; order: number; live: boolean; logo?: string; only_stores?: readonly string[] };
 
 export const BRAND_LIST = [
   { key: 'tempur-pedic', name: 'Tempur-Pedic', path: '/tempur-pedic', order: 1, live: true, logo: '/brands/logos/tempur-pedic.svg' },
@@ -25,6 +29,8 @@ export const BRAND_LIST = [
   { key: 'bedgear', name: 'Bedgear', path: '/bedgear', order: 9, live: true, logo: '/brands/logos/bedgear.png' },
   // the Midnight Luxe, Twilight Luxe and Midnight Elite hybrids (Helix brief, December 21, 2026)
   { key: 'helix', name: 'Helix', path: '/helix', order: 10, live: true, logo: '/brands/logos/helix.svg' },
+  // a Smart Cover + Control Tower, not a mattress; sold at seven stores (Orion brief, December 23, 2026)
+  { key: 'orion-sleep-system', name: 'Orion Sleep System', path: '/orion-sleep-system', order: 11, live: true, logo: '/brands/logos/orion.svg', only_stores: ['mcallen', 'rockwall', 'san-antonio', 'albuquerque', 'chesterfield', 'indianapolis', 'troy'] },
 ] as const satisfies readonly BrandListEntry[];
 
 type LiveEntry = Extract<(typeof BRAND_LIST)[number], { live: true }>;
@@ -32,10 +38,17 @@ type LiveEntry = Extract<(typeof BRAND_LIST)[number], { live: true }>;
 /** A live (built) brand page's key: its folder name. */
 export type BrandKey = LiveEntry['key'];
 
-/** The live brand pages, in menu order (the "Our Brands" group, the footer, llms.txt). */
-export const LIVE_BRANDS: readonly LiveEntry[] = BRAND_LIST.filter((b): b is LiveEntry => b.live).sort((a, b) => a.order - b.order);
+/** Whether a brand with this only_stores list is sold at a store (no list = everywhere). */
+export const brandSoldAt = (onlyStores: readonly string[] | undefined, storeId: string): boolean => !onlyStores || onlyStores.includes(storeId);
+const onlyStoresOf = (b: BrandListEntry | (typeof BRAND_LIST)[number]): readonly string[] | undefined => ('only_stores' in b ? b.only_stores : undefined);
+/** Whether this site's store sells the brand: a brand that isn't is left out of every list below and its route 404s. */
+export const brandSoldHere = (key: BrandKey): boolean => brandSoldAt(onlyStoresOf(BRAND_LIST.find((b) => b.key === key) as BrandListEntry), BRAND_PAGE_LOCATION.store_id);
+
+/** The live brand pages this store sells, in menu order (the "Our Brands" group, the footer, llms.txt). */
+export const LIVE_BRANDS: readonly LiveEntry[] = BRAND_LIST.filter((b): b is LiveEntry => b.live && brandSoldAt(onlyStoresOf(b), BRAND_PAGE_LOCATION.store_id)).sort((a, b) => a.order - b.order);
 export const BRAND_KEYS: readonly BrandKey[] = LIVE_BRANDS.map((b) => b.key);
-/** ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix'] */
+/** ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix', '/orion-sleep-system'] (here; a brand not sold at this store is left out) */
 export const BRAND_PAGE_PATHS: readonly string[] = LIVE_BRANDS.map((b) => b.path);
-/** Every listed brand page's path, live or planned (POST /api/revalidate accepts these). */
+/** Every listed brand page's path, live or planned, sold here or not (POST /api/revalidate accepts these; app/sitemap.ts
+    skips the ones not in BRAND_PAGE_PATHS). */
 export const ALL_BRAND_PATHS: readonly string[] = BRAND_LIST.map((b) => b.path);

@@ -1,0 +1,19 @@
+/* orion.css (copied unchanged) names its fonts in two variables on the wrapper:
+     --or-display: Poppins, "Helvetica Neue", Arial, sans-serif;
+     --or-body: Montserrat, "Helvetica Neue", Arial, sans-serif;
+   next/font/local serves both under their own family names (components/brand-pages/orion-sleep-system/font.ts,
+   --font-orion-display and --font-orion-body), so the variables point at those, with the same fallbacks. The outer div
+   carries this class; the selector is more specific than the vendor's ".orion-wrapper" rule, whatever the load order. */
+.fonts :global(.orion-wrapper) {
+  --or-display: var(--font-orion-display), "Helvetica Neue", Arial, sans-serif;
+  --or-body: var(--font-orion-body), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* In-page links: the hero buttons jump to #visit and #how (and "Ask a Sleep Coach" to #visit). McAllen's sticky header
+   is 84px tall when scrolled (69px at 1024px and below; measured), and html scroll-padding-top in overrides/global.css
+   (96px / 80px) already clears it. A target's scroll-margin-top adds to that padding: orion.css gives every [id] 90px
+   (ORION.md step 6, written for a site without scroll padding), which would land them 102px below the header. 0 lands
+   each one 12px (11px) below the header, like the rest of the site's anchors and the Bedgear and Helix pages. */
+.fonts :global(.orion-wrapper) :global([id]) {
+  scroll-margin-top: 0;
+}
