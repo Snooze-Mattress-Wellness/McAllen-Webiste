@@ -14,7 +14,7 @@ import { BLOG_AUTHOR } from '@/lib/blog-author';
 import styles from '@/components/blog/blog.module.css';
 import { getBlogState, getCmsPost, getCmsRedirects, type BlogState, type CmsPost } from '@/lib/blog-cms';
 import { blogPosts, blogPostsInOrder, cmsCard, postLanguages, relatedCards, type BlogCard } from '@/lib/blog-list';
-import { isHidden } from '@/lib/blog-rules';
+import { isHidden, isNoindex } from '@/lib/blog-rules';
 import { altBlogPath, getPost, type BlogCategory, type BlogPost } from '@/lib/blog-posts';
 import { localizeHref, ui, type Locale } from '@/lib/i18n';
 import { ORG_ID } from '@/lib/schema';
@@ -227,6 +227,8 @@ export async function postMetadata(slug: string, locale: Locale): Promise<Metada
       },
       twitter: { card: 'summary_large_image', title, description, ...(card.image ? { images: [card.image.src] } : {}) },
       icons: { icon: FAVICON },
+      // marked noindex in the Blog Manager (contract c7622d2 §10): <meta name="robots" content="noindex">; the middleware adds the header
+      ...(isNoindex(r.state.vis, { lang: locale, slug, postId: row.post_id }) ? { robots: 'noindex' } : {}),
     };
   }
   if (r.kind !== 'repo') return r.kind === 'none' ? {} : { robots: { index: false, follow: true } };
@@ -252,6 +254,8 @@ export async function postMetadata(slug: string, locale: Locale): Promise<Metada
     },
     twitter: { card: 'summary_large_image', title: post.metaTitle, description: post.metaDescription, images: [post.featured.src] },
     icons: { icon: FAVICON },
+    // a repo post marked noindex in the Blog Manager (contract c7622d2 §10)
+    ...(isNoindex(r.state.vis, { lang: locale, slug }) ? { robots: 'noindex' } : {}),
   };
 }
 

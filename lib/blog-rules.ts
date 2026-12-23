@@ -12,6 +12,11 @@ export type Visibility = {
   in_nav: boolean;
   nav_order: number | null;
   published_on: string | null;
+  /** last change (contract c7622d2; informational) */
+  updated_at?: string;
+  /** true: serve the post page (both languages) with <meta name="robots" content="noindex"> and X-Robots-Tag: noindex;
+      nothing else changes (contract c7622d2 §10; used for test posts). Missing on older rows = false. */
+  noindex?: boolean;
 };
 export type BlogSettings = { blog_enabled: boolean; nav_max_items: number | null };
 export type Page = { lang: 'en' | 'es'; slug: string; postId?: string };
@@ -64,6 +69,19 @@ export function blogRequest(pathname: string): { es: boolean; slug: string | nul
 }
 
 /** Where a blog request goes under these settings: a 307 target (with noindex), or null to serve it. */
+/** The post page is served but must not be indexed (contract §10 noindex): the page's own metadata says noindex and the
+    middleware adds X-Robots-Tag: noindex to the response. Index, menu, footer and sitemap are unchanged. */
+export const isNoindex = (vis: Visibility[], p: Page): boolean => rowFor(vis, p)?.noindex ?? false;
+
+/** Whether a request path is a post page that must carry X-Robots-Tag: noindex (middleware; false for the index pages,
+    for redirects and for a blog that is off, which are handled by blogRedirectFor). */
+export function blogNoindexFor(pathname: string, vis: Visibility[], settings: BlogSettings): boolean {
+  const r = blogRequest(pathname);
+  if (!r || !r.slug || !settings.blog_enabled) return false;
+  const page = { lang: r.es ? ('es' as const) : ('en' as const), slug: r.slug };
+  return !isHidden(vis, page) && isNoindex(vis, page);
+}
+
 export function blogRedirectFor(pathname: string, vis: Visibility[], settings: BlogSettings): string | null {
   const r = blogRequest(pathname);
   if (!r) return null;
