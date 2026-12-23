@@ -128,6 +128,7 @@ export const BRAND_PAGE_LOCATION = {
     'snooze-o-pedic': { page_path: '/snooze-o-pedic', asset_base: '/brands/snooze-o-pedic/' },
     bedgear: { page_path: '/bedgear', asset_base: '/brands/bedgear/' },
     helix: { page_path: '/helix', asset_base: '/brands/helix/' },
+    'orion-sleep-system': { page_path: '/orion-sleep-system', asset_base: '/brands/orion-sleep-system/' },
   },
 } satisfies Omit<BrandLocation, 'schema_ids' | 'site_icon'>;
 

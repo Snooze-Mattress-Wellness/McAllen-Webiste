@@ -1,5 +1,6 @@
 import { Faq } from '@/components/blog/Faq';
 import { Rich, plain } from '@/components/blog/Rich';
+import { BRAND_PAGE_PATHS } from '@/lib/brand-pages/brand-list';
 import { CheckItem, Icon, iconFor } from '@/components/icons';
 import { PageSchema } from '@/components/PageSchema';
 import { SizeTypeGrid } from '@/components/SizeTypeGrid';
@@ -33,15 +34,18 @@ const STEARNS_FOSTER = { phrase: 'Stearns & Foster', href: '/stearns-foster' };
 const COPPER = { phrase: 'Copper by Spring Air', href: '/copper-by-spring-air' };
 const KING_KOIL = { phrase: 'King Koil', href: '/king-koil' };
 const SNOOZE_O_PEDIC = { phrase: 'Snooze-O-Pedic', href: '/snooze-o-pedic' };
+// the Orion Sleep System (December 23, 2026): named once on /cooling-mattresses (lib/pages/cooling-mattresses.ts); a brand
+// this store doesn't sell (brand.json only_stores) is not linked (the filter below)
+const ORION = { phrase: 'Orion Sleep System', href: '/orion-sleep-system' };
 const BRAND_PAGE_MENTIONS: Record<string, readonly { phrase: string; href: string }[]> = {
-  '/cooling-mattresses': [TEMPUR_PEDIC, BEAUTYREST, SEALY, STEARNS_FOSTER, { ...COPPER, phrase: 'Copper Collection by Spring Air' }, KING_KOIL],
+  '/cooling-mattresses': [TEMPUR_PEDIC, BEAUTYREST, SEALY, STEARNS_FOSTER, { ...COPPER, phrase: 'Copper Collection by Spring Air' }, KING_KOIL, ORION],
   '/memory-foam-mattresses': [TEMPUR_PEDIC, SNOOZE_O_PEDIC],
   '/mattress-store-edinburg': [TEMPUR_PEDIC, BEAUTYREST, SERTA, SEALY, STEARNS_FOSTER, KING_KOIL, COPPER, SNOOZE_O_PEDIC],
   '/mattress-store-mission': [TEMPUR_PEDIC, BEAUTYREST, SERTA, SEALY, STEARNS_FOSTER, KING_KOIL, COPPER, SNOOZE_O_PEDIC],
   '/mattress-store-pharr': [TEMPUR_PEDIC, BEAUTYREST, SERTA, SEALY, STEARNS_FOSTER, KING_KOIL, COPPER, SNOOZE_O_PEDIC],
 };
 function withBrandPageLink(c: PageCopy, slug: string, locale: Locale): PageCopy {
-  const mentions = locale === 'en' ? BRAND_PAGE_MENTIONS[slug] || [] : [];
+  const mentions = (locale === 'en' ? BRAND_PAGE_MENTIONS[slug] || [] : []).filter((m) => BRAND_PAGE_PATHS.includes(m.href));
   return mentions.reduce((copy, m) => withFirstMentionLink(copy, m.phrase, m.href), c);
 }
 

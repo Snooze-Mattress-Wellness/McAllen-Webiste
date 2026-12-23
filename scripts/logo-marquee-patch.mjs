@@ -9,7 +9,9 @@
  *   - the logos in the order of the client's lineup (LINEUP = lib/brands.json, November 4, 2026), alt text "<Brand> logo"
  *     ("Logotipo de <Brand>" on /es);
  *   - the logos the client dropped for this location (DROPPED, November 4, 2026) leave both copies of the strip;
- *   - the second (loop) copy of the strip uses the same URLs as the first, so the browser makes one request per logo.
+ *   - the second (loop) copy of the strip uses the same URLs as the first, so the browser makes one request per logo;
+ *   - after the lineup, the brands with a logo file of their own (EXTRA: the Orion Sleep System, December 23, 2026, on the
+ *     stores that sell it), the same box, lazy and with their alt text.
  *   node scripts/logo-marquee-patch.mjs            (npm run marquee)   — after `npm run convert`
  *   node scripts/logo-marquee-patch.mjs --check                        — report only
  */
@@ -45,6 +47,15 @@ const LOGO = {
 const LINEUP = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brands.json'), 'utf8')).mattressBrands;
 for (const b of LINEUP) if (!LOGO[b]) throw new Error(`no logo for ${b}`);
 const BRANDS = Object.fromEntries(LINEUP.map((name) => [LOGO[name], { name }])); // media id -> brand
+/* brands with a logo file of their own in the repo, shown after the lineup (the Orion Sleep System, December 23, 2026: a
+   Smart Cover + Control Tower, not a mattress, so not in lib/brands.json). brand.json only_stores decides whether this
+   site's store shows it (the item is added when it is sold here, never when it isn't). */
+const STORE_ID = (fs.readFileSync(path.join(ROOT, 'lib/location.ts'), 'utf8').match(/store_id: '([\w-]+)'/) || [])[1];
+const EXTRA = [
+  { name: 'Orion Sleep System', src: '/brands/logos/orion.svg', width: 170, height: 58, only_stores: JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand-pages/brands/orion-sleep-system/brand.json'), 'utf8')).only_stores },
+].filter((e) => !e.only_stores || e.only_stores.includes(STORE_ID));
+const extraAlt = (e, locale) => (locale === 'es' ? `Logotipo de ${e.name}` : `${e.name} logo`);
+const extraItem = (e) => `<div class="snz-logo-marquee__item"><img fetchpriority="low" src="${e.src}" width="${e.width}" height="${e.height}" alt="${extraAlt(e, 'en')}" loading="lazy" decoding="async" draggable="false" onerror="this.closest('.snz-logo-marquee__item').style.display='none'"></div>`;
 /* logos this location no longer shows (the client's decision, November 4, 2026): their item leaves both copies of the
    strip; the image file stays in public/ (the brand asset is shared) */
 const DROPPED = ['6a7f50378921ecbd9ca94ef7'];
@@ -56,9 +67,10 @@ const ITEM = /[ \t]*<div class="snz-logo-marquee__item">\s*(?:<a\b[^>]*>\s*)?<im
 function orderSets(html) {
   return html.replace(/(?:[ \t]*<div class="snz-logo-marquee__item">\s*(?:<a\b[^>]*>\s*)?<img\b[^>]*>\s*(?:<\/a>\s*)?<\/div>[ \t]*\r?\n?)+/g, (run) => {
     const items = run.match(ITEM); const byMedia = new Map(items.map((it) => [(it.match(/media\/([a-f0-9]{24})/) || [])[1], it.trim()]));
+    const bySrc = new Map(items.map((it) => [(it.match(/\bsrc="([^"]+)"/) || [])[1], it.trim()]));
     const indent = (items[0].match(/^[ \t]*/) || [''])[0]; const eol = /\r?\n$/.test(run) ? run.match(/\r?\n$/)[0] : '';
     const missing = LINEUP.filter((b) => !byMedia.has(LOGO[b])); if (missing.length) throw new Error(`strip has no logo item for ${missing.join(', ')}`);
-    return LINEUP.map((b) => indent + byMedia.get(LOGO[b])).join(eol || '\n') + eol;
+    return [...LINEUP.map((b) => indent + byMedia.get(LOGO[b])), ...EXTRA.map((e) => indent + (bySrc.get(e.src) || extraItem(e)))].join(eol || '\n') + eol;
   });
 }
 
@@ -75,7 +87,7 @@ function patchBlock(html, locale) {
   // only the strip's own logos: the /mattresses brand blocks reuse some of these media ids as builder images, which
   // image-hydration-match owns (patching them here would make the two steps undo each other)
   out = out.replace(/(<div class="snz-logo-marquee__item">\s*(?:<a\b[^>]*>\s*)?)(<img\b[^>]*>)/g, (whole, pre, tag) => {
-    const id = (tag.match(/media\/([a-f0-9]{24})/) || [])[1]; const alt = id ? altFor(id, locale) : null;
+    const id = (tag.match(/media\/([a-f0-9]{24})/) || [])[1]; const extra = EXTRA.find((e) => tag.includes(`src="${e.src}"`)); const alt = id ? altFor(id, locale) : extra ? extraAlt(extra, locale) : null;
     let t = tag.replace(/\bloading="eager"/, 'loading="lazy"');
     if (!/\bloading=/.test(t)) t = t.replace(/^<img\b/, '<img loading="lazy"');
     if (!/\bdecoding=/.test(t)) t = t.replace(/^<img\b/, '<img decoding="async"');

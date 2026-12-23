@@ -28,6 +28,7 @@ const KK = BRANDS['king-koil'];
 const SOP = BRANDS['snooze-o-pedic'];
 const BG = BRANDS.bedgear;
 const HX = BRANDS.helix;
+const OR = BRANDS['orion-sleep-system'];
 const SITE = 'https://mcallen.snoozemattresscompany.com';
 const LOC: BrandLocation = { ...BRAND_PAGE_LOCATION, schema_ids: { organization: `${SITE}/#organization`, website: `${SITE}/#website`, store: `${SITE}/#store` } };
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -51,7 +52,7 @@ const ourBody = (key: keyof typeof BRANDS, f: PromoFeed, today: string, l: Brand
 };
 
 test('registry: Tempur-Pedic from its brand.json, vendor spelled as in the feed, assets under /brands/tempur-pedic/', () => {
-  assert.deepEqual(BRAND_KEYS, ['tempur-pedic', 'beautyrest', 'serta', 'sealy', 'stearns-foster', 'copper-by-spring-air', 'king-koil', 'snooze-o-pedic', 'bedgear', 'helix']);
+  assert.deepEqual(BRAND_KEYS, ['tempur-pedic', 'beautyrest', 'serta', 'sealy', 'stearns-foster', 'copper-by-spring-air', 'king-koil', 'snooze-o-pedic', 'bedgear', 'helix', 'orion-sleep-system']);
   assert.equal(TP.json.slug, 'tempur-pedic');
   assert.equal(TP.json.vendor, 'Tempur-Pedic');
   assert.equal(TP.json.page_path, '/tempur-pedic');
@@ -647,11 +648,15 @@ test('hide_always_on (Bedgear: EVG-01, EVG-06): filtered before the Why Buy tile
   assert.ok(!/365|warranty/i.test(html), 'no mattress guarantee or warranty');
   // the browser fallback in snooze-promo.js reads the same list
   assert.deepEqual(Promo.selectAlwaysOn(f, { storeId: 'mcallen', exclude: ['EVG-01', 'EVG-06'] }).map((t: { id: string }) => t.id), ['EVG-07', 'CTD-06', 'EVG-05']);
-  for (const key of BRAND_KEYS.filter((k) => k !== 'bedgear')) {
+  for (const key of BRAND_KEYS.filter((k) => k !== 'bedgear' && k !== 'orion-sleep-system')) {
     const { tiles } = brandOffers(BRANDS[key].json, 'mcallen', f, '2026-12-08');
     assert.equal(tiles.length, 4, key);
     assert.ok(!ourBody(key, f, '2026-12-08').includes('data-snz-exclude'), key);
   }
+  // the Orion Sleep System (December 23, 2026) hides EVG-01, EVG-06, CTD-06 and EVG-05: its why-buy tiles are its own
+  // (no {{WHY}} token, so no tiles div and no data-snz-exclude); the list only keeps those offers' questions out of its FAQ
+  assert.deepEqual(brandOffers(OR.json, 'mcallen', f, '2026-12-23').tiles.map((t) => t.id), ['EVG-07']);
+  assert.ok(!ourBody('orion-sleep-system', f, '2026-12-23').includes('data-snz-exclude'));
 });
 
 test('BrandPage defaults: without the optional fields the mattress wording and the Mattresses breadcrumb stay', () => {
@@ -858,14 +863,14 @@ test('local FAQ: the package questions and answers word for word, with their lin
 test('every brand key has a page at /<key> in the location config (the language switch and GA4 rely on it)', async () => {
   const { BRAND_PAGE_PATHS, LIVE_BRANDS } = await import('../lib/brand-pages/brand-list.ts');
   for (const b of LIVE_BRANDS) assert.equal(BRAND_PAGE_LOCATION.brand_pages[b.key]?.page_path, b.path, b.key);
-  assert.deepEqual(BRAND_PAGE_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix']);
+  assert.deepEqual(BRAND_PAGE_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix', '/orion-sleep-system']);
 });
 
 test('llms.txt: the hand-written guide plus a "Brand pages" section from the registry; nothing cut off', async () => {
   const { buildLlmsTxt, llmsBrandPagesSection } = await import('../lib/brand-pages/llms.ts');
   const base = readFileSync(new URL('../lib/llms.txt', import.meta.url), 'utf8');
   const out = buildLlmsTxt(base, LOC);
-  const section = '## Brand pages\n- [Tempur-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/tempur-pedic)\n- [Beautyrest at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/beautyrest)\n- [Serta at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/serta)\n- [Sealy at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/sealy)\n- [Stearns & Foster at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/stearns-foster)\n- [Copper by Spring Air at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/copper-by-spring-air)\n- [King Koil at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/king-koil)\n- [Snooze-o-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/snooze-o-pedic)\n- [Bedgear at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/bedgear)\n- [Helix at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/helix)';
+  const section = '## Brand pages\n- [Tempur-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/tempur-pedic)\n- [Beautyrest at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/beautyrest)\n- [Serta at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/serta)\n- [Sealy at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/sealy)\n- [Stearns & Foster at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/stearns-foster)\n- [Copper by Spring Air at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/copper-by-spring-air)\n- [King Koil at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/king-koil)\n- [Snooze-o-Pedic at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/snooze-o-pedic)\n- [Bedgear at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/bedgear)\n- [Helix at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/helix)\n- [Orion Sleep System at Snooze Mattress + Wellness McAllen](https://mcallen.snoozemattresscompany.com/orion-sleep-system)';
   assert.equal(llmsBrandPagesSection(LOC), section);
   assert.ok(out.includes(`\n\n${section}\n\n## Financing and offers\n`));
   assert.ok(!out.includes('{{'));
@@ -881,8 +886,8 @@ test('llms.txt: the hand-written guide plus a "Brand pages" section from the reg
 
 test('brand list (lib/brand-pages/brand-list.ts): name, path, order, live; only live brands are linked, in order', async () => {
   const { BRAND_LIST, LIVE_BRANDS, ALL_BRAND_PATHS } = await import('../lib/brand-pages/brand-list.ts');
-  assert.deepEqual(BRAND_LIST.map((b) => [b.name, b.path, b.order, b.live]), [['Tempur-Pedic', '/tempur-pedic', 1, true], ['Beautyrest', '/beautyrest', 2, true], ['Serta', '/serta', 3, true], ['Sealy', '/sealy', 4, true], ['Stearns & Foster', '/stearns-foster', 5, true], ['Copper by Spring Air', '/copper-by-spring-air', 6, true], ['King Koil', '/king-koil', 7, true], ['Snooze-o-Pedic', '/snooze-o-pedic', 8, true], ['Bedgear', '/bedgear', 9, true], ['Helix', '/helix', 10, true]]);
-  assert.deepEqual(LIVE_BRANDS.map((b) => b.name), ['Tempur-Pedic', 'Beautyrest', 'Serta', 'Sealy', 'Stearns & Foster', 'Copper by Spring Air', 'King Koil', 'Snooze-o-Pedic', 'Bedgear', 'Helix']);
+  assert.deepEqual(BRAND_LIST.map((b) => [b.name, b.path, b.order, b.live]), [['Tempur-Pedic', '/tempur-pedic', 1, true], ['Beautyrest', '/beautyrest', 2, true], ['Serta', '/serta', 3, true], ['Sealy', '/sealy', 4, true], ['Stearns & Foster', '/stearns-foster', 5, true], ['Copper by Spring Air', '/copper-by-spring-air', 6, true], ['King Koil', '/king-koil', 7, true], ['Snooze-o-Pedic', '/snooze-o-pedic', 8, true], ['Bedgear', '/bedgear', 9, true], ['Helix', '/helix', 10, true], ['Orion Sleep System', '/orion-sleep-system', 11, true]]);
+  assert.deepEqual(LIVE_BRANDS.map((b) => b.name), ['Tempur-Pedic', 'Beautyrest', 'Serta', 'Sealy', 'Stearns & Foster', 'Copper by Spring Air', 'King Koil', 'Snooze-o-Pedic', 'Bedgear', 'Helix', 'Orion Sleep System']);
   // every live brand is built: a brand.json with the same name and path, and a store entry at its path
   for (const b of LIVE_BRANDS) {
     assert.ok(BRANDS[b.key], b.key);
@@ -891,7 +896,7 @@ test('brand list (lib/brand-pages/brand-list.ts): name, path, order, live; only 
     assert.equal(BRAND_PAGE_LOCATION.brand_pages[b.key]?.page_path, b.path);
   }
   assert.deepEqual(new Set(BRAND_LIST.map((b) => b.order)).size, BRAND_LIST.length, 'orders are unique');
-  assert.deepEqual(ALL_BRAND_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix']);
+  assert.deepEqual(ALL_BRAND_PATHS, ['/tempur-pedic', '/beautyrest', '/serta', '/sealy', '/stearns-foster', '/copper-by-spring-air', '/king-koil', '/snooze-o-pedic', '/bedgear', '/helix', '/orion-sleep-system']);
 });
 
 /* ---- Helix (Helix brief, December 21, 2026; HELIX.md) ---- */
@@ -1053,4 +1058,176 @@ test('Helix "Proven Better Sleep" motion: the counts end on the template\'s exac
   assert.match(parts, /Scripts: \(\{ brand \}\) => <HelixMotion wrapperClass=\{brand\.site\.wrapper_class\} \/>/);
   // the delivered files stay as delivered
   assert.equal(createHash('sha1').update(lf(HX.template)).digest('hex'), createHash('sha1').update(lf(readFileSync('D:/Snooze Site/Brand-Pages/Helix/package/snooze-local-pages/brands/helix/template.html', 'utf8'))).digest('hex'));
+});
+
+/* ---- Orion Sleep System (Orion brief, December 23, 2026; ORION.md) ---- */
+
+const ORION_PKG = 'D:/Snooze Site/Brand-Pages/Orion/package/snooze-local-pages/';
+const sha = (s: string) => createHash('sha1').update(lf(s)).digest('hex');
+
+test('Orion body: byte for byte the package preview mcallen-orion-sleep-system.html (example feed, December 23: no Orion offer, Orion\'s own visit and why-buy sections, seven questions)', () => {
+  assert.equal(lf(ourBody('orion-sleep-system', feed('v2-example'), '2026-12-23')), previewBody(lf(fixture('orion-sleep-system.preview.fixture.html'))));
+});
+
+test('Orion: brand.json as delivered (vendor "Orion", only_stores = the seven, extra_faq 3, hide_always_on 4, no breadcrumb), wrapper, assets, the hero preloaded, every image present, the video file, the menu logo; template, CSS and script unchanged', () => {
+  assert.equal(OR.json.slug, 'orion-sleep-system');
+  assert.equal(OR.json.name, 'Orion Sleep System');
+  assert.equal(OR.json.vendor, 'Orion');
+  assert.equal(OR.json.page_path, '/orion-sleep-system');
+  assert.deepEqual(OR.json.only_stores, ['mcallen', 'rockwall', 'san-antonio', 'albuquerque', 'chesterfield', 'indianapolis', 'troy']);
+  assert.equal(OR.json.extra_faq?.length, 3);
+  assert.deepEqual(OR.json.hide_always_on, ['EVG-01', 'EVG-06', 'CTD-06', 'EVG-05']);
+  assert.ok(!('breadcrumb' in OR.json), 'sits with the other brands under Mattresses');
+  assert.equal(OR.site.wrapper_class, 'orion-wrapper');
+  assert.equal(OR.site.promo_slot, 'orion_promo');
+  assert.ok(OR.template.includes('<div class="orion-wrapper snz-brand snz-brand--orion-sleep-system">'));
+  assert.deepEqual(OR.json.styles.map((x) => assetUrl(OR, x)), ['/brands/orion-sleep-system/css/orion.css', '/brands/shared/css/snooze-brand-local.css']);
+  assert.deepEqual(OR.json.scripts, ['{brand}js/orion.js', '{shared}js/snooze-promo.js']);
+  assert.deepEqual(brandScripts(OR), [{ src: '/brands/orion-sleep-system/js/orion.js', once: true }], 'orion.js as delivered, once per document; never snooze-promo.js');
+  assert.deepEqual((OR.json.preload_images || []).map((p) => [assetUrl(OR, p.href), p.media]), [['/brands/orion-sleep-system/img/hero.webp', '(min-width: 1px)']]);
+  assert.deepEqual(OR.json.promo_images?.default, { file: 'promo.webp', w: 1200, h: 800, alt: 'The Orion Control Tower beside a bed in a warm, wood-panelled bedroom' });
+  assert.equal(brandPage(OR, LOC).url, `${SITE}/orion-sleep-system`);
+  const files = [...new Set([...OR.template.matchAll(/\{\{brand_base\}\}img\/([\w.-]+)/g)].map((m) => m[1]))].concat(Object.values(OR.json.promo_images || {}).map((i) => i.file), 'og-image.jpg');
+  assert.equal(files.length, 14, 'eleven pictures + two SVGs in the template, the promo photo and og-image.jpg');
+  for (const f of files) assert.ok(existsSync(new URL(`../public/brands/orion-sleep-system/img/${f}`, import.meta.url)), f);
+  assert.ok(OR.template.includes('data-or-video="{{brand_base}}video/orion-overview.mp4"'));
+  assert.ok(existsSync(new URL('../public/brands/orion-sleep-system/video/orion-overview.mp4', import.meta.url)), 'the compressed video (never live without it)');
+  assert.ok(existsSync(new URL('../public/brands/logos/orion.svg', import.meta.url)), 'the Sales page / menu / carousel logo');
+  for (const img of OR.template.match(/<img [^>]*>/g) || []) assert.ok(/ width="\d+"/.test(img) && / height="\d+"/.test(img), img.slice(0, 80));
+  for (const [ours, theirs] of [['lib/brand-pages/brands/orion-sleep-system/template.html', 'brands/orion-sleep-system/template.html'], ['lib/brand-pages/brands/orion-sleep-system/brand.json', 'brands/orion-sleep-system/brand.json'], ['public/brands/orion-sleep-system/css/orion.css', 'brands/orion-sleep-system/css/orion.css'], ['public/brands/orion-sleep-system/js/orion.js', 'brands/orion-sleep-system/js/orion.js']]) {
+    assert.equal(sha(readFileSync(new URL(`../${ours}`, import.meta.url), 'utf8')), sha(readFileSync(ORION_PKG + theirs, 'utf8')), ours);
+  }
+});
+
+test('only_stores (shared change): McAllen sells the brand; a store not listed does not; every brand without the list is sold everywhere; the brand list, the route paths and the brand.json copy agree', async () => {
+  const { BRAND_LIST, LIVE_BRANDS, BRAND_PAGE_PATHS, ALL_BRAND_PATHS, brandSoldAt, brandSoldHere } = await import('../lib/brand-pages/brand-list.ts');
+  assert.equal(BRAND_PAGE_LOCATION.store_id, 'mcallen');
+  assert.equal(brandSoldHere('orion-sleep-system'), true);
+  const entry = BRAND_LIST.find((b) => b.key === 'orion-sleep-system')!;
+  assert.deepEqual([...('only_stores' in entry ? entry.only_stores : [])], OR.json.only_stores, 'the brand list copies brand.json');
+  for (const s of ['mcallen', 'rockwall', 'san-antonio', 'albuquerque', 'chesterfield', 'indianapolis', 'troy']) assert.equal(brandSoldAt(OR.json.only_stores, s), true, s);
+  for (const s of ['test-store', 'brownsville', 'castle-rock', '']) assert.equal(brandSoldAt(OR.json.only_stores, s), false, s);
+  assert.equal(brandSoldAt(undefined, 'anywhere'), true, 'no list = every store');
+  for (const b of BRAND_LIST) if (b.key !== 'orion-sleep-system') assert.ok(!('only_stores' in b), b.key);
+  assert.ok(LIVE_BRANDS.some((b) => b.key === 'orion-sleep-system') && BRAND_PAGE_PATHS.includes('/orion-sleep-system') && ALL_BRAND_PATHS.includes('/orion-sleep-system'));
+  const route = readFileSync(new URL('../app/(en)/orion-sleep-system/page.tsx', import.meta.url), 'utf8');
+  assert.match(route, /if \(!brandSoldHere\('orion-sleep-system'\)\) notFound\(\);/);
+  assert.match(route, /brandSoldHere\('orion-sleep-system'\) \? brandPageMetadata/);
+  assert.match(readFileSync(new URL('../app/sitemap.ts', import.meta.url), 'utf8'), /ALL_BRAND_PATHS\.includes\(r\.path\) && !BRAND_PAGE_PATHS\.includes\(r\.path\)\) continue;/);
+  assert.match(readFileSync(new URL('../components/ContentPage.tsx', import.meta.url), 'utf8'), /\.filter\(\(m\) => BRAND_PAGE_PATHS\.includes\(m\.href\)\)/);
+});
+
+test('Orion FAQ (extra_faq, shared change): seven questions in the package\'s order, Orion\'s financing wording with no term, no feed financing / HSA question; the FAQPage JSON-LD lists the same seven', () => {
+  const { promos, tiles } = brandOffers(OR.json, 'mcallen', feed('v2-example'), '2026-12-23');
+  assert.deepEqual(promos, [], 'no Orion offer rows yet');
+  const faq = brandFaq(OR.json, LOC, tiles);
+  assert.deepEqual(faq.map((f) => f.question), [
+    'Where can I try the Orion Sleep System in McAllen?',
+    'Do I need a new mattress to use it?',
+    'Can each side of the bed be a different temperature?',
+    'How long does setup take?',
+    'Is Dream Mapping free?',
+    'Do you offer financing on the Orion Sleep System?',
+    'Do you serve Edinburg, Mission and Pharr?',
+  ]);
+  assert.equal(faq[0].answer, "At Snooze Mattress, 7913 N 10th St, Suite 130, McAllen, TX 78504. We're open Monday to Saturday 10 AM to 7 PM and Sunday 12 to 6 PM. Call (956) 586-5646 before you visit to make sure it's set up on the floor.");
+  assert.equal(faq[2].answer, 'Yes. Each side sets its own temperature, from 50°F to 113°F.');
+  assert.equal(faq[5].answer, 'Yes. 0% interest options are available, subject to approved credit. No-credit-check options are offered separately. See store for details.');
+  assert.ok(!/months|down payment|60/.test(faq[5].answer), 'no term');
+  assert.ok(!faq.some((f) => /HSA|FSA|products\?$/.test(f.question)), 'the feed\'s financing and HSA/FSA questions are hidden');
+  const html = ourBody('orion-sleep-system', feed('v2-example'), '2026-12-23');
+  assert.equal((html.match(/<details/g) || []).length, 7);
+  const ld = brandPageJsonLd(OR, LOC, faq);
+  assert.deepEqual((ld[2].mainEntity as { name: string }[]).map((q) => q.name), faq.map((f) => f.question));
+  // a brand without extra_faq is unchanged (the shared change is additive)
+  assert.ok(!('extra_faq' in HX.json) && !('only_stores' in HX.json));
+  assert.equal(brandFaq(HX.json, LOC, brandOffers(HX.json, 'mcallen', feed('v2-example'), '2026-12-16').tiles).length, 6);
+});
+
+test('Orion SEO (ORION.md step 7): title 51 and description 152 characters, the template\'s own H1 (the only one), H2/H3 outline, canonical, OG image, JSON-LD WebPage + BreadcrumbList Home › Mattresses › Orion Sleep System + FAQPage; no Review, Product or Offer; the store\'s values filled in the body', () => {
+  const m = brandPageMetadata(OR, LOC);
+  assert.equal(m.title, 'Orion Sleep System in McAllen, TX | Snooze Mattress');
+  assert.equal(String(m.title).length, 51);
+  assert.equal(m.description, 'Feel the Orion Sleep System at Snooze Mattress in McAllen. It cools or warms each side of the bed, from 50°F to 113°F, on the mattress you already love.');
+  assert.equal(String(m.description).length, 152);
+  assert.deepEqual(m.alternates, { canonical: `${SITE}/orion-sleep-system` });
+  assert.deepEqual(m.openGraph?.images, [{ url: `${SITE}/brands/orion-sleep-system/img/og-image.jpg`, width: 1200, height: 630 }]);
+  const html = ourBody('orion-sleep-system', feed('v2-example'), '2026-12-23');
+  assert.equal(html.match(/<h1\b/g)?.length, 1);
+  assert.ok(html.includes('<h1 class="snz-h1 or-h1"><b>Orion Sleep System</b> in McAllen, TX</h1>'));
+  assert.ok(!/\{\{|\{city\}|\{state\}|\{brand\}|\{phone\}/.test(html));
+  for (const v of ['7913 N 10th St', 'Suite 130, McAllen, TX 78504', '(956) 586-5646', 'tel:+19565865646', 'Mon–Sat 10 AM–7 PM', '/booking', '/dream-mapping', '/mattress-financing', 'Edinburg']) assert.ok(html.includes(v), v);
+  const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&rsquo;/g, '’').trim();
+  const h2s = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((x) => strip(x[1]));
+  assert.deepEqual(h2s, ['Try the Orion Sleep System in McAllen', 'What is the Orion Sleep System?', 'One bed, two temperatures.', 'Fits the bed you love.', 'Set your side. It tracks the rest.', 'Curious what’s waking you up?', 'Made to look at home in your Sleep Sanctuary.', 'Why Buy the Orion Sleep System at Snooze Mattress in McAllen', 'Orion Sleep System in McAllen: Common Questions']);
+  const h3s = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((x) => strip(x[1]));
+  assert.equal(h3s.length, 5, 'the store name and the four why-buy tiles');
+  assert.ok(html.includes('0% interest options available') && !/365-Night|25 Year Warranty|25-Year/.test(html), 'fixed why-buy tiles, no mattress guarantee or warranty');
+  const ld = brandPageJsonLd(OR, LOC, brandFaq(OR.json, LOC, brandOffers(OR.json, 'mcallen', feed('v2-example'), '2026-12-23').tiles));
+  assert.deepEqual(ld.map((n) => n['@type']), ['WebPage', 'BreadcrumbList', 'FAQPage']);
+  assert.deepEqual((ld[1].itemListElement as { name: string; item: string }[]).map((c) => [c.name, c.item]), [['Home', `${SITE}/`], ['Mattresses', `${SITE}/mattresses`], ['Orion Sleep System', `${SITE}/orion-sleep-system`]]);
+  assert.equal((ld[2].mainEntity as unknown[]).length, 7);
+  assert.ok(!/"(Review|Product|Offer|AggregateRating)"/.test(JSON.stringify(ld)), 'no Review, Product or Offer schema (the Trustpilot quotes are Orion\'s customers)');
+  assert.ok(!/itemprop|itemtype|vocab=/.test(OR.template), 'no microdata in the template');
+});
+
+test('Orion content rules (ORION.md, verified, not edited): no prices, trial or warranty terms; the disclaimer block; "Orion Sleep System" never shortened outside the quotes; Orion colours only (no orange)', () => {
+  const text = visibleText(OR.template);
+  assert.ok(!text.includes('$'), 'no prices');
+  assert.ok(!/trial|warranty|365/i.test(text), 'no trial or warranty terms');
+  assert.match(OR.template, /<section class="or-disclaimers">/);
+  assert.equal((OR.template.match(/<blockquote/g) || []).length, 2, 'the two Trustpilot quotes');
+  const outsideQuotes = OR.template.replace(/<blockquote[\s\S]*?<\/blockquote>/g, '');
+  const outsideText = visibleText(outsideQuotes);
+  assert.ok((outsideText.match(/Orion Sleep System/g) || []).length >= 8, 'the product is named in full');
+  assert.ok(!/Orion Sleep(?! System| Disruption Test)|Orion System|\bOSS\b/.test(outsideText), 'never shortened (Orion the company, its study and its marks are named as Orion)');
+  const css = readFileSync(new URL('../public/brands/orion-sleep-system/css/orion.css', import.meta.url), 'utf8');
+  const values = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/:\s*([^;{}]+)/g)].map((x) => x[1]);
+  const shared = readFileSync(new URL('../public/brands/shared/css/snooze-brand-local.css', import.meta.url), 'utf8');
+  const siteOrange = ((shared.match(/--snz-orange:\s*([^;]+);/) || [])[1] || '#F58433').trim().toLowerCase();
+  assert.ok(!values.some((v) => /\borange\b|--snz-orange/i.test(v) || v.toLowerCase().includes(siteOrange)), `no orange value in the page styles (site orange ${siteOrange})`);
+  assert.ok(css.includes('.orion-wrapper.snz-brand .snz-btn--orange { background: var(--or-blue);'), 'the shared orange button is restyled in Orion blue');
+});
+
+test('Orion fonts: Poppins 300/600/700 + Montserrat 400/500/600 (latin) self-hosted with next/font/local, not preloaded, --or-display / --or-body point at them; no Google Fonts URL anywhere on the page', () => {
+  const font = readFileSync(new URL('../components/brand-pages/orion-sleep-system/font.ts', import.meta.url), 'utf8');
+  assert.match(font, /from 'next\/font\/local'/);
+  for (const w of ['300', '600', '700']) { assert.ok(font.includes(`{ path: './fonts/poppins-latin-${w}-normal.woff2', weight: '${w}', style: 'normal' }`), w); assert.ok(existsSync(new URL(`../components/brand-pages/orion-sleep-system/fonts/poppins-latin-${w}-normal.woff2`, import.meta.url)), w); }
+  for (const w of ['400', '500', '600']) { assert.ok(font.includes(`{ path: './fonts/montserrat-latin-${w}-normal.woff2', weight: '${w}', style: 'normal' }`), w); assert.ok(existsSync(new URL(`../components/brand-pages/orion-sleep-system/fonts/montserrat-latin-${w}-normal.woff2`, import.meta.url)), w); }
+  for (const l of ['OFL-poppins.txt', 'OFL-montserrat.txt']) assert.ok(existsSync(new URL(`../components/brand-pages/orion-sleep-system/fonts/${l}`, import.meta.url)), l);
+  assert.equal((font.match(/preload: false/g) || []).length, 2);
+  const css = readFileSync(new URL('../components/brand-pages/orion-sleep-system/fonts.module.css', import.meta.url), 'utf8');
+  assert.match(css, /--or-display: var\(--font-orion-display\), "Helvetica Neue", Arial, sans-serif;/);
+  assert.match(css, /--or-body: var\(--font-orion-body\), "Helvetica Neue", Arial, sans-serif;/);
+  const vendor = readFileSync(new URL('../public/brands/orion-sleep-system/css/orion.css', import.meta.url), 'utf8');
+  assert.ok(vendor.includes('--or-display: Poppins, "Helvetica Neue", Arial, sans-serif;') && vendor.includes('--or-body: Montserrat, "Helvetica Neue", Arial, sans-serif;'), 'the vendor file is unchanged');
+  const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [name, s] of [['font.ts', font], ['fonts.module.css', css], ['orion.css', vendor], ['body', ourBody('orion-sleep-system', feed('v2-example'), '2026-12-23')]]) assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(code(s)), name);
+});
+
+test('Orion jump links and script: #visit and #how with scroll-margin-top 0 under the 84px (69px) sticky header; js/orion.js guards a second run and is loaded once', () => {
+  for (const id of ['visit', 'how']) assert.ok(OR.template.includes(`href="#${id}"`), id);
+  assert.match(OR.template, /<section class="or-band or-band--warm or-visit" id="visit"/);
+  assert.match(OR.template, /<section class="or-band" id="how"/);
+  const vendor = readFileSync(new URL('../public/brands/orion-sleep-system/css/orion.css', import.meta.url), 'utf8');
+  assert.ok(vendor.includes('.orion-wrapper [id] { scroll-margin-top: 90px; }'), 'the vendor file is unchanged');
+  const ours = readFileSync(new URL('../components/brand-pages/orion-sleep-system/fonts.module.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\r\n/g, '\n');
+  assert.ok(ours.includes('.fonts :global(.orion-wrapper) :global([id]) {\n  scroll-margin-top: 0;\n}'));
+  const js = readFileSync(new URL('../public/brands/orion-sleep-system/js/orion.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('window.__orionPage') && js.includes('document.addEventListener("click"') && js.includes('var MIN = 50, MAX = 113;'));
+  assert.equal(OR.site.scripts_once, true);
+});
+
+test('Orion linking: the home brand carousel shows the Orion logo after the lineup, linked (both marquees, both sets) on the English home; the Spanish strips name it; /cooling-mattresses names the Orion Sleep System once (its first mention links the page)', () => {
+  const page = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/export const BODY_HTML = ("[\s\S]*");\s*$/)![1]) as string;
+  const home = page('app/(en)/content.ts');
+  assert.equal((home.match(/<a class="snz-logo-marquee__link" href="\/orion-sleep-system"[^>]*><img [^>]*src="\/brands\/logos\/orion\.svg" width="170" height="58" alt="Orion Sleep System logo"/g) || []).length, 4);
+  assert.ok(/alt="DreamFit logo"[\s\S]{0,400}orion\.svg/.test(home), 'after the lineup');
+  const es = page('app/es/content.ts');
+  assert.equal((es.match(/src="\/brands\/logos\/orion\.svg"[^>]*alt="Logotipo de Orion Sleep System"/g) || []).length, 4);
+  assert.ok(!es.includes('href="/orion-sleep-system"'), 'the Spanish strip is not linked, like every other brand there');
+  for (const f of ['app/(en)/mattresses/content.ts', 'app/es/mattresses/content.ts']) assert.equal((page(f).match(/<div class="snz-logo-marquee__item"><img [^>]*src="\/brands\/logos\/orion\.svg"/g) || []).length, 4, `${f}: both marquees, both sets (the markup; the payload holds the escaped copies)`);
+  const cooling = readFileSync(new URL('../lib/pages/cooling-mattresses.ts', import.meta.url), 'utf8');
+  assert.ok(cooling.includes("{ h3: 'Orion Sleep System', paragraphs: ['Keep the mattress you love and add the Orion Sleep System: a Smart Cover and Control Tower that cool or warm each side of the bed, from 50°F to 113°F. The Orion Sleep System is on the floor so you can feel it before you decide.'] }"));
+  assert.match(readFileSync(new URL('../components/ContentPage.tsx', import.meta.url), 'utf8'), /'\/cooling-mattresses': \[.*KING_KOIL, ORION\],/);
 });

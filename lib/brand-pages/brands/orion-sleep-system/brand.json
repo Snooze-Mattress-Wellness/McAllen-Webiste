@@ -1,0 +1,75 @@
+{
+  "slug": "orion-sleep-system",
+  "name": "Orion Sleep System",
+  "vendor": "Orion",
+  "page_path": "/orion-sleep-system",
+  "only_stores": [
+    "mcallen",
+    "rockwall",
+    "san-antonio",
+    "albuquerque",
+    "chesterfield",
+    "indianapolis",
+    "troy"
+  ],
+  "title": "Orion Sleep System in {city}, {state} | Snooze Mattress",
+  "h1": "Orion Sleep System in {city}, {state}",
+  "description": "Feel the Orion Sleep System at Snooze Mattress in {city}. It cools or warms each side of the bed, from 50°F to 113°F, on the mattress you already love.",
+  "og_description": "One bed, two temperatures. Feel the Orion Sleep System in store at Snooze Mattress in {city}.",
+  "carries": "the Orion Sleep System, a Smart Cover and Control Tower that cool or warm each side of the bed",
+  "visit_intro": "The Orion Sleep System is on the floor so you can feel it before you decide.",
+  "try_items": "the Orion Sleep System, feel both sides and ask a Sleep Coach anything",
+  "fit_name": "mattress",
+  "fit_tail": ", and shows you how the Orion Sleep System works on top of it",
+  "availability_note": "Call ahead to make sure the {brand} is set up on the floor.",
+  "availability_faq": "Call {phone} before you visit to make sure it's set up on the floor.",
+  "faq_where_q": "Where can I try the Orion Sleep System in {city}?",
+  "faq_right_q": "Do I need a new mattress to use it?",
+  "faq_right_for_me": "No. The Smart Cover goes over the mattress you already love, so there's nothing to replace.",
+  "extra_faq": [
+    {
+      "q": "Can each side of the bed be a different temperature?",
+      "a": "Yes. Each side sets its own temperature, from 50°F to 113°F."
+    },
+    {
+      "q": "How long does setup take?",
+      "a": "Setup takes less than 15 minutes."
+    },
+    {
+      "position": "after_offers",
+      "q": "Do you offer financing on the Orion Sleep System?",
+      "a": "Yes. 0% interest options are available, subject to approved credit. No-credit-check options are offered separately. See store for details."
+    }
+  ],
+  "product_plural": "products",
+  "hide_always_on": [
+    "EVG-01",
+    "EVG-06",
+    "CTD-06",
+    "EVG-05"
+  ],
+  "why_lead": "We've Got Sleep Down to a Science. Here's what you get when you shop with your local Sleep Coaches.",
+  "font_url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Poppins:wght@300;600;700&display=swap",
+  "styles": [
+    "{brand}css/orion.css",
+    "{shared}css/snooze-brand-local.css"
+  ],
+  "scripts": [
+    "{brand}js/orion.js",
+    "{shared}js/snooze-promo.js"
+  ],
+  "preload_images": [
+    {
+      "href": "{brand}img/hero.webp",
+      "media": "(min-width: 1px)"
+    }
+  ],
+  "promo_images": {
+    "default": {
+      "file": "promo.webp",
+      "w": 1200,
+      "h": 800,
+      "alt": "The Orion Control Tower beside a bed in a warm, wood-panelled bedroom"
+    }
+  }
+}

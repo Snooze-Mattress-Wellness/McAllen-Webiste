@@ -1,0 +1,202 @@
+<!-- Orion Sleep System brand page body. Written by Snooze from Orion's own photos, logos, video and claims; layout and copy approved by Orion (Dec 2026), following the Orion launch email. Orion is not a mattress: it is a Smart Cover and Control Tower that go on the mattress you already own. This page has its own visit and why-buy sections (Orion wording, location tokens), so it uses only two of the shared tokens: PROMO and FAQ. The H1 is written here (same text as brand.json h1) so "Orion Sleep System" can be emphasized. No prices in the body: offers come only from the promo feed. Tokens are filled by tools/build-page.mjs. -->
+<div class="orion-wrapper snz-brand snz-brand--orion-sleep-system">
+
+	<section class="or-hero or-navy">
+		<div class="or-inner">
+			<div class="or-hero__grid">
+				<div class="or-hero__text">
+					<p class="or-lockup"><img src="{{brand_base}}img/snooze-white.svg" alt="Snooze mattress + wellness" width="177" height="60"><span aria-hidden="true"></span><img src="{{brand_base}}img/logo-white.svg" alt="Orion" width="124" height="42"></p>
+					<p class="or-label">Now in {{city}}</p>
+					<h1 class="snz-h1 or-h1"><b>Orion Sleep System</b> in {{city}}, {{state}}</h1>
+					<p class="or-hero__tag">One bed, two temperatures.</p>
+					<p class="or-hero__sub">The Orion Sleep System cools or warms each side of the bed, from 50&deg;F to 113&deg;F, on the mattress you already love. It&rsquo;s now at Snooze mattress + wellness, so you can lie down and feel it before you decide.</p>
+					<div class="or-btns"><a href="#visit" class="or-btn">Feel It in {{city}}</a> <a href="#how" class="or-btn or-btn--line">See How It Works</a></div>
+				</div>
+				<img class="or-photo or-hero__img" src="{{brand_base}}img/hero.webp" alt="A woman wrapped in a cozy duvet, with the Orion Control Tower beside her bed" width="1200" height="900" fetchpriority="high">
+			</div>
+			<ul class="or-facts">
+				<li><b>50&deg;F to 113&deg;F</b>Each side sets its own temperature.</li>
+				<li><b>Fits the bed you love</b>Goes over the mattress you already have.</li>
+				<li><b>Less than 15 minutes</b>To set up. Nothing to replace.</li>
+			</ul>
+		</div>
+	</section>
+
+	<!-- ===== Local: Try the Orion Sleep System in {{city}} (Orion's own version of the shared visit section; values from the location config) ===== -->
+	<section class="or-band or-band--warm or-visit" id="visit">
+		<div class="or-inner or-visit__grid">
+			<div>
+				<p class="or-label or-label--both">Available In-store at Snooze Mattress in {{city}}</p>
+				<h2 class="or-h2">Try the <b>Orion Sleep System</b> in {{city}}</h2>
+				<p>The Orion Sleep System is on the floor at Snooze Mattress in {{city}}. Lie down, feel both sides and ask a Sleep Coach anything. While you&rsquo;re here, a free Dream Mapping fitting shows how your mattress fits your body.</p>
+				<div class="or-btns">
+					<a class="or-btn" href="{{links.booking}}">Book Free Dream Mapping</a>
+					<a class="or-btn or-btn--line" href="{{links.dream_mapping}}">Learn About Dream Mapping</a>
+					<a class="or-btn or-btn--line" href="{{maps_url}}" rel="noopener">Get Directions</a>
+				</div>
+			</div>
+			<div class="or-store">
+				<h3>Snooze Mattress in {{city}}</h3>
+				<dl>
+					<dt>Visit</dt><dd>{{address_line1}}<br>{{address_line2}}</dd>
+					<dt>Hours</dt><dd>{{HOURS_HTML}}</dd>
+					<dt>Call</dt><dd><a class="tel" href="tel:{{phone_e164}}">{{phone_display}}</a></dd>
+{{SERVING_ROW}}
+				</dl>
+				<p class="or-fine">At participating locations.</p>
+			</div>
+		</div>
+	</section>
+
+	{{PROMO}}
+
+	<section class="or-band" id="how" aria-labelledby="or-what-h">
+		<div class="or-inner or-split">
+			<div>
+				<p class="or-label or-label--both">Meet the Orion Sleep System</p>
+				<h2 id="or-what-h" class="or-h2">What is the <b>Orion Sleep System?</b></h2>
+				<p>It&rsquo;s a Smart Cover that goes over the mattress you already love, and a Control Tower that sits beside the bed. Together they cool or warm each side of the bed, so both of you can sleep at the temperature that suits you.</p>
+				<div class="or-parts">
+					<img src="{{brand_base}}img/system.webp" alt="The Orion Control Tower and folded Smart Cover" width="631" height="395" loading="lazy">
+					<p><b>Control Tower</b> beside the bed.<br><b>Smart Cover</b> over your mattress.</p>
+				</div>
+			</div>
+			<div>
+				<div class="or-video" data-or-video="{{brand_base}}video/orion-overview.mp4">
+					<img class="or-photo" src="{{brand_base}}img/video-poster.webp" alt="A bedroom with the Orion Control Tower beside the bed" width="1600" height="900" loading="lazy">
+					<button type="button" class="or-play" aria-label="Play the Orion Sleep System video"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg></button>
+				</div>
+				<p class="or-caption">Watch: the Orion Sleep System in about a minute. Captions included.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="or-band or-band--flush" aria-labelledby="or-two-h">
+		<div class="or-inner or-split">
+			<img class="or-photo" src="{{brand_base}}img/couple.webp" alt="A couple asleep side by side on a bed with the Orion Sleep System" width="1200" height="750" loading="lazy">
+			<div>
+				<p class="or-label or-label--both">Made for the two of you</p>
+				<h2 id="or-two-h" class="or-h2">One bed, <b>two temperatures.</b></h2>
+				<p>One of you is always hot. One of you is always cold. Nobody has to give in. With the Orion Sleep System, each side of the bed sets its own temperature, from 50&deg;F to 113&deg;F.</p>
+				<p><b>Try it: set each side.</b></p>
+				<div class="or-temps" role="group" aria-label="Set each side of the bed">
+					<div class="or-temp or-temp--you" data-or-side>
+						<p class="or-temp__side">Your side</p>
+						<p class="or-temp__num" aria-live="polite"><span data-or-temp>60</span>&deg;</p>
+						<p class="or-temp__word" data-or-word>Cooler</p>
+						<div class="or-temp__btns"><button type="button" data-or-step="-1" aria-label="Your side cooler">&minus;</button><button type="button" data-or-step="1" aria-label="Your side warmer">+</button></div>
+					</div>
+					<div class="or-temp or-temp--them" data-or-side>
+						<p class="or-temp__side">Their side</p>
+						<p class="or-temp__num" aria-live="polite"><span data-or-temp>81</span>&deg;</p>
+						<p class="or-temp__word" data-or-word>Warmer</p>
+						<div class="or-temp__btns"><button type="button" data-or-step="-1" aria-label="Their side cooler">&minus;</button><button type="button" data-or-step="1" aria-label="Their side warmer">+</button></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="or-band or-band--warm" aria-labelledby="or-fits-h">
+		<div class="or-inner or-split">
+			<img class="or-photo" src="{{brand_base}}img/smart-cover.webp" alt="A woman fitting the Orion Smart Cover over her mattress" width="1400" height="933" loading="lazy">
+			<div>
+				<p class="or-label or-label--both">How it works</p>
+				<h2 id="or-fits-h" class="or-h2">Fits the <b>bed you love.</b></h2>
+				<p>Keep your mattress. The Orion Sleep System goes right over it, so there&rsquo;s nothing to replace.</p>
+				<ol class="or-steps">
+					<li><b>The Smart Cover goes over your mattress.</b> It sits under your fitted sheet.</li>
+					<li><b>The Control Tower sits beside the bed.</b> It connects to the Smart Cover.</li>
+					<li><b>Each side sets its own temperature.</b> Anywhere from 50&deg;F to 113&deg;F.</li>
+				</ol>
+				<p><b>Setup takes less than 15 minutes. Available in Queen, King and Cal King.</b></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="or-band" aria-labelledby="or-track-h">
+		<div class="or-inner">
+			<div class="or-split">
+				<div>
+					<p class="or-label or-label--both">Built-in sensors</p>
+					<h2 id="or-track-h" class="or-h2">Set your side. It <b>tracks the rest.</b></h2>
+					<p>You track your steps, your workouts and your recovery. Sleep counts too. Sensors in the Smart Cover track sleep stages, heart rate, HRV and movement while you sleep. No subscription required.</p>
+				</div>
+				<img class="or-photo" src="{{brand_base}}img/tracking.webp" alt="A woman asleep in bed with the Orion Control Tower beside her" width="1400" height="935" loading="lazy">
+			</div>
+			<ul class="or-stats">
+				<li><b>26%</b>fewer wake-ups*</li>
+				<li><b>19%</b>more REM sleep*</li>
+				<li><b>13%</b>more deep sleep*</li>
+			</ul>
+			<p class="or-fine">*Based on an Orion internal study. Figures reflect improvement among the lowest-performing sleepers using Orion.</p>
+		</div>
+	</section>
+
+	<section class="or-band or-band--warm or-quotes" aria-label="What Orion customers say">
+		<div class="or-inner or-inner--narrow">
+			<p class="or-quotes__mark" aria-hidden="true">&ldquo;</p>
+			<blockquote>
+				<p>My husband and I have been using the Orion for over 6 months now. We use the split temperature feature, since I usually run hot and he runs cool. This product has been a game changer and we&rsquo;re hooked.</p>
+				<footer>Aneesha, Trustpilot</footer>
+			</blockquote>
+			<blockquote>
+				<p>&ldquo;Cools very well, gets really cold if you want it to...&rdquo;</p>
+				<footer>Ed, Trustpilot</footer>
+			</blockquote>
+		</div>
+	</section>
+
+	<section class="or-band" aria-labelledby="or-test-h">
+		<div class="or-inner or-split">
+			<img class="or-photo" src="{{brand_base}}img/sleep-test.webp" alt="Two Orion sleep test boxes on the Control Tower beside a sleeping woman" width="1400" height="935" loading="lazy">
+			<div>
+				<p class="or-label or-label--both">Stop Guessing. Start Sleeping.</p>
+				<h2 id="or-test-h" class="or-h2">Curious what&rsquo;s <b>waking you up?</b></h2>
+				<p>The Orion Sleep Disruption Test is a one-night, at-home test that maps interruptions and temperature patterns. One night. One small sensor. A clearer picture of your sleep.</p>
+				<div class="or-btns"><a href="#visit" class="or-btn or-btn--line">Ask a Sleep Coach</a></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="or-band or-band--warm" aria-labelledby="or-design-h">
+		<div class="or-inner">
+			<p class="or-label or-label--both">Award-winning design</p>
+			<h2 id="or-design-h" class="or-h2 or-h2--wide">Made to look at home in your <b>Sleep Sanctuary.</b></h2>
+			<p class="or-lead">The Control Tower sits beside the bed like a piece of furniture, with a wood top and a soft ribbed body. Now you can see it and feel it in person.</p>
+			<div class="or-gallery">
+				<img class="or-photo" src="{{brand_base}}img/design-awards.webp" alt="Orion Control Tower close-up with Red Dot and iF Design Award 2026 marks" width="960" height="1200" loading="lazy">
+				<img class="or-photo" src="{{brand_base}}img/design-bedside.webp" alt="The Control Tower beside a bed with neutral bedding" width="960" height="1200" loading="lazy">
+				<img class="or-photo" src="{{brand_base}}img/design-warm.webp" alt="The Control Tower's wood top and leather Orion tab in warm light" width="960" height="1200" loading="lazy">
+			</div>
+		</div>
+	</section>
+
+	<!-- ===== Why buy here (Orion's own version of the shared why section: fixed tiles, not the always-on feed) ===== -->
+	<section class="or-band or-navy or-why" aria-labelledby="or-why-h">
+		<div class="or-inner">
+			<p class="or-label">The Snooze Difference</p>
+			<h2 id="or-why-h" class="or-h2 or-h2--wide">Why Buy the Orion Sleep System at <b>Snooze Mattress in {{city}}</b></h2>
+			<p class="or-lead">We&rsquo;ve Got Sleep Down to a Science. Here&rsquo;s what you get when you shop with your local Sleep Coaches.</p>
+			<div class="or-tiles">
+				<div class="or-tile"><h3>Feel It Before You Buy It</h3><p>See the Orion Sleep System set up at Snooze Mattress in {{city}}. Lie down, feel both sides and ask a Sleep Coach anything.</p></div>
+				<div class="or-tile"><h3>Free Dream Mapping</h3><p>Dream Mapping, our pressure mapping technology, shows where your body needs support. It&rsquo;s always free, with no purchase needed.</p></div>
+				<div class="or-tile"><h3>Special Financing</h3><p>0% interest options available.&dagger; No-credit-check options are offered separately.</p></div>
+				<div class="or-tile"><h3>HSA/FSA Accepted</h3><p>Use your HSA or FSA funds on eligible purchases. Eligibility depends on your plan.</p></div>
+			</div>
+			<div class="or-btns">
+				<a class="or-btn" href="{{links.booking}}">Book Free Dream Mapping</a>
+				<a class="or-btn or-btn--line" href="{{links.financing}}">Learn About Financing</a>
+			</div>
+			<p class="or-fine">&dagger;Subject to approved credit. See store for details.</p>
+		</div>
+	</section>
+
+	{{FAQ}}
+
+	<section class="or-disclaimers">
+		<div class="or-inner or-inner--narrow">
+			<p>Product descriptions and study figures are Orion&rsquo;s. The Orion Sleep System is not intended to diagnose, treat or cure any condition. Orion and related marks are trademarks of their respective owners. Photos are for illustration. Available at participating locations. See store for details.</p>
+		</div>
+	</section>
+</div>

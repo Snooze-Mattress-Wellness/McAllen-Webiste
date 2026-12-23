@@ -54,7 +54,7 @@ export function BrandPage({ brand: key, location: l, feed, renderSchema }: Props
       {/* view_promotion, select_promotion, cta_click (dataLayer only) */}
       <BrandTracking
         storeId={l.store_id}
-        brand={brand.json.vendor}
+        brand={brand.site.tracking.brand ?? brand.json.vendor}
         wrapperClass={brand.site.wrapper_class}
         promoSlot={brand.site.promo_slot}
         // promotion_name: the block's heading as the shared promo code shows it (a block with no headline row, e.g.
