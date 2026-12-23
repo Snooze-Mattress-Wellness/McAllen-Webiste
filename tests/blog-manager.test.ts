@@ -26,7 +26,7 @@ registerHooks({
 });
 
 const { blogPosts, blogPostsInOrder, blogNavData, blogAltPaths, postLanguages, relatedCards, cmsCard, SITE_MENU_DEFAULT } = await import('../lib/blog-list.ts');
-const { blogMenu, blogRedirectFor, blogRequest, isHidden, rowFor, DEFAULT_SETTINGS } = await import('../lib/blog-rules.ts');
+const { blogMenu, blogRedirectFor, blogRequest, blogNoindexFor, isHidden, isNoindex, rowFor, DEFAULT_SETTINGS } = await import('../lib/blog-rules.ts');
 const { verifyWebhook, splitPaths, signPreviewToken, verifyPreviewToken } = await import('../lib/blog-hmac.ts');
 const { linkKind, sizeFromName, wordCount, isBlogImage } = await import('../lib/blog-md.ts');
 const { BLOG_NAV, BLOG_NAV_ES } = await import('../lib/blog-nav.ts');
@@ -105,6 +105,35 @@ test('hidden: out of the index, menu and related lists in both languages; the UR
   // a hidden Blog Manager post matches by post id
   const pv = [{ ...VIS[0], slug: 'x', es_slug: 'y', source: 'manager' as const, post_id: PID, hidden: true }];
   assert.equal(rowFor(pv, { lang: 'en', slug: 'other', postId: PID })?.hidden, true);
+});
+
+test('noindex (contract c7622d2 §10): the post page is served in both languages with meta robots noindex + X-Robots-Tag noindex; index, menu, related and sitemap list unchanged; hidden and blog-off still redirect instead', () => {
+  const vis = VIS.map((v) => (v.slug === BLOG_SLUGS.dreamMapping.en ? { ...v, noindex: true } : v));
+  const st = connected({ vis });
+  for (const lang of ['en', 'es'] as const) {
+    const slug = BLOG_SLUGS.dreamMapping[lang];
+    assert.equal(isNoindex(vis, { lang, slug }), true, lang);
+    assert.equal(blogNoindexFor(`${lang === 'es' ? '/es' : ''}/blog/${slug}`, vis, SETTINGS), true, lang);
+    assert.ok(blogPosts(lang, st).some((c) => c.slug === slug), 'still listed');
+    assert.ok(menuOf(lang, st).items.some((i) => i.href === `/blog/${slug}`), 'still in the menu');
+    assert.equal(blogRedirectFor(`${lang === 'es' ? '/es' : ''}/blog/${slug}`, vis, SETTINGS), null, 'served, not redirected');
+  }
+  assert.equal(isNoindex(vis, { lang: 'en', slug: BLOG_SLUGS.hybrid.en }), false, 'other posts');
+  assert.equal(isNoindex(VIS, { lang: 'en', slug: BLOG_SLUGS.dreamMapping.en }), false, 'a row without the column (older data) = false');
+  assert.equal(blogNoindexFor('/blog', vis, SETTINGS), false, 'never the index');
+  assert.equal(blogNoindexFor(`/blog/${BLOG_SLUGS.dreamMapping.en}`, vis, { ...SETTINGS, blog_enabled: false }), false, 'blog off: the redirect handles it');
+  const both = vis.map((v) => (v.noindex ? { ...v, hidden: true } : v));
+  assert.equal(blogNoindexFor(`/blog/${BLOG_SLUGS.dreamMapping.en}`, both, SETTINGS), false, 'hidden wins (307)');
+  // a Blog Manager post matches by post id
+  const pv = [{ ...VIS[0], slug: 'x', es_slug: 'y', source: 'manager' as const, post_id: PID, noindex: true }];
+  assert.equal(isNoindex(pv, { lang: 'en', slug: 'other', postId: PID }), true);
+  // the middleware adds the header on the served page; the page metadata carries the meta tag in both branches
+  const mw = read('middleware.ts');
+  assert.match(mw, /noindex = Boolean\(st && blogNoindexFor\(pathname, st\.vis, st\.settings\)\);/);
+  assert.match(mw, /if \(noindex\) res\.headers\.set\('X-Robots-Tag', 'noindex'\);/);
+  const pages = read('components/blog/pages.tsx');
+  assert.equal((pages.match(/\? \{ robots: 'noindex' \} : \{\}/g) || []).length, 2, 'cms and repo metadata');
+  assert.match(pages, /isNoindex\(r\.state\.vis, \{ lang: locale, slug, postId: row\.post_id \}\)/);
 });
 
 test('blog switched off: no posts, no menu item, no switch pairs; /blog, /es/blog and every post 307 home', () => {

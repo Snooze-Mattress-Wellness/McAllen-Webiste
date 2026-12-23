@@ -12,7 +12,8 @@
    Then the Snooze Blog Manager's hide / blog-off rules (December 19, 2026; content contract §10): a hidden post's URL
    answers 307 to /blog (Spanish: /es/blog), and while the blog is switched off /blog, /es/blog and every post answer
    307 to the home page (/ or /es), both with X-Robots-Tag: noindex, so showing the post or the blog again brings the
-   same URLs straight back. The settings are read from Supabase (the two read-only functions, anon key) at most once a
+   same URLs straight back. A post marked noindex (contract c7622d2 §10) is served as usual with X-Robots-Tag: noindex
+   added here (its page metadata carries the meta robots tag). The settings are read from Supabase (the two read-only functions, anon key) at most once a
    minute per instance; if Supabase can't be reached the last answer is used, or nothing changes. Only blog paths
    trigger the read. With the Blog Manager settings unset this step does nothing.
    Matcher: page requests only. Static files (anything with an extension), Next's own assets, the API routes, the
@@ -20,7 +21,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { shopMiddleware } from '@snooze-mattress-wellness/shop/middleware';
 import { legacyRedirect } from './lib/legacy-redirects';
-import { blogRedirectFor, blogRequest, DEFAULT_SETTINGS, type BlogSettings, type Visibility } from './lib/blog-rules';
+import { blogNoindexFor, blogRedirectFor, blogRequest, DEFAULT_SETTINGS, type BlogSettings, type Visibility } from './lib/blog-rules';
 
 let memo: { at: number; vis: Visibility[]; settings: BlogSettings } | null = null;
 async function blogState() {
@@ -44,6 +45,7 @@ export async function middleware(request: NextRequest) {
   const { pathname, search, origin } = request.nextUrl;
   const moved = legacyRedirect(pathname);
   if (moved) return NextResponse.redirect(new URL(`${moved}${search}`, origin), 308);
+  let noindex = false;
   if (blogRequest(pathname)) {
     const st = await blogState().catch(() => memo); // Supabase unreachable: the last answer, or change nothing
     const to = st && blogRedirectFor(pathname, st.vis, st.settings);
@@ -52,12 +54,15 @@ export async function middleware(request: NextRequest) {
       res.headers.set('X-Robots-Tag', 'noindex');
       return res;
     }
+    noindex = Boolean(st && blogNoindexFor(pathname, st.vis, st.settings));
   }
-  return shopMiddleware(request, {
+  const res = shopMiddleware(request, {
     SHOP_ENABLED: process.env.SHOP_ENABLED,
     SHOP_STORE_ID: process.env.SHOP_STORE_ID,
     SHOP_COOKIE_DOMAIN: process.env.SHOP_COOKIE_DOMAIN,
   });
+  if (noindex) res.headers.set('X-Robots-Tag', 'noindex'); // a post marked noindex in the Blog Manager: served, not indexed
+  return res;
 }
 
 export const config = {
