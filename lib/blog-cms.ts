@@ -5,10 +5,12 @@
    Settings (Vercel, Production + Preview): BLOG_SUPABASE_URL, BLOG_SUPABASE_ANON_KEY, BLOG_STORE_KEY (mcallen),
    BLOG_WEBHOOK_SECRET. While any of the first three is missing the blog runs on its repo posts alone, exactly as before
    (no request is made).
-   Every read is a cached fetch (1 hour) tagged "blog" (+ "blog-list" for the lists the menu and the index use), so the
-   Blog Manager's webhook (app/api/blog-revalidate) refreshes them within seconds. A failed read THROWS: Next then keeps
-   serving the last good page instead of caching one without posts. The draft for a preview is never cached. */
-import { DEFAULT_SETTINGS, type BlogSettings, type Visibility } from './blog-rules.ts';
+   Every read is a cached fetch (1 hour) tagged "blog-nav" (lib/blog-rules.ts BLOG_NAV_TAG; blog scope lock, December
+   24, 2026): the header's BLOG ▾ menu makes these reads on every page, and "blog-nav" is the one tag the Blog Manager's
+   webhook (app/api/blog-revalidate) may refresh, so the menu and the blog pages are current within seconds of a change
+   while nothing else on a page is touched. A failed read THROWS: Next then keeps serving the last good page instead of
+   caching one without posts. The draft for a preview is never cached. */
+import { BLOG_NAV_TAG, DEFAULT_SETTINGS, type BlogSettings, type Visibility } from './blog-rules.ts';
 
 export type BlogLang = 'en' | 'es';
 
@@ -36,6 +38,9 @@ export type CmsPost = {
   published_date: string;
   modified_date: string;
   version: number;
+  /** the index section (choosing | problems | dreamMapping; a column added December 24, 2026): null or missing = none,
+      the post leads the index under "Latest articles" (lib/blog-list.ts cmsCategory) */
+  category?: string | null;
 };
 export type CmsRedirect = { lang: BlogLang; from_path: string; to_path: string };
 
@@ -55,14 +60,14 @@ async function rpc<T>(env: Env, fn: string, params: Record<string, string>, init
   if (!res.ok) throw new Error(`${fn}: HTTP ${res.status}`); // throw: Next keeps the last good page
   return (await res.json()) as T;
 }
-const cached = (tags: string[]) => ({ next: { revalidate: 3600, tags } });
+const cached = () => ({ next: { revalidate: 3600, tags: [BLOG_NAV_TAG] } });
 
 /** Every published post of this store in one language (null: both), newest first. Hidden posts and a switched-off blog
     are already left out by the database. */
 export async function listCmsPosts(lang: BlogLang | null): Promise<CmsPost[]> {
   const env = blogEnv();
   if (!env) return [];
-  const rows = await rpc<CmsPost[]>(env, 'blog_public_posts', lang ? { p_store_key: env.store, p_lang: lang } : { p_store_key: env.store }, cached(['blog', 'blog-list']));
+  const rows = await rpc<CmsPost[]>(env, 'blog_public_posts', lang ? { p_store_key: env.store, p_lang: lang } : { p_store_key: env.store }, cached());
   return Array.isArray(rows) ? rows.filter((r) => r && (r.lang === 'en' || r.lang === 'es') && typeof r.slug === 'string' && r.slug) : [];
 }
 
@@ -70,7 +75,7 @@ export async function listCmsPosts(lang: BlogLang | null): Promise<CmsPost[]> {
 export async function getCmsPost(lang: BlogLang, slug: string): Promise<CmsPost | null> {
   const env = blogEnv();
   if (!env) return null;
-  const rows = await rpc<CmsPost[]>(env, 'blog_public_post', { p_store_key: env.store, p_lang: lang, p_slug: slug }, cached(['blog', `blog:${lang}:${slug}`]));
+  const rows = await rpc<CmsPost[]>(env, 'blog_public_post', { p_store_key: env.store, p_lang: lang, p_slug: slug }, cached());
   return (Array.isArray(rows) && rows[0]) || null;
 }
 
@@ -78,7 +83,7 @@ export async function getCmsPost(lang: BlogLang, slug: string): Promise<CmsPost 
 export async function getCmsRedirects(): Promise<CmsRedirect[]> {
   const env = blogEnv();
   if (!env) return [];
-  const rows = await rpc<CmsRedirect[]>(env, 'blog_public_redirects', { p_store_key: env.store }, cached(['blog']));
+  const rows = await rpc<CmsRedirect[]>(env, 'blog_public_redirects', { p_store_key: env.store }, cached());
   return Array.isArray(rows) ? rows : [];
 }
 
@@ -86,7 +91,7 @@ export async function getCmsRedirects(): Promise<CmsRedirect[]> {
 export async function getVisibility(): Promise<Visibility[]> {
   const env = blogEnv();
   if (!env) return [];
-  const rows = await rpc<Visibility[]>(env, 'blog_public_visibility', { p_store_key: env.store }, cached(['blog', 'blog-list']));
+  const rows = await rpc<Visibility[]>(env, 'blog_public_visibility', { p_store_key: env.store }, cached());
   return Array.isArray(rows) ? rows : [];
 }
 
@@ -94,7 +99,7 @@ export async function getVisibility(): Promise<Visibility[]> {
 export async function getBlogSettings(): Promise<BlogSettings> {
   const env = blogEnv();
   if (!env) return DEFAULT_SETTINGS;
-  const rows = await rpc<BlogSettings[]>(env, 'blog_public_store_settings', { p_store_key: env.store }, cached(['blog', 'blog-list']));
+  const rows = await rpc<BlogSettings[]>(env, 'blog_public_store_settings', { p_store_key: env.store }, cached());
   const row = Array.isArray(rows) ? rows[0] : undefined;
   return row ? { blog_enabled: row.blog_enabled !== false, nav_max_items: typeof row.nav_max_items === 'number' ? row.nav_max_items : null } : DEFAULT_SETTINGS;
 }

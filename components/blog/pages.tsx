@@ -64,7 +64,8 @@ export async function BlogIndexPage({ locale }: { locale: Locale }) {
   const t = ui(locale).blog;
   const state = await getBlogState();
   const posts = [...blogPostsInOrder(locale, state)].sort((a, b) => (a.datePublished < b.datePublished ? 1 : -1));
-  // Blog Manager posts have no category: they lead the index under "Latest articles" (the menu's own heading)
+  // a post without a category (a Blog Manager row with none) leads the index under "Latest articles" (the menu's own
+  // heading); a Blog Manager post with one (its category column, December 24, 2026) joins that section like the repo posts
   const latest = posts.filter((p) => !p.category);
   const group = (key: string, title: string, items: BlogCard[]) => (
     <section key={key} className={styles.group} aria-labelledby={`blog-cat-${key}`}>
@@ -117,6 +118,8 @@ async function resolvePost(slug: string, locale: Locale): Promise<Resolved> {
   if (isHidden(state.vis, { lang: locale, slug })) return { kind: 'hidden', state };
   const post = getPost(slug, locale);
   if (post) return { kind: 'repo', post, state };
+  // a gone URL (slug change, unpublished or deleted post): the middleware answers it with a 301 first (lib/blog-rules.ts
+  // blogMovedTo, from settings it reads at most once a minute); this 308 covers a request it let through
   if (state.connected) {
     const path = localizeHref(`/blog/${slug}`, locale);
     const moved = (await getCmsRedirects()).find((r) => r.from_path.replace(/\/+$/, '') === path);

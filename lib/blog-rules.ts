@@ -89,3 +89,20 @@ export function blogRedirectFor(pathname: string, vis: Visibility[], settings: B
   if (r.slug && isHidden(vis, { lang: r.es ? 'es' : 'en', slug: r.slug })) return r.es ? '/es/blog' : '/blog';
   return null;
 }
+
+/** The one cache tag the Blog Manager's webhook may refresh (app/api/blog-revalidate; blog scope lock, December 24,
+    2026): every cached Blog Manager read (lib/blog-cms.ts) carries it, and the header's BLOG ▾ menu makes those reads on
+    every page, so refreshing it brings the menu up to date everywhere while no other data on a page is touched. */
+export const BLOG_NAV_TAG = 'blog-nav';
+
+/** One old URL → new URL pair from blog_public_redirects (a slug change, an unpublished or a deleted post). */
+export type BlogRedirectRow = { lang: 'en' | 'es'; from_path: string; to_path: string };
+
+/** Where a gone post URL goes for good (the middleware's 301): the row whose from_path is this post path (trailing
+    slash allowed), or null. Only post URLs are looked up (never the index); a row pointing at itself is ignored. */
+export function blogMovedTo(pathname: string, redirects: BlogRedirectRow[]): string | null {
+  if (!blogRequest(pathname)?.slug) return null;
+  const p = pathname.replace(/\/+$/, '');
+  const hit = redirects.find((r) => r && typeof r.from_path === 'string' && r.from_path.replace(/\/+$/, '') === p);
+  return hit && typeof hit.to_path === 'string' && hit.to_path.startsWith('/') && hit.to_path !== p ? hit.to_path : null;
+}

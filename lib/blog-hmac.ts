@@ -5,6 +5,7 @@
    Compared in constant time. Pure (node:crypto only, no Next imports) so the node tests can run it. The secret is
    passed in by the route; nothing here reads the environment or logs. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { BLOG_NAV_TAG } from './blog-rules.ts';
 
 export const WEBHOOK_MAX_AGE_SECONDS = 5 * 60;
 
@@ -14,7 +15,7 @@ const sameText = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-export type WebhookBody = { paths: string[]; scope?: string; store_key: string; post_id?: string; timestamp: number };
+export type WebhookBody = { paths: string[]; tags?: unknown; scope?: string; store_key: string; post_id?: string; timestamp: number };
 export type WebhookCheck = { ok: true; body: WebhookBody } | { ok: false; status: 400 | 401 | 403; reason: string };
 
 export function verifyWebhook(raw: string, signature: string | null, timestamp: string | null, secret: string, storeKey: string, nowSeconds = Math.floor(Date.now() / 1000)): WebhookCheck {
@@ -34,17 +35,28 @@ export function verifyWebhook(raw: string, signature: string | null, timestamp: 
   return { ok: true, body };
 }
 
-/* The paths this site refreshes from a webhook: the blog's own pages and the sitemap, plus the two home pages (the
-   contract sends "/" and "/es" with a blog on/off change). Anything else is skipped and reported back, never
-   revalidated. */
-const ALLOWED_PATH = /^(?:\/es)?\/blog(?:\/[^/?#\s]+)?$|^\/sitemap\.xml$|^\/(?:es)?$/;
-export function splitPaths(paths: unknown[]): { allowed: string[]; skipped: string[] } {
-  const allowed: string[] = [];
-  const skipped: string[] = [];
-  for (const p of paths) {
-    if (typeof p === 'string' && ALLOWED_PATH.test(p)) { if (!allowed.includes(p)) allowed.push(p); } else skipped.push(String(p).slice(0, 200));
+/* What a webhook may refresh on this site (blog scope lock, December 24, 2026): the blog's own pages (/blog,
+   /blog/<slug>, /es/blog, /es/blog/<slug>), /sitemap.xml, and the one cache tag "blog-nav" (lib/blog-rules.ts
+   BLOG_NAV_TAG: every cached Blog Manager read, which the header's BLOG ▾ menu makes on every page). A call that names
+   any other path (the home pages "/" and "/es" included) or any other tag is refused as a whole: nothing of it is
+   revalidated (the route answers 400). `tags` is optional: a call without it (the contract's "scope":"layout" calls)
+   refreshes "blog-nav", since its change may touch the menu. */
+const BLOG_PATH = /^(?:\/es)?\/blog(?:\/[^/?#\s]+)?$|^\/sitemap\.xml$/;
+export type WebhookScope = { ok: true; paths: string[]; tags: string[] } | { ok: false; reason: string };
+export function webhookScope(body: Pick<WebhookBody, 'paths' | 'tags'>): WebhookScope {
+  const paths: string[] = [];
+  for (const p of body.paths as unknown[]) {
+    if (typeof p !== 'string' || !BLOG_PATH.test(p)) return { ok: false, reason: 'path out of scope' };
+    if (!paths.includes(p)) paths.push(p);
   }
-  return { allowed, skipped };
+  if (body.tags === undefined) return { ok: true, paths, tags: [BLOG_NAV_TAG] };
+  if (!Array.isArray(body.tags)) return { ok: false, reason: 'bad tags' };
+  const tags: string[] = [];
+  for (const t of body.tags as unknown[]) {
+    if (t !== BLOG_NAV_TAG) return { ok: false, reason: 'tag out of scope' };
+    if (!tags.includes(t)) tags.push(t);
+  }
+  return { ok: true, paths, tags };
 }
 
 export type PreviewClaims = { p: string; s: string; l: 'en' | 'es'; e: number };
