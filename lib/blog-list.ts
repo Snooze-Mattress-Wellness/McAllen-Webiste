@@ -4,6 +4,8 @@
    (desktop + drawer, EN + ES), the related-posts block under every post, the language switcher and sitemap.xml all
    read it, so a post published, hidden, shown or unpublished in the Blog Manager changes all of them at once.
    - Same slug in the same language: the Blog Manager post wins.
+   - A Blog Manager post's index section is its category (blog_public_posts.category, December 24, 2026; cmsCategory);
+     without one it leads the index under "Latest articles".
    - Hidden posts (repo or Blog Manager) are in none of these; the blog switched off empties all of them.
    - The menu keeps the site's own short label and description line for its repo posts (lib/blog-nav.ts) and uses the
      title for Blog Manager posts; pinned first in the Blog Manager's order, then newest first; at most nav_max_items
@@ -66,8 +68,19 @@ export function repoCard(post: BlogPost, lang: BlogLang): BlogCard {
   };
 }
 
+/** The index section of a Blog Manager post (its `category` column): one of the site's three categories by key
+    (choosing | problems | dreamMapping), matched without case, spaces or punctuation; anything else, null or a missing
+    column = none (the post leads the index under "Latest articles"). */
+const CATEGORY_KEYS: Record<string, BlogCategory> = { choosing: 'choosing', problems: 'problems', dreammapping: 'dreamMapping' };
+export function cmsCategory(value: unknown): BlogCategory | undefined {
+  if (typeof value !== 'string') return undefined;
+  return CATEGORY_KEYS[value.toLowerCase().replace(/[^a-z]/g, '')];
+}
+
+/** category: the repo post's section when the Blog Manager post replaces one (same slug); otherwise the row's own */
 export function cmsCard(row: CmsPost, category?: BlogCategory): BlogCard {
   const lang = row.lang;
+  const cat = category ?? cmsCategory(row.category);
   const published = String(row.published_date || row.published_at || '').slice(0, 10);
   const modified = String(row.modified_date || row.modified_at || '').slice(0, 10);
   const image = isBlogImage(row.image_url) && row.image_width && row.image_height
@@ -78,7 +91,7 @@ export function cmsCard(row: CmsPost, category?: BlogCategory): BlogCard {
     postId: row.post_id, title: row.title, excerpt: row.excerpt || '', image,
     datePublished: published, ...(modified && modified !== published ? { dateModified: modified } : {}),
     dateDisplay: published ? longDate(published, lang) : '', readTime: readTimeLabel(row.read_minutes, lang),
-    byline: row.author_name || BLOG_BYLINE_NAME[lang], ...(category ? { category } : {}), cms: row,
+    byline: row.author_name || BLOG_BYLINE_NAME[lang], ...(cat ? { category: cat } : {}), cms: row,
   };
 }
 

@@ -1,16 +1,20 @@
-/* The Snooze Blog Manager's refresh webhook (content contract §7): POST /api/blog-revalidate.
+/* The Snooze Blog Manager's refresh webhook (content contract §7): POST /api/blog-revalidate, locked to the blog
+   (December 24, 2026).
    1. x-blog-signature must be the hex HMAC-SHA256 of the RAW body with BLOG_WEBHOOK_SECRET (constant-time compare),
       x-blog-timestamp must equal body.timestamp and be at most 5 minutes old: otherwise 401. Another store's key: 403.
-   2. revalidateTag("blog") refreshes every Blog Manager read; revalidateTag("blog-list") refreshes the lists the shared
-      layout reads (BLOG ▾ menu, desktop + drawer, EN + ES), the index, the related posts and the sitemap. Every page's
-      header reads those tagged lists (the root layouts, lib/blog-cms.ts getBlogState), so the tag alone refreshes the
-      header on every page: it is the lighter of the two ways the contract lists (revalidatePath("/", "layout") would
-      also throw away every page's other cached data). Every call is handled as scope "layout" (contract §9).
-   3. revalidatePath for each listed path that is a blog page, the sitemap or a home page ("/" and "/es" come with a
-      blog on/off change); any other path is skipped (listed back as "skipped"), never revalidated.
+   2. Scope (lib/blog-hmac.ts webhookScope): every listed path must be a blog page (/blog, /blog/<slug>, /es/blog,
+      /es/blog/<slug>) or /sitemap.xml, and every listed tag must be "blog-nav". Anything else, the home pages "/" and
+      "/es" included, refuses the whole call with 400, and nothing is revalidated.
+   3. revalidateTag("blog-nav") when the call lists that tag, or lists no tags (the contract's "scope":"layout" calls,
+      whose change may touch the BLOG ▾ menu). "blog-nav" is on every cached Blog Manager read (lib/blog-cms.ts), which
+      the header's menu makes on every page, so the menu is current on every page after this; nothing else on a page
+      reads that data, so nothing else on a page changes. The whole layout is never revalidated (no revalidatePath of
+      the root as a layout), and no other tag is.
+   4. revalidatePath for each listed path.
    Logs the result code and counts only (no body, no paths, no secret). */
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { splitPaths, verifyWebhook } from '@/lib/blog-hmac';
+import { verifyWebhook, webhookScope } from '@/lib/blog-hmac';
+import { BLOG_NAV_TAG } from '@/lib/blog-rules';
 
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -22,10 +26,13 @@ export async function POST(req: Request) {
     console.log(`blog-revalidate ${check.status}`);
     return Response.json({ error: check.reason }, { status: check.status, headers: NO_STORE });
   }
-  const { allowed, skipped } = splitPaths(check.body.paths);
-  revalidateTag('blog');
-  revalidateTag('blog-list');
-  for (const p of allowed) revalidatePath(p);
-  console.log(`blog-revalidate 200 paths=${allowed.length} skipped=${skipped.length}`);
-  return Response.json({ revalidated: allowed, ...(skipped.length ? { skipped } : {}) }, { headers: NO_STORE });
+  const scope = webhookScope(check.body);
+  if (!scope.ok) {
+    console.log('blog-revalidate 400');
+    return Response.json({ error: scope.reason }, { status: 400, headers: NO_STORE });
+  }
+  if (scope.tags.includes(BLOG_NAV_TAG)) revalidateTag(BLOG_NAV_TAG);
+  for (const p of scope.paths) revalidatePath(p);
+  console.log(`blog-revalidate 200 paths=${scope.paths.length} tags=${scope.tags.length}`);
+  return Response.json({ revalidated: scope.paths, tags: scope.tags }, { headers: NO_STORE });
 }

@@ -25,9 +25,9 @@ registerHooks({
   },
 });
 
-const { blogPosts, blogPostsInOrder, blogNavData, blogAltPaths, postLanguages, relatedCards, cmsCard, SITE_MENU_DEFAULT } = await import('../lib/blog-list.ts');
-const { blogMenu, blogRedirectFor, blogRequest, blogNoindexFor, isHidden, isNoindex, rowFor, DEFAULT_SETTINGS } = await import('../lib/blog-rules.ts');
-const { verifyWebhook, splitPaths, signPreviewToken, verifyPreviewToken } = await import('../lib/blog-hmac.ts');
+const { blogPosts, blogPostsInOrder, blogNavData, blogAltPaths, postLanguages, relatedCards, cmsCard, cmsCategory, SITE_MENU_DEFAULT } = await import('../lib/blog-list.ts');
+const { blogMenu, blogMovedTo, blogRedirectFor, blogRequest, blogNoindexFor, isHidden, isNoindex, rowFor, BLOG_NAV_TAG, DEFAULT_SETTINGS } = await import('../lib/blog-rules.ts');
+const { verifyWebhook, webhookScope, signPreviewToken, verifyPreviewToken } = await import('../lib/blog-hmac.ts');
 const { linkKind, sizeFromName, wordCount, isBlogImage } = await import('../lib/blog-md.ts');
 const { BLOG_NAV, BLOG_NAV_ES } = await import('../lib/blog-nav.ts');
 const { BLOG_SLUGS } = await import('../lib/blog-slugs.ts');
@@ -129,7 +129,7 @@ test('noindex (contract c7622d2 §10): the post page is served in both languages
   assert.equal(isNoindex(pv, { lang: 'en', slug: 'other', postId: PID }), true);
   // the middleware adds the header on the served page; the page metadata carries the meta tag in both branches
   const mw = read('middleware.ts');
-  assert.match(mw, /noindex = Boolean\(st && blogNoindexFor\(pathname, st\.vis, st\.settings\)\);/);
+  assert.match(mw, /noindex = blogNoindexFor\(pathname, st\.vis, st\.settings\);/);
   assert.match(mw, /if \(noindex\) res\.headers\.set\('X-Robots-Tag', 'noindex'\);/);
   const pages = read('components/blog/pages.tsx');
   assert.equal((pages.match(/\? \{ robots: 'noindex' \} : \{\}/g) || []).length, 2, 'cms and repo metadata');
@@ -227,9 +227,18 @@ test('webhook: signature over the raw body, 5-minute timestamp, this store only'
   assert.equal(bad(verifyWebhook('not json', sign('not json'), String(now), SECRET, 'mcallen', now)), 400);
 });
 
-test('webhook paths: blog pages, the sitemap and the home pages only; anything else skipped', () => {
-  assert.deepEqual(splitPaths(['/blog', '/es/blog', '/blog/a-b', '/es/blog/c', '/sitemap.xml', '/', '/es', '/blog']), { allowed: ['/blog', '/es/blog', '/blog/a-b', '/es/blog/c', '/sitemap.xml', '/', '/es'], skipped: [] });
-  assert.deepEqual(splitPaths(['/mattresses', '/blog/a/b', '/api/revalidate', 'blog', 5, '/es/mattress-sales']).allowed, []);
+test('webhook scope (blog scope lock): blog pages and the sitemap only, the "blog-nav" tag only; anything else refuses the whole call', () => {
+  assert.equal(BLOG_NAV_TAG, 'blog-nav');
+  assert.deepEqual(webhookScope({ paths: ['/blog', '/es/blog', '/blog/a-b', '/es/blog/c', '/sitemap.xml', '/blog'] }), { ok: true, paths: ['/blog', '/es/blog', '/blog/a-b', '/es/blog/c', '/sitemap.xml'], tags: ['blog-nav'] }, 'no tags listed (the contract\'s "layout" calls) = the menu tag');
+  assert.deepEqual(webhookScope({ paths: [], tags: ['blog-nav', 'blog-nav'] }), { ok: true, paths: [], tags: ['blog-nav'] }, 'a menu-only call');
+  assert.deepEqual(webhookScope({ paths: ['/blog'], tags: [] }), { ok: true, paths: ['/blog'], tags: [] }, 'paths only');
+  for (const p of ['/', '/es', '/shop', '/mattresses', '/blog/a/b', '/api/revalidate', 'blog', '/blog?x=1', '/blog/', '/blog-preview', 'https://evil.example/blog', 5]) {
+    assert.deepEqual(webhookScope({ paths: ['/blog', p as string] }), { ok: false, reason: 'path out of scope' }, String(p));
+  }
+  assert.deepEqual(webhookScope({ paths: ['/blog'], tags: ['promo'] }), { ok: false, reason: 'tag out of scope' });
+  assert.deepEqual(webhookScope({ paths: ['/blog'], tags: ['blog-nav', 'shop-catalog'] }), { ok: false, reason: 'tag out of scope' });
+  assert.deepEqual(webhookScope({ paths: ['/blog'], tags: ['blog'] }), { ok: false, reason: 'tag out of scope' }, 'the old tag names are gone');
+  assert.deepEqual(webhookScope({ paths: ['/blog'], tags: 'blog-nav' as unknown as string[] }), { ok: false, reason: 'bad tags' });
 });
 
 test('preview token: the Blog Manager\'s format; signature, expiry, store, post and language all checked', () => {
@@ -278,8 +287,15 @@ test('routes: dynamic slugs with ISR, preview pages noindex and dynamic, webhook
   assert.match(read('next.config.ts'), /source: '\/blog-preview', headers: noindex/);
   const hook = read('app/api/blog-revalidate/route.ts');
   assert.match(hook, /await req\.text\(\)/);
-  assert.match(hook, /revalidateTag\('blog-list'\)/);
-  assert.doesNotMatch(hook, /console\.log\([^)]*(raw|paths\)|body)/, 'logs codes and counts only');
+  assert.match(hook, /if \(scope\.tags\.includes\(BLOG_NAV_TAG\)\) revalidateTag\(BLOG_NAV_TAG\);/, 'the one tag');
+  assert.match(hook, /for \(const p of scope\.paths\) revalidatePath\(p\);/);
+  assert.doesNotMatch(hook, /revalidateTag\('blog(-list)?'\)|'layout'/, 'never another tag, never the whole layout');
+  assert.match(hook, /return Response\.json\(\{ error: scope\.reason \}, \{ status: 400/, 'out of scope: 400');
+  assert.doesNotMatch(hook, /console\.log\([^)]*(raw|paths\)|body|reason|\$\{p\})/, 'logs codes and counts only');
+  // every cached Blog Manager read carries the one tag; the old tags are gone
+  const cmsSrc = read('lib/blog-cms.ts');
+  assert.match(cmsSrc, /const cached = \(\) => \(\{ next: \{ revalidate: 3600, tags: \[BLOG_NAV_TAG\] \} \}\);/);
+  assert.doesNotMatch(cmsSrc, /'blog-list'|tags: \['blog'|blog:\$\{lang\}/);
   assert.match(read('app/api/blog-preview/route.ts'), /status: 400/);
   // never the service role key on a store site
   const src = ['lib/blog-cms.ts', 'middleware.ts', 'app/api/blog-revalidate/route.ts', 'app/api/blog-preview/route.ts', 'components/blog/preview.tsx', '.env.example'].map(read).join('\n');
@@ -299,6 +315,45 @@ test('the root layouts stay synchronous: only the strip and the header wait for 
     assert.match(s, /<BlogSiteHeader locale="(en|es)" shop=\{shop\.enabled\} \/>/, f);
   }
   assert.match(read('components/blog/BlogChrome.tsx'), /const blogState = cache\(getBlogState\);/);
+});
+
+test('a Blog Manager post joins its category section (its category column); none or unknown = "Latest articles"', () => {
+  assert.equal(cmsCategory('problems'), 'problems');
+  assert.equal(cmsCategory('dreamMapping'), 'dreamMapping');
+  assert.equal(cmsCategory('Dream Mapping'), 'dreamMapping');
+  assert.equal(cmsCategory('dream-mapping'), 'dreamMapping');
+  assert.equal(cmsCategory('CHOOSING'), 'choosing');
+  for (const v of ['other', '', null, undefined, 3, 'Choosing a Mattress']) assert.equal(cmsCategory(v), undefined, String(v));
+  assert.equal(cmsCard(cms('en', 'a', null, { category: 'problems' }) as any).category, 'problems');
+  assert.equal(cmsCard(cms('en', 'a', null) as any).category, undefined, 'no column (older rows)');
+  assert.equal(cmsCard(cms('en', 'a', null, { category: null }) as any).category, undefined);
+  // the same slug as a repo post: the repo post's section wins (the page keeps its place)
+  assert.equal(cmsCard(cms('en', BLOG_SLUGS.hybrid.en, null, { category: 'problems' }) as any, 'choosing').category, 'choosing');
+  const st = connected({ cms: { en: [cms('en', 'sore-back', null, { category: 'problems' }), cms('en', 'no-cat', null)], es: [cms('es', 'espalda', null, { category: 'Problems' })] } });
+  assert.equal(blogPosts('en', st).find((c) => c.slug === 'sore-back')?.category, 'problems');
+  assert.equal(blogPosts('en', st).find((c) => c.slug === 'no-cat')?.category, undefined);
+  assert.equal(blogPosts('es', st).find((c) => c.slug === 'espalda')?.category, 'problems');
+  // the index: posts without a category under "Latest articles", the rest grouped by category (components/blog/pages.tsx)
+  const pages = read('components/blog/pages.tsx');
+  assert.match(pages, /const latest = posts\.filter\(\(p\) => !p\.category\);/);
+  assert.match(pages, /const items = posts\.filter\(\(p\) => p\.category === c\);/);
+});
+
+test('a gone post URL (blog_public_redirects): 301 from the middleware; the page keeps its 308 for a request the memo missed', () => {
+  const rows = [{ lang: 'en' as const, from_path: '/blog/old-slug', to_path: '/blog/new-slug' }, { lang: 'es' as const, from_path: '/es/blog/borrado', to_path: '/es/blog' }, { lang: 'en' as const, from_path: '/blog/self', to_path: '/blog/self' }];
+  assert.equal(blogMovedTo('/blog/old-slug', rows), '/blog/new-slug');
+  assert.equal(blogMovedTo('/blog/old-slug/', rows), '/blog/new-slug', 'trailing slash');
+  assert.equal(blogMovedTo('/es/blog/borrado', rows), '/es/blog');
+  assert.equal(blogMovedTo('/blog/self', rows), null, 'never to itself');
+  assert.equal(blogMovedTo('/blog/live-post', rows), null);
+  assert.equal(blogMovedTo('/blog', rows), null, 'never the index');
+  assert.equal(blogMovedTo('/mattresses', rows), null, 'only blog URLs are looked up');
+  assert.equal(blogMovedTo('/blog/old-slug', []), null);
+  const mw = read('middleware.ts');
+  assert.match(mw, /read<BlogRedirectRow\[\]>\('blog_public_redirects'\)/);
+  assert.match(mw, /const gone = st\.settings\.blog_enabled \? blogMovedTo\(pathname, st\.redirects\) : null;/);
+  assert.match(mw, /if \(gone\) return NextResponse\.redirect\(new URL\(gone, origin\), 301\);/);
+  assert.match(read('components/blog/pages.tsx'), /if \(r\.kind === 'moved'\) return permanentRedirect\(r\.to\);/);
 });
 
 test('Markdown: the URL filter keeps the contract\'s link kinds (tel: included) and nothing else', () => {
